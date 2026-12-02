@@ -81,7 +81,7 @@ export function RatioTable({ c, r }) {
             <td className={cx('text-right', pa && 'asm')}>{won(x.cashTotal)}</td>
             <td className={cx('text-right', pa && 'asm')}>{fmt1(x.monthly)}만</td></tr>); })}</tbody>
       </table>
-      <p className="mt-2 text-[11.5px] text-slate-500">필요 현금 = 계약금 + 입주 때 잔금 중 대출 외 금액 (이사·가구 비용 제외). ✓ = 자금 탭에서 고른 비율. 대출은 보증금 80%·한도 {won(r.loanLimit)} 중 작은 값까지만 돼요.</p>
+      <p className="mt-2 text-[11.5px] text-slate-500">필요 현금 = 계약금 + 입주 때 잔금 중 대출 외 금액 + 가구·이사 비용({won(r.furn)}, 자금 탭에서 설정). ✓ = 자금 탭에서 고른 비율. 대출은 보증금 80%·한도 {won(r.loanLimit)} 중 작은 값까지만 돼요.</p>
     </div>
   );
 }
@@ -122,8 +122,9 @@ export function MoneyFlow({ c, r }) {
         <Step dot="bg-green-500" when={`${ym(c.movein)} · 입주 (계약 후 약 ${gap}개월)`} title={`잔금 ${won(r.balance)}`}>
           <L k={`버팀목 대출 (보증금 ${Math.round(r.loanRatio * 100)}%·한도 중 작은 값)`} v={`− ${won(r.loanAmt)}`} asm={pa} />
           <L k={`  └ 매달 이자 (금리 ${r.rate}%)`} v={`월 ${fmt1(r.interest)}만`} asm={pa} />
-          <L k="입주 때 필요한 현금 (대출 외)" v={won(r.moveinCash)} b asm={pa} />
-          <div className="text-[12px] text-slate-500">이사·가구 비용은 따로예요(계산에 안 넣음).</div>
+          <L k="잔금 중 대출 외 (내 돈)" v={won(r.balanceCash)} asm={pa} />
+          <L k="가구·이사 비용 (자금 탭 설정)" v={`+ ${won(r.furn)}`} />
+          <L k="입주 때 필요한 현금" v={won(r.moveinCash)} b asm={pa} />
         </Step>
       </ul>
       <div className="mt-3 flex justify-between border-t border-slate-200 pt-2 text-[13px]"><span>필요한 현금 합계 (계약 + 입주)</span><b>{won(r.cashTotal)} <span className="font-normal text-slate-500">(대출 {won(r.loanAmt)})</span></b></div>
@@ -168,7 +169,7 @@ export function Home({ R, S, fav, cardProps, go }) {
         <Card>
           <div className="flex items-center justify-between text-sm"><b className="truncate">{t1.name}</b><span className="shrink-0 text-slate-500">{won(S.saved)} / {won(R[t1.id].cashTotal)}</span></div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-green-500" style={{ width: `${Math.min(100, S.saved / R[t1.id].cashTotal * 100)}%` }} /></div>
-          <p className="mt-2 text-[12.5px] text-slate-500">계약금 {won(R[t1.id].contractCash)}({ym(t1.contract)}) + 입주 때 대출 외 {won(R[t1.id].moveinCash)}({ym(t1.movein)}) · 매달 약 <b className="text-slate-800">{fmt(R[t1.id].need)}만 원</b> 추가 저축</p>
+          <p className="mt-2 text-[12.5px] text-slate-500">계약금 {won(R[t1.id].contractCash)}({ym(t1.contract)}) + 입주 때 {won(R[t1.id].moveinCash)}({ym(t1.movein)}) · 매달 약 <b className="text-slate-800">{fmt(R[t1.id].need)}만 원</b> 추가 저축</p>
         </Card>
       </Section>}
 
@@ -222,7 +223,7 @@ export function Compare({ ids, R }) {
     ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => c.size + '㎡', 'size'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
     ['공덕', c => R[c.id].times.gongdeok + '분', 'time'], ['마포', c => R[c.id].times.mapo + '분', 'time'], ['신도림', c => R[c.id].times.sindorim + '분', 'time'], ['기준', c => R[c.id].critText],
     ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만', 'price'],
-    ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (대출 외)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
+    ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (가구 포함)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
     ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
   ];
   return (
@@ -322,6 +323,13 @@ export function Money({ R, S, setS, open }) {
           <input type="range" min={1} max={5} step={0.1} value={S.rate} onChange={e => setS({ ...S, rate: Math.round(+e.target.value * 10) / 10 })} className="mt-2 w-full accent-brand-600" aria-label="대출 금리" />
           <div className="flex justify-between text-[11px] text-slate-400"><span>1%</span><span>5%</span></div>
         </div>
+        <div className="py-2">
+          <div className="flex items-center justify-between text-[14px]"><span>입주 때 가구·이사 비용</span><b className="text-brand-600">{S.furn ? won(S.furn) : '안 넣음'}</b></div>
+          <input type="range" min={0} max={3000} step={50} value={S.furn || 0} onChange={e => setS({ ...S, furn: +e.target.value })} className="mt-2 w-full accent-brand-600" aria-label="입주 때 가구·이사 비용" />
+          <div className="mt-1.5 flex gap-1.5">{[0, 300, 500, 1000, 1500].map(v =>
+            <button key={v} type="button" onClick={() => setS({ ...S, furn: v })} className={cx('flex-1 rounded-full py-1.5 text-[12px] font-semibold ring-1', (S.furn || 0) === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{v ? won(v) : '0'}</button>)}</div>
+          <p className="mt-1.5 text-[12px] text-slate-500">입주 달까지 모을 돈에 더해져요. 행복주택은 기본 옵션(붙박이장·빌트인 가전 등)이 단지마다 달라서 공고문 확인 후 정하는 게 좋아요.</p>
+        </div>
         <details className="mt-1 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[13px] font-semibold text-slate-600">대출·기준 가정 바꾸기</summary>
           
@@ -329,7 +337,8 @@ export function Money({ R, S, setS, open }) {
           <Num k="okLim" label="월 주거비 적정 상한" step={5} unit="만원" /><Num k="maxLim" label="월 주거비 허용 상한" step={5} unit="만원" />
           <button onClick={() => setS({ ...DEFAULTS })} className="mt-1 rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold ring-1 ring-slate-200">기본값으로</button>
         </details>
-        <p className="mt-3 text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (이사·가구 비용 제외). 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
+        <div className="mt-3"><p className="text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (입주 때 금액엔 위 가구·이사 비용 포함). 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
+          <Ref refs={[['SH 계약금 20%·잔금 80%', SOURCES[1].u], ['LH 계약금 5%', SOURCES[0].u], ['버팀목 80%·한도', SOURCES[2].u]]} /></div>
       </Card>
       <Section title="후보별 필요 자금" right={<AsmLegend />}>
         <div className="space-y-3">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
@@ -352,18 +361,27 @@ export function Money({ R, S, setS, open }) {
   );
 }
 
-const LOAN_SRC = [
-  ['주택도시기금 신혼 버팀목 신청 안내 정리 (2026.10)', 'https://www.make2t.kr/2026/10/2026-newlywed-beotimmok-loan-income-limit.html'],
-  ['8·13 대책: 상품별 1인 소득 기준 (이투데이)', 'https://www.etoday.co.kr/news/view/2614151'],
-  ['보금자리론 1인 7,000만 기준 시행 (아시아경제)', 'https://view.asiae.co.kr/article/2026092815412236019'],
-  ['신생아 특례 버팀목 소득 기준 (KB Think)', 'https://kbthink.com/loan-guide/beotimok.html'],
-  ['서울시 신혼부부 임차보증금 이자지원 (토스뱅크)', 'https://www.tossbank.com/articles/newlyweds-loan'],
-];
+const LS = {
+  fund: ['주택도시기금 안내 정리 (2026.10)', 'https://www.make2t.kr/2026/10/2026-newlywed-beotimmok-loan-income-limit.html'],
+  d813: ['8·13 대책 (이투데이)', 'https://www.etoday.co.kr/news/view/2614151'],
+  bogeum: ['보금자리론 시행 (아시아경제)', 'https://view.asiae.co.kr/article/2026092815412236019'],
+  kbNew: ['신혼 버팀목 조건 (KB Think)', 'https://kbthink.com/loan-guide/beotimok-newlyweds.html'],
+  kbBaby: ['신생아 특례 (KB Think)', 'https://kbthink.com/loan-guide/beotimok.html'],
+  ex1: ['완화 예정설 (TILNOTE)', 'https://tilnote.io/en/pages/6aad6413f1c8b22ee4638563'],
+  ex2: ['철회설 (시세.com)', 'https://www.xn--vj4b13a.com/real-estate/newlywed-jeonse-loan/'],
+  dsr: ['정책 vs 시중은행 비교 (WikiDocs)', 'https://wikidocs.net/blog/@knarchive/21376/'],
+  seoul: ['서울시 이자지원 공고 (서울시)', 'https://news.seoul.go.kr/citybuild/archives/508747'],
+  gg: ['신혼 버팀목 80%·한도 (경기도 주거복지)', 'https://housing.gg.go.kr/html/24205.do'],
+  asset: ['순자산 3.45억 (뱅크샐러드)', 'https://www.banksalad.com/articles/%EC%8B%A0%ED%98%BC%EB%B6%80%EB%B6%80-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EB%B2%84%ED%8C%80%EB%AA%A9-%EC%A2%85%EB%A5%98-%EA%B8%88%EB%A6%AC'],
+  m3: ['잔금·전입 후 3개월 (houseinfo)', 'https://houseinfo.kr/blog/0429-jeonse-loan-application-guide/'],
+};
+const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.map(([t, u]) =>
+  <a key={u} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-brand-50 hover:text-brand-600">{t} ↗</a>)}</span>;
 function LoanGuide() {
-  const Item = ({ dot, k, children }) => (
+  const Item = ({ dot, k, refs, children }) => (
     <li className="flex gap-3 py-3 first:pt-0 last:pb-0">
       <span className={cx('mt-1.5 size-2 shrink-0 rounded-full', dot)} />
-      <div className="min-w-0"><div className="text-[13.5px] font-bold text-slate-800">{k}</div><div className="mt-0.5 text-[13px] leading-relaxed text-slate-600">{children}</div></div>
+      <div className="min-w-0"><div className="text-[13.5px] font-bold text-slate-800">{k}</div><div className="mt-0.5 text-[13px] leading-relaxed text-slate-600">{children}</div>{refs && <Ref refs={refs} />}</div>
     </li>);
   const top = () => scrollTo({ top: 0, behavior: 'smooth' });
   return (
@@ -380,6 +398,7 @@ function LoanGuide() {
           <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">또는</span>
           <div className="rounded-2xl bg-green-50 p-3 text-center ring-1 ring-green-100"><div className="text-[11px] font-semibold text-green-700">② 신청인 1명</div><div className="mt-1 text-[19px] font-extrabold tracking-tight text-slate-900">5,000만</div><div className="text-[11px] text-slate-500">이하 · 8·13 대책</div></div>
         </div>
+        <Ref refs={[LS.fund, LS.kbNew]} />
         <div className="mt-4 rounded-xl bg-slate-50 p-3">
           <div className="text-[12px] font-semibold text-slate-500">1인 기준은 상품마다 달라요</div>
           <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
@@ -389,16 +408,17 @@ function LoanGuide() {
                 <div className={cx('text-[14px] font-extrabold', i === 2 ? 'text-slate-900' : 'text-slate-400')}>{v}</div>
                 <div className="text-[10.5px] text-slate-400">{t}</div></div>)}
           </div>
+          <Ref refs={[LS.d813, LS.bogeum]} />
         </div>
       </Card>
 
       <Card className="mt-3 !p-4">
         <ul className="divide-y divide-slate-100">
-          <Item dot="bg-brand-500" k="기본 조건">혼인 7년 이내(또는 3개월 내 결혼 예정) 무주택 세대주, 순자산 3.45억 이하. 보증금의 80%까지 빌리고, 잔금·전입 후 3개월 안에 신청해요.</Item>
-          <Item dot="bg-slate-400" k="합산 1억 완화설">예정이라는 글과 철회됐다는 글이 섞여 있어요. 확정 전까지는 위 두 기준으로 계획하는 게 안전해요.</Item>
-          <Item dot="bg-amber-500" k="둘 다 안 되면">시중은행 전세대출로 가야 해요(대략 연 3% 후반~5%, DSR 적용). 위 금리 슬라이더를 4~4.5%로 올려 월 주거비를 확인해 보세요.</Item>
-          <Item dot="bg-pink-500" k="아이가 생기면">신생아 특례 버팀목은 부부 합산 1.3억 이하(맞벌이는 2억까지)라 기준이 훨씬 넉넉해요.</Item>
-          <Item dot="bg-red-500" k="쓸 수 없는 것">서울시 신혼부부 이자지원은 LH·SH 공공주택이 빠져 있어서 행복주택에는 못 써요.</Item>
+          <Item dot="bg-brand-500" k="기본 조건" refs={[LS.kbNew, LS.asset, LS.gg, LS.m3]}>혼인 7년 이내(또는 3개월 내 결혼 예정) 무주택 세대주, 순자산 3.45억 이하. 보증금의 80%까지 빌리고, 잔금·전입 후 3개월 안에 신청해요.</Item>
+          <Item dot="bg-slate-400" k="합산 1억 완화설" refs={[LS.ex1, LS.ex2]}>예정이라는 글과 철회됐다는 글이 섞여 있어요. 확정 전까지는 위 두 기준으로 계획하는 게 안전해요.</Item>
+          <Item dot="bg-amber-500" k="둘 다 안 되면" refs={[LS.dsr]}>시중은행 전세대출로 가야 해요. 금리는 은행·신용에 따라 다르고 스트레스 DSR이 적용돼요. 위 금리 슬라이더를 4~4.5%로 올려 월 주거비를 확인해 보세요.</Item>
+          <Item dot="bg-pink-500" k="아이가 생기면" refs={[LS.kbBaby]}>신생아 특례 버팀목은 부부 합산 1.3억 이하(맞벌이는 2억까지)라 기준이 훨씬 넉넉해요.</Item>
+          <Item dot="bg-red-500" k="쓸 수 없는 것" refs={[LS.seoul]}>서울시 신혼부부 이자지원은 LH·SH 공공주택이 빠져 있어서 행복주택에는 못 써요.</Item>
         </ul>
       </Card>
 
@@ -412,10 +432,11 @@ function LoanGuide() {
         <p className="mt-2 text-[11px] text-amber-800/70">대출 전문가의 조언이 아니라 공개 자료를 정리한 거예요.</p>
       </div>
 
-      <details className="mt-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200/70">
-        <summary className="cursor-pointer text-[12.5px] font-semibold text-slate-500">출처 {LOAN_SRC.length}곳</summary>
-        <div className="mt-2 space-y-1.5 text-[12px]">{LOAN_SRC.map(([t, u]) => <a key={u} href={u} target="_blank" rel="noopener" className="block text-brand-600 underline-offset-2 hover:underline">{t}</a>)}</div>
-      </details>
+      <div className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200/70">
+        <div className="text-[12.5px] font-bold text-slate-600">참고 자료</div>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12.5px] marker:text-slate-400">{Object.values(LS).map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener" className="text-brand-600 underline-offset-2 hover:underline">{t}</a></li>)}</ol>
+        <p className="mt-2 text-[11px] text-slate-400">정부 공식 고시는 기금e든든(enhuf.molit.go.kr)에서 최종 확인하세요.</p>
+      </div>
 
       <button type="button" onClick={top} className="mx-auto mb-2 mt-6 flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-slate-900/15 active:scale-95">
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>맨 위로

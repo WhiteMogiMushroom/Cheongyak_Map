@@ -57,7 +57,7 @@ export function KeyInfo({ c, r, big }) {
         <Box k={`① 계약금 · ${ym(c.contract)}`} v={won(r.contractCash)} sub={`보증금의 ${Math.round(r.depRatio * 100)}% · 현금`} tone="bg-brand-50 ring-2 ring-brand-500" asm={pa || c.depAsm} />
       </div>
       <div className="grid grid-cols-2 gap-1.5">
-        <Box k={`② 입주 때 (대출 ${Math.round(r.loanRatio * 100)}%)`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={r.moveinCash > 0 ? `보증금 ${won(c.dep)} 중 대출 ${won(r.loanAmt)}` : `잔금 ${won(r.balance)} 전부 대출`} asm={pa} />
+        <Box k={`② 입주 때 (대출 ${Math.round(r.loanRatio * 100)}%)`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={(r.balanceCash > 0 ? `잔금 중 대출 외 ${won(r.balanceCash)}` : `잔금 ${won(r.balance)} 전부 대출`) + (r.furn > 0 ? ` + 가구 ${won(r.furn)}` : '')} asm={pa} />
         <Box k="월 주거비 (이자 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)}만 + 이자 ${fmt1(r.interest)}만`} asm={pa} />
       </div>
       <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[12.5px]">

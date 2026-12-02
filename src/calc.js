@@ -9,7 +9,7 @@ export const PAN = {
   '참고': { label: '참고', color: '#64748b', soft: 'bg-slate-100 text-slate-600' },
   '✕': { label: '제외', color: '#475569', soft: 'bg-slate-200 text-slate-600' },
 };
-export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate: 2.5, shDep: 0.2, lhDep: 0.05, okLim: 80, maxLim: 100 };
+export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate: 2.5, shDep: 0.2, lhDep: 0.05, okLim: 80, maxLim: 100, furn: 0 };
 
 export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
 export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
@@ -23,11 +23,12 @@ export function moneyAt(c, S, ratio) {
   const balance = c.dep - contractCash;                                // 잔금
   const loanAmt = Math.min(c.dep * ratio, S.loanLimit, balance);       // 대출 (비율·한도·잔금 중 작은 값)
   const balanceCash = Math.max(0, balance - loanAmt);                  // 잔금 중 내 돈
-  const moveinCash = balanceCash;                                      // 입주 때 현금 = 잔금 중 대출 외 금액 (이사·가구 비용 제외)
+  const furn = S.furn || 0;                                            // 입주 때 가구·이사 비용 (사용자 입력)
+  const moveinCash = balanceCash + furn;                               // 입주 때 현금 = 잔금 중 대출 외 금액 + 가구·이사 비용
   const ownDeposit = contractCash + balanceCash;                       // 보증금 중 내 돈
-  const cashTotal = contractCash + moveinCash;                         // 필요한 현금 합계 = 계약금 + 입주 때 대출 외 금액
+  const cashTotal = contractCash + moveinCash;                         // 필요한 현금 합계 = 계약금 + 입주 때 현금
   const interest = loanAmt * (S.rate / 100) / 12;                      // 대출 월 이자 (만기일시상환)
-  return { depRatio, contractCash, balance, loanAmt, balanceCash, moveinCash, ownDeposit, cashTotal, interest, monthly: c.rent + interest };
+  return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, monthly: c.rent + interest };
 }
 
 export function calcOne(c, S) {
