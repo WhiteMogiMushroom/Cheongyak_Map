@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { PAN, won, fmt, fmt1, ym } from './calc.js';
+import { PAN, won, fmt, fmt1, ym, md, noticeOf } from './calc.js';
 import { LINES, BUS } from './data.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -32,18 +32,49 @@ export function Stat({ k, v, asm, className }) {
 export const Section = ({ title, right, children }) => (
   <section className="mt-6"><div className="mb-2.5 flex items-end justify-between px-1"><h2 className="text-[17px] font-bold tracking-tight">{title}</h2>{right}</div>{children}</section>
 );
-export const Card = ({ className, children, ...p }) => <div className={cx('rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-slate-200/70', className)} {...p}>{children}</div>;
+export const Card = ({ className, children, ...p }) => <div className={cx('rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-slate-200/70', className)} {...p}>{children}</div>;
 
 export function FeasChips({ r }) {
   if (!r.hasPrice) return <Chip>가격 없음</Chip>;
   return r.feasible ? <Chip tone="green">가능</Chip> : <><Chip tone="red">패스</Chip><Chip tone="amber">{won(r.savedNeeded)} 모으면 가능</Chip></>;
 }
 
+// 핵심 정보: 면적 → 계약금 → 대출 비율 기준 입주 때 금액 → 월 주거비(월세+이자) → 공고·입주 날짜
+export function KeyInfo({ c, r, big }) {
+  const a = k => c.assumed?.[k];
+  const pa = a('price');
+  const Box = ({ k, v, sub, tone, asm, className }) => (
+    <div className={cx('rounded-xl px-3.5 py-3', tone || 'bg-slate-50', asm && 'asm', className)}>
+      <div className={cx('text-[11.5px]', tone ? 'font-bold text-brand-600' : 'text-slate-500')}>{k}</div>
+      <div className={cx('mt-0.5 font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{v}</div>
+      {sub && <div className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{sub}</div>}
+    </div>);
+  if (!r.hasPrice) return <div className="mt-3 grid grid-cols-2 gap-1.5"><Box k="전용 면적" v={`${c.size}㎡`} asm={a('size')} /><Box k="가격" v="해당 없음" sub={c.memo} /></div>;
+  return (
+    <div className="mt-3 space-y-1.5">
+      <div className="grid grid-cols-[0.8fr_1.2fr] gap-1.5">
+        <Box k="전용 면적" v={`${c.size}㎡`} sub={`약 ${Math.round(c.size / 3.3058)}평`} asm={a('size')} />
+        <Box k={`① 계약금 · ${ym(c.contract)}`} v={won(r.contractCash)} sub={`보증금의 ${Math.round(r.depRatio * 100)}% · 현금`} tone="bg-brand-50 ring-2 ring-brand-500" asm={pa || c.depAsm} />
+      </div>
+      <div className="grid grid-cols-2 gap-1.5">
+        <Box k={`② 입주 때 (대출 ${Math.round(r.loanRatio * 100)}%)`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={r.moveinCash > 0 ? `보증금 ${won(c.dep)} 중 대출 ${won(r.loanAmt)}` : `잔금 ${won(r.balance)} 전부 대출`} asm={pa} />
+        <Box k="월 주거비 (이자 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)}만 + 이자 ${fmt1(r.interest)}만`} asm={pa} />
+      </div>
+      <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[12.5px]">
+        <span className="text-slate-500">공고</span><b>{ym(noticeOf(c))}</b><span className="text-slate-400">(접수 {md(c.apply)})</span>
+        <span className="mx-1 h-3 w-px bg-slate-300" />
+        <span className="text-slate-500">입주</span><b>{ym(c.movein)}</b>
+        <span className="ml-auto text-[11px] text-slate-400">추정</span>
+      </div>
+    </div>
+  );
+}
+
 export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
   const a = k => c.assumed?.[k];
   return (
-    <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-60')} onClick={onOpen}>
+    <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-70')} onClick={onOpen}>
       <div className="flex items-start gap-3">
         {compare !== undefined && <input type="checkbox" checked={compare} onClick={e => e.stopPropagation()} onChange={onCompare} className="mt-1.5 size-5 accent-brand-600" aria-label="비교에 추가" />}
         <div className="flex w-7 shrink-0 flex-col items-center pt-0.5">{r.rank ? <><span className="text-lg font-extrabold leading-none text-brand-600">{r.rank}</span><span className="mt-0.5 text-[10px] text-slate-400">순위</span></> : <span className="mt-1 text-[10.5px] font-bold leading-tight text-slate-400">{c.pan === '후순위' ? '후순위' : r.excluded ? '제외' : '패스'}</span>}</div>
@@ -53,17 +84,11 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         </div>
         <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
+      <KeyInfo c={c} r={r} />
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} />
-        {r.priceJudge && <Chip tone={r.priceJudge === '초과' ? 'red' : r.priceJudge === '허용' ? 'amber' : 'blue'}>주거비 {r.priceJudge}</Chip>}
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
-        <Stat k="전용" v={`${c.size}㎡`} asm={a('size')} />
-        <Stat k={`${c.st ? c.st + '역' : '역'}까지`} v={`${c.walkMode || '도보'} ${c.walk}분`} asm={a('walk')} />
-        <Stat k="공덕까지" v={`${r.times.gongdeok}분`} asm={a('time')} />
-        <Stat k={`필요 현금(${Math.round((r.loanRatio ?? 0) * 100)}%)`} v={r.hasPrice ? won(r.cashTotal) : '-'} asm={a('price')} />
-        <Stat k="월세+대출이자" v={r.hasPrice ? `${fmt1(r.monthly)}만` : "-"} asm={a("price")} />
-        <Stat k="월 추가 저축" v={r.hasPrice ? `${fmt(r.need)}만` : '-'} asm={a('price')} />
+        <span className={cx('rounded text-[11.5px] text-slate-500', (a('walk') || a('time')) && 'asm px-1')}>{c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`} · 공덕 {r.times.gongdeok}분</span>
+        {r.hasPrice && <span className="ml-auto text-[11.5px] text-slate-500">월 추가 저축 <b className="text-slate-700">{fmt(r.need)}만</b></span>}
       </div>
     </Card>
   );
@@ -92,7 +117,7 @@ export function Sheet({ open, onClose, children, title }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40" onClick={onClose}>
-      <div className="anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-4 pb-8 pt-3" onClick={e => e.stopPropagation()}>
+      <div className="anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3" onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
         <div className="mb-1 flex items-center justify-between">{title ? <h2 className="text-lg font-bold">{title}</h2> : <span />}<button onClick={onClose} className="rounded-full bg-slate-100 p-1.5 text-slate-500" aria-label="닫기"><Icon.close className="size-5" /></button></div>
         {children}

@@ -17,7 +17,7 @@
 
 html, body, #root { height: 100%; }
 body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-color: transparent; }
-.asm { background: var(--color-asm) !important; box-shadow: inset 0 0 0 1px var(--color-asm-line); }
+.asm { background: var(--color-asm) !important; outline: 1.5px dashed var(--color-asm-line); outline-offset: -1.5px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }

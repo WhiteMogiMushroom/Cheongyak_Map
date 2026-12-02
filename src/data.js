@@ -46,7 +46,7 @@ const _S = (l, a, b, m, n) => ['S', l, a, b, m, n];
 const _B = (k, d, a, b, m) => ['B', k, d, a, b, m];
 
 // SH 2026 일정을 2027에 적용한 추정: 1차 6/15 접수 → 11월 계약 → 12월 입주
-const SH1 = { apply: '2027-06-15', contract: '2027-11-01', movein: '2027-12-01', next: 'SH 2027년 1차 (5월 말 공고)' };
+const SH1 = { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-01', movein: '2027-12-01', next: 'SH 2027년 1차 (5월 말 공고)' };
 
 const COMPLEXES = [
   { id: 'hyochang', pan: '◎', area: '서울 용산', name: '용산롯데캐슬센터포레', sub: '효창동 · 백범로 313', type: 'SH 행복주택', sup: 'SH', size: 39,

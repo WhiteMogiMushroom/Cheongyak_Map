@@ -66,6 +66,9 @@ export const won = n => { if (n == null || isNaN(n)) return '-'; const e = Math.
 export const fmt = n => (n == null || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR');
 export const fmt1 = n => (n == null || isNaN(n)) ? '-' : (Math.round(n * 10) / 10).toLocaleString('ko-KR');
 export const ym = s => s.slice(0, 7).replace('-', '.');
+export const md = s => `${+s.slice(5, 7)}.${+s.slice(8, 10)}`;
+// 공고일: 데이터에 없으면 접수 약 2.5주 전으로 추정
+export const noticeOf = c => c.notice || (() => { const d = new Date(c.apply); d.setDate(d.getDate() - 18); return d.toISOString().slice(0, 10); })();
 
 export function downloadICS(list) {
   const d8 = s => s.replace(/-/g, ''); const nx = s => { const d = new Date(s); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); };

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { COMPLEXES, DESTS, STATIONS, SOURCES } from './data.js';
 import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, downloadICS } from './calc.js';
-import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips } from './ui.jsx';
+import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo } from './ui.jsx';
 
 // ---------- 상세 ----------
 export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
@@ -26,10 +26,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <button onClick={onFav} className={fav ? 'text-amber-400' : 'text-slate-200'} aria-label="관심"><Icon.star className="size-7" /></button>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /></div>
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
-        <Stat k="전용" v={`${c.size}㎡`} asm={a('size')} /><Stat k="보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={a('price')} /><Stat k="월세" v={c.rent == null ? '-' : `${fmt1(c.rent)}만`} asm={a('price')} />
-        <Stat k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} asm={a('price')} /><Stat k="버팀목 대출" v={r.hasPrice ? won(r.loanAmt) : '-'} asm={a('price')} /><Stat k="월 추가 저축" v={r.hasPrice ? `${fmt(r.need)}만` : '-'} asm={a('price')} />
-      </div>
+      <KeyInfo c={c} r={r} big />
       {r.hasPrice && <MonthlyBox c={c} r={r} />}
       {r.hasPrice && <MoneyFlow c={c} r={r} />}
       {r.hasPrice && <RatioTable c={c} r={r} />}
@@ -335,14 +332,19 @@ export function Money({ R, S, setS, open }) {
         <p className="mt-3 text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (이사·가구 비용 제외). 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
       </Card>
       <Section title="후보별 필요 자금" right={<AsmLegend />}>
-        <div className="space-y-2">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
-          return <Card key={c.id} className="flex cursor-pointer items-center gap-3 !py-3" onClick={() => open(c.id)}>
-            <PanBadge pan={c.pan} size="sm" />
-            <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-bold">{c.name}</div><div className="text-[12.5px] text-slate-700">필요 현금 <b className={cx('rounded px-0.5', a && 'asm')}>{won(r.cashTotal)}</b> <span className="text-slate-400">(대출 {Math.round(r.loanRatio * 100)}% · {won(r.loanAmt)})</span></div>
-              <div className="text-[12px] text-slate-500">계약 때 <span className={cx('rounded px-0.5', a && 'asm')}>{won(r.contractCash)}</span> {ym(c.contract)} · 입주 때 <span className={cx('rounded px-0.5', a && 'asm')}>{won(r.moveinCash)}</span> {ym(c.movein)}</div>
-              <div className="text-[12px] text-slate-500">입주 후 월 <b className="text-slate-700">{fmt1(r.monthly)}만</b> = 월세 {fmt1(c.rent)}만 + 이자 {fmt1(r.interest)}만</div></div>
-            <div className="text-right"><div className={cx('rounded px-1 text-[15px] font-extrabold', a && 'asm')}>월 {fmt(r.need)}만</div>
-              {r.feasible ? <div className="text-[12px] font-bold text-green-600">가능</div> : <div className="text-[11.5px] font-semibold text-red-500">패스 · {won(r.savedNeeded)} 모으면</div>}</div>
+        <div className="space-y-3">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
+          const M = ({ k, v, sub, hi }) => <div className={cx('rounded-xl px-3 py-2.5', hi ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-slate-50', a && 'asm')}><div className={cx('text-[11px]', hi ? 'font-bold text-brand-600' : 'text-slate-500')}>{k}</div><div className="mt-0.5 text-[15px] font-extrabold tracking-tight">{v}</div>{sub && <div className="text-[11px] text-slate-500">{sub}</div>}</div>;
+          return <Card key={c.id} className="cursor-pointer" onClick={() => open(c.id)}>
+            <div className="flex items-center gap-2"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 flex-1 truncate text-[15px]">{c.name}</b><span className="text-[12.5px] text-slate-500">{c.size}㎡</span></div>
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
+              <M k="① 계약금" v={won(r.contractCash)} sub={ym(c.contract)} hi />
+              <M k={`② 입주 때`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={ym(c.movein)} />
+              <M k="월 주거비" v={`${fmt1(r.monthly)}만`} sub={`이자 ${fmt1(r.interest)}만 포함`} />
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-[13px]">
+              <span className="text-slate-500">월 추가 저축 <b className={cx('rounded px-1 text-[15px] text-slate-900', a && 'asm')}>{fmt(r.need)}만</b></span>
+              {r.feasible ? <Chip tone="green">가능</Chip> : <span className="flex gap-1"><Chip tone="red">패스</Chip><Chip tone="amber">{won(r.savedNeeded)} 모으면 가능</Chip></span>}
+            </div>
           </Card>; })}</div>
       </Section>
     </div>
