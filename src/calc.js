@@ -9,7 +9,7 @@ export const PAN = {
   '참고': { label: '참고', color: '#64748b', soft: 'bg-slate-100 text-slate-600' },
   '✕': { label: '제외', color: '#475569', soft: 'bg-slate-200 text-slate-600' },
 };
-export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, rate: 2.5, depRatio: 0.2, moving: 500, okLim: 80, maxLim: 100 };
+export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate: 2.5, shDep: 0.2, lhDep: 0.05, moving: 500, okLim: 80, maxLim: 100 };
 
 export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
 export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
@@ -24,10 +24,16 @@ export function calcOne(c, S) {
   r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
   r.hasPrice = c.dep != null;
   if (r.hasPrice) {
-    r.monthly = c.rent + c.dep * S.loan * (S.rate / 100) / 12;
+    // 계약금: 당첨 후 계약 때 현금 (SH 20%, LH 5% — 실제 공고 기준). 대출은 입주(잔금) 때만 실행
+    r.depRatio = c.depRatio ?? (c.sup === 'LH' ? S.lhDep : S.shDep);
+    r.contractCash = c.dep * r.depRatio;
+    r.balance = c.dep - r.contractCash;                                   // 잔금
+    r.loanAmt = Math.min(c.dep * S.loan, S.loanLimit, r.balance);         // 버팀목 최대 (80%·한도 중 작은 값)
+    r.balanceCash = Math.max(0, r.balance - r.loanAmt);                   // 잔금 중 내 돈
+    r.moveinCash = r.balanceCash + S.moving;                              // 입주 때 현금 (잔금 내 돈 + 이사·가전)
+    r.ownTotal = r.contractCash + r.balanceCash;                          // 보증금 중 내 돈 합계
+    r.monthly = c.rent + r.loanAmt * (S.rate / 100) / 12;
     r.priceJudge = r.monthly <= S.okLim ? '적정' : r.monthly <= S.maxLim ? '허용' : '초과';
-    r.contractCash = c.dep * S.depRatio;
-    r.moveinCash = S.moving + c.dep * Math.max(0, 1 - S.depRatio - S.loan);
     r.mC = monthsUntil(c.contract); r.mM = monthsUntil(c.movein);
     r.need = Math.max(Math.max(0, r.contractCash - S.saved) / r.mC, Math.max(0, r.contractCash + r.moveinCash - S.saved) / r.mM);
     r.feasible = r.need <= S.cap;

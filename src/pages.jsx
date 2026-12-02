@@ -28,8 +28,9 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /></div>
       <div className="mt-3 grid grid-cols-3 gap-1.5">
         <Stat k="전용" v={`${c.size}㎡`} asm={a('size')} /><Stat k="보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={a('price')} /><Stat k="월세" v={c.rent == null ? '-' : `${fmt1(c.rent)}만`} asm={a('price')} />
-        <Stat k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} asm={a('price')} /><Stat k={`계약금 · ${ym(c.contract)}`} v={r.hasPrice ? won(r.contractCash) : '-'} asm={a('price')} /><Stat k={`입주 때 · ${ym(c.movein)}`} v={r.hasPrice ? won(r.moveinCash) : '-'} asm={a('price')} />
+        <Stat k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} asm={a('price')} /><Stat k="버팀목 대출" v={r.hasPrice ? won(r.loanAmt) : '-'} asm={a('price')} /><Stat k="월 추가 저축" v={r.hasPrice ? `${fmt(r.need)}만` : '-'} asm={a('price')} />
       </div>
+      {r.hasPrice && <MoneyFlow c={c} r={r} />}
 
       {c.routes && <>
         <h3 className="mt-5 text-[15px] font-bold">출퇴근 경로</h3>
@@ -60,6 +61,34 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         {!inMap && c.lat && <button onClick={onMap} className="flex-1 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white">지도에서 보기</button>}
         <button onClick={() => downloadICS([c])} className="flex-1 rounded-xl bg-white py-3 text-sm font-bold ring-1 ring-slate-200">일정 캘린더에 추가</button>
       </div>
+    </div>
+  );
+}
+
+// 돈 내는 순서: 계약(당첨 직후) → 입주(잔금, 대출 실행)
+export function MoneyFlow({ c, r }) {
+  const pa = c.assumed?.price, da = c.depAsm;
+  const gap = Math.max(0, Math.round((new Date(c.movein) - new Date(c.contract)) / (30.4 * 864e5)));
+  const Step = ({ dot, when, title, children }) => (
+    <li className="relative pb-4 pl-6 last:pb-0"><span className={cx('absolute left-0 top-1 size-3 rounded-full ring-4 ring-white', dot)} /><span className="absolute left-[5px] top-4 h-full w-0.5 bg-slate-200" />
+      <div className="text-[12px] text-slate-500">{when}</div><div className="text-[14px] font-bold">{title}</div><div className="mt-1 space-y-0.5 text-[13px] text-slate-600">{children}</div></li>);
+  const L = ({ k, v, asm, b }) => <div className="flex justify-between gap-2"><span className="min-w-0">{k}</span><span className={cx('shrink-0 whitespace-nowrap rounded px-1', asm && 'asm', b && 'font-bold text-slate-900')}>{v}</span></div>;
+  return (
+    <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
+      <div className="mb-2 flex items-center justify-between"><b className="text-[14px]">돈 내는 순서</b><span className="text-[12px] text-slate-500">보증금 {won(c.dep)}</span></div>
+      <ul>
+        <Step dot="bg-amber-500" when={`${ym(c.contract)} · 당첨 확정 후 계약`} title={`계약금 ${won(r.contractCash)} (현금)`}>
+          <L k={`보증금의 ${Math.round(r.depRatio * 100)}% · ${c.sup === 'LH' ? 'LH 공고 기준' : 'SH 공고 기준'}`} v={won(r.contractCash)} asm={pa || da} />
+          <div className="text-[12px] text-slate-500">대출은 아직 안 나와요. 계약금은 모은 돈으로 내야 해요.</div>
+        </Step>
+        <Step dot="bg-green-500" when={`${ym(c.movein)} · 입주 (계약 후 약 ${gap}개월)`} title={`잔금 ${won(r.balance)}`}>
+          <L k="버팀목 대출 (80%·한도 중 작은 값)" v={`− ${won(r.loanAmt)}`} asm={pa} />
+          <L k="잔금 중 내 돈" v={won(r.balanceCash)} asm={pa} />
+          <L k="이사·가전" v={won(r.moveinCash - r.balanceCash)} />
+          <L k="입주 때 필요한 현금" v={won(r.moveinCash)} b asm={pa} />
+        </Step>
+      </ul>
+      <div className="mt-3 flex justify-between border-t border-slate-200 pt-2 text-[13px]"><span>보증금 중 내 돈 합계</span><b>{won(r.ownTotal)} <span className="font-normal text-slate-500">(대출 {won(r.loanAmt)})</span></b></div>
     </div>
   );
 }
@@ -155,7 +184,7 @@ export function Compare({ ids, R }) {
     ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => c.size + '㎡', 'size'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
     ['공덕', c => R[c.id].times.gongdeok + '분', 'time'], ['마포', c => R[c.id].times.mapo + '분', 'time'], ['신도림', c => R[c.id].times.sindorim + '분', 'time'], ['기준', c => R[c.id].critText],
     ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'],
-    ['계약금', c => won(R[c.id].contractCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
+    ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
     ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
   ];
   return (
@@ -247,17 +276,17 @@ export function Money({ R, S, setS, open }) {
         <details className="mt-1 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[13px] font-semibold text-slate-600">대출·기준 가정 바꾸기</summary>
           <Num k="loan" label="보증금 대출 비율" step={0.05} unit="" /><Num k="rate" label="버팀목 금리" step={0.1} unit="%" />
-          <Num k="depRatio" label="계약금 비율" step={0.05} unit="" /><Num k="moving" label="이사·가전 비용" step={50} unit="만원" />
+          <Num k="shDep" label="SH 계약금 비율" step={0.05} unit="" /><Num k="lhDep" label="LH 계약금 비율" step={0.01} unit="" /><Num k="loanLimit" label="버팀목 한도" step={1000} unit="만원" /><Num k="moving" label="이사·가전 비용" step={50} unit="만원" />
           <Num k="okLim" label="월 주거비 적정 상한" step={5} unit="만원" /><Num k="maxLim" label="월 주거비 허용 상한" step={5} unit="만원" />
           <button onClick={() => setS({ ...DEFAULTS })} className="mt-1 rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold ring-1 ring-slate-200">기본값으로</button>
         </details>
-        <p className="mt-3 text-[12px] leading-relaxed text-slate-500">월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 현금을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값이에요. 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
+        <p className="mt-3 text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 현금을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값. 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
       </Card>
       <Section title="후보별 필요 자금" right={<AsmLegend />}>
         <div className="space-y-2">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
           return <Card key={c.id} className="flex cursor-pointer items-center gap-3 !py-3" onClick={() => open(c.id)}>
             <PanBadge pan={c.pan} size="sm" />
-            <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-bold">{c.name}</div><div className="text-[12px] text-slate-500">계약금 <span className={cx('rounded px-0.5', a && 'asm')}>{won(r.contractCash)}</span> · {ym(c.contract)}</div></div>
+            <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-bold">{c.name}</div><div className="text-[12px] text-slate-500">계약금 <span className={cx('rounded px-0.5', a && 'asm')}>{won(r.contractCash)}</span> {ym(c.contract)} · 입주 때 <span className={cx('rounded px-0.5', a && 'asm')}>{won(r.moveinCash)}</span> {ym(c.movein)}</div></div>
             <div className="text-right"><div className={cx('rounded px-1 text-[15px] font-extrabold', a && 'asm')}>월 {fmt(r.need)}만</div>
               {r.feasible ? <div className="text-[12px] font-bold text-green-600">가능</div> : <div className="text-[11.5px] font-semibold text-red-500">패스 · {won(r.savedNeeded)} 모으면</div>}</div>
           </Card>; })}</div>

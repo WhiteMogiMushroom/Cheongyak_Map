@@ -49,7 +49,7 @@ const _B = (k, d, a, b, m) => ['B', k, d, a, b, m];
 const SH1 = { apply: '2027-06-15', contract: '2027-11-01', movein: '2027-12-01', next: 'SH 2027년 1차 (5월 말 공고)' };
 
 const COMPLEXES = [
-  { id: 'hyochang', pan: '◎', area: '서울 용산', name: '용산롯데캐슬센터포레', sub: '효창동 · 백범로 313', type: 'SH 행복주택', size: 39,
+  { id: 'hyochang', pan: '◎', area: '서울 용산', name: '용산롯데캐슬센터포레', sub: '효창동 · 백범로 313', type: 'SH 행복주택', sup: 'SH', size: 39,
     st: '효창공원앞', walk: 2, lat: 37.5410, lng: 126.9620, dep: 11400, rent: 43, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true }, dev: '공덕까지 1정거장', memo: '36㎡급이지만 위치 기준을 여유 있게 충족',
     routes: {
@@ -57,7 +57,7 @@ const COMPLEXES = [
       mapo: [_W(2, '효창공원앞'), _S('6', '효창공원앞', '공덕', 2, 1), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(2, '효창공원앞'), _S('6', '효창공원앞', '공덕', 2, 1), _S('5', '공덕', '영등포구청', 12, 6), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
-  { id: 'changjeon', pan: '◎', area: '서울 마포', name: '마포웨스트리버태영데시앙', sub: '창전동 · 서강로3길 32', type: 'SH 행복주택', size: 59,
+  { id: 'changjeon', pan: '◎', area: '서울 마포', name: '마포웨스트리버태영데시앙', sub: '창전동 · 서강로3길 32', type: 'SH 행복주택', sup: 'SH', size: 59,
     st: '광흥창', walk: 5, lat: 37.5487, lng: 126.9334, dep: 17300, rent: 66, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true }, dev: '공덕 2정거장, 한강 인접', memo: '재공급 단지 — 공고 포함 여부 확인',
     routes: {
@@ -65,7 +65,7 @@ const COMPLEXES = [
       mapo: [_W(5, '광흥창'), _S('6', '광흥창', '공덕', 3, 2), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(5, '광흥창'), _S('6', '광흥창', '합정', 4, 2), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'sinchonsup', pan: '◎', area: '서울 마포', name: '신촌숲아이파크', sub: '신수동 · 광성로 17', type: 'SH 행복주택', size: 59,
+  { id: 'sinchonsup', pan: '◎', area: '서울 마포', name: '신촌숲아이파크', sub: '신수동 · 광성로 17', type: 'SH 행복주택', sup: 'SH', size: 59,
     st: '광흥창', walk: 8, lat: 37.5498, lng: 126.9378, dep: 17440, rent: 69.6, ...SH1, priceSrc: '단지 실제값',
     assumed: {}, dev: '마포 핵심 생활권, 공덕 2정거장', memo: '59A·59B형(전용 59.37~59.75㎡) 보증금 1억 7,440만 / 월 69.6만 (공고 시점에 따라 변동)',
     routes: {
@@ -73,7 +73,7 @@ const COMPLEXES = [
       mapo: [_W(8, '광흥창'), _S('6', '광흥창', '공덕', 3, 2), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(8, '광흥창'), _S('6', '광흥창', '합정', 4, 2), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'mapoxi3', pan: '◎', area: '서울 마포', name: '마포자이3차', sub: '대흥동 (위치 가정)', type: 'SH 행복주택', size: 49,
+  { id: 'mapoxi3', pan: '◎', area: '서울 마포', name: '마포자이3차', sub: '대흥동 (위치 가정)', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '대흥', walk: 5, lat: 37.5480, lng: 126.9445, dep: 13600, rent: 52, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, loc: true }, dev: '공덕 바로 옆 1정거장', memo: '지도에서 단지를 특정하지 못해 대흥역 인접으로 가정',
     routes: {
@@ -81,7 +81,7 @@ const COMPLEXES = [
       mapo: [_W(5, '대흥'), _S('6', '대흥', '공덕', 2, 1), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(5, '대흥'), _S('6', '대흥', '합정', 6, 3), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'dangsan', pan: '◎', area: '서울 영등포', name: '당산센트럴아이파크', sub: '당산동5가 · 영신로 247', type: 'SH 행복주택', size: 46,
+  { id: 'dangsan', pan: '◎', area: '서울 영등포', name: '당산센트럴아이파크', sub: '당산동5가 · 영신로 247', type: 'SH 행복주택', sup: 'SH', size: 46,
     st: '당산', walk: 5, lat: 37.5303, lng: 126.9001, dep: 13520, rent: 54, ...SH1, priceSrc: '공고 실제값',
     assumed: {}, dev: '두 직장 모두 가까운 중간 지점', memo: '46·59형. 단지 전체 범위 보증금 1억 2,000~1억 7,680만 / 월 42~58만. 46㎡는 2026 1차 공고값',
     routes: {
@@ -89,7 +89,7 @@ const COMPLEXES = [
       mapo: [_W(5, '당산'), _S('9', '당산', '여의도', 4, 2), _S('5', '여의도', '마포', 4, 2)],
       sindorim: [_W(5, '당산'), _S('2', '당산', '신도림', 6, 3)],
     } },
-  { id: 'mapogrand', pan: '○', area: '서울 마포', name: '마포그랑자이', sub: '아현동', type: 'SH 행복주택', size: 49,
+  { id: 'mapogrand', pan: '○', area: '서울 마포', name: '마포그랑자이', sub: '아현동', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '애오개', walk: 6, lat: 37.5566, lng: 126.9535, dep: 13600, rent: 52, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, walk: true }, dev: '공덕 1~2정거장, 2·5호선', memo: '2026 2차 공고 포함 단지. 신혼형 평형은 공고마다 확인',
     routes: {
@@ -97,7 +97,7 @@ const COMPLEXES = [
       mapo: [_W(6, '애오개'), _S('5', '애오개', '마포', 4, 2)],
       sindorim: [_W(6, '아현'), _S('2', '아현', '신도림', 18, 8)],
     } },
-  { id: 'crosscity', pan: '○', area: '서울 마포', name: '공덕크로시티', sub: '공덕역', type: 'SH 행복주택', size: 36,
+  { id: 'crosscity', pan: '○', area: '서울 마포', name: '공덕크로시티', sub: '공덕역', type: 'SH 행복주택', sup: 'SH', size: 36,
     st: '공덕', walk: 2, lat: 37.5448, lng: 126.9538, dep: 11400, rent: 43, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true }, dev: '공덕 초역세권', memo: '2026 2차 공고 포함 단지. 소형 위주 — 36㎡ 이상 신혼형이 나올 때만 해당',
     routes: {
@@ -105,7 +105,7 @@ const COMPLEXES = [
       mapo: [_W(2, '공덕'), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(2, '공덕'), _S('5', '공덕', '영등포구청', 12, 6), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
-  { id: 'yongsancp', pan: '○', area: '서울 용산', name: '용산센트럴파크 해링턴스퀘어', sub: '한강로 · 서빙고로 17', type: 'SH 행복주택', size: 46,
+  { id: 'yongsancp', pan: '○', area: '서울 용산', name: '용산센트럴파크 해링턴스퀘어', sub: '한강로 · 서빙고로 17', type: 'SH 행복주택', sup: 'SH', size: 46,
     st: '신용산', walk: 7, lat: 37.5285, lng: 126.9680, dep: 16000, rent: 60, ...SH1, priceSrc: '단지 범위',
     assumed: { price: true, size: true }, dev: '용산 개발 수혜 지역', memo: '단지 범위 보증금 5,257만~2억 4,056만 / 월 22~84만 → 59형이면 월 주거비 초과 가능',
     routes: {
@@ -113,7 +113,7 @@ const COMPLEXES = [
       mapo: [_W(7, '신용산'), _S('4', '신용산', '삼각지', 2, 1), _S('6', '삼각지', '공덕', 4, 2), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(6, '용산'), _S('1', '용산', '신도림', 12, 5)],
     } },
-  { id: 'dmccxi', pan: '○', area: '서울 은평', name: 'DMC센트럴자이', sub: '증산동', type: 'SH 행복주택', size: 49,
+  { id: 'dmccxi', pan: '○', area: '서울 은평', name: 'DMC센트럴자이', sub: '증산동', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '증산', walk: 6, lat: 37.5810, lng: 126.9070, dep: 13600, rent: 52, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, walk: true }, dev: '6호선 공덕 직통', memo: '2026 2차 공고 포함 단지',
     routes: {
@@ -121,7 +121,7 @@ const COMPLEXES = [
       mapo: [_W(6, '증산'), _S('6', '증산', '공덕', 18, 9), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(6, '증산'), _S('6', '증산', '합정', 10, 5), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'dmcecoxi', pan: '○', area: '서울 서대문', name: 'DMC에코자이', sub: '남가좌동', type: 'SH 행복주택', size: 49,
+  { id: 'dmcecoxi', pan: '○', area: '서울 서대문', name: 'DMC에코자이', sub: '남가좌동', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '가좌', walk: 8, lat: 37.5745, lng: 126.9150, dep: 13600, rent: 52, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, walk: true }, dev: '경의중앙선 공덕 직통', memo: '2026 2차 공고 포함 단지',
     routes: {
@@ -129,7 +129,7 @@ const COMPLEXES = [
       mapo: [_W(8, '가좌'), _S('K', '가좌', '공덕', 7, 3), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(8, '가좌'), _S('K', '가좌', '홍대입구', 3, 1), _S('2', '홍대입구', '신도림', 11, 5)],
     } },
-  { id: 'dmccipark', pan: '○', area: '서울 서대문', name: 'DMC센트럴아이파크', sub: '남가좌동', type: 'SH 행복주택', size: 59,
+  { id: 'dmccipark', pan: '○', area: '서울 서대문', name: 'DMC센트럴아이파크', sub: '남가좌동', type: 'SH 행복주택', sup: 'SH', size: 59,
     st: '가좌', walk: 12, walkMode: '버스', lat: 37.5780, lng: 126.9200, dep: 17300, rent: 66, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true }, dev: '가좌 → 공덕 경의중앙선 직통', memo: '걸으면 20분 넘음. 버스로 역까지 가면 55㎡ 기준(16분) 안',
     routes: {
@@ -137,7 +137,7 @@ const COMPLEXES = [
       mapo: [_B('지선', '지선버스(노선 확인)', '@', '가좌', 9), _S('K', '가좌', '공덕', 7, 3), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_B('지선', '지선버스(노선 확인)', '@', '가좌', 9), _S('K', '가좌', '홍대입구', 3, 1), _S('2', '홍대입구', '신도림', 11, 5)],
     } },
-  { id: 'yeonhui', pan: '○', area: '서울 서대문', name: '연희 (연희동 단지)', sub: '연희동 (위치 근사)', type: 'SH 행복주택', size: 59,
+  { id: 'yeonhui', pan: '○', area: '서울 서대문', name: '연희 (연희동 단지)', sub: '연희동 (위치 근사)', type: 'SH 행복주택', sup: 'SH', size: 59,
     st: '신촌', walk: 14, walkMode: '버스', lat: 37.5690, lng: 126.9300, dep: 17300, rent: 66, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, loc: true }, dev: '신촌 생활권', memo: '걸으면 20분 넘음. 버스로 역까지 가면 55㎡ 기준 안',
     routes: {
@@ -145,7 +145,7 @@ const COMPLEXES = [
       mapo: [_B('간선', '간선버스(노선 확인)', '@', '신촌', 10), _S('2', '신촌', '충정로', 4, 2), _S('5', '충정로', '마포', 6, 3)],
       sindorim: [_B('간선', '간선버스(노선 확인)', '@', '신촌', 10), _S('2', '신촌', '신도림', 14, 7)],
     } },
-  { id: 'yeomchang', pan: '○', area: '서울 강서', name: 'e편한세상 염창', sub: '염창동', type: 'SH 행복주택', size: 49,
+  { id: 'yeomchang', pan: '○', area: '서울 강서', name: 'e편한세상 염창', sub: '염창동', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '염창', walk: 7, lat: 37.5505, lng: 126.8720, dep: 13600, rent: 52, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true, size: true }, dev: '9호선 → 여의도 환승 5호선', memo: '2026 2차 공고 포함 단지. 평형 49㎡ 이하 가정',
     routes: {
@@ -153,7 +153,7 @@ const COMPLEXES = [
       mapo: [_W(7, '염창'), _S('9', '염창', '여의도', 10, 5), _S('5', '여의도', '마포', 4, 2)],
       sindorim: [_W(7, '염창'), _S('9', '염창', '당산', 6, 3), _S('2', '당산', '신도림', 6, 3)],
     } },
-  { id: 'hongje', pan: '○', area: '서울 서대문', name: '홍제 (홍제역 인근)', sub: '홍제동 (위치 근사)', type: 'SH 행복주택', size: 49,
+  { id: 'hongje', pan: '○', area: '서울 서대문', name: '홍제 (홍제역 인근)', sub: '홍제동 (위치 근사)', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '홍제', walk: 8, lat: 37.5880, lng: 126.9460, dep: 13600, rent: 52, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true, size: true, loc: true }, dev: '버스로 공덕', memo: '평형 49㎡ 이하 가정',
     routes: {
@@ -161,7 +161,7 @@ const COMPLEXES = [
       mapo: [_W(3, '홍제'), _B('간선', '간선버스(노선 확인)', '홍제', '공덕', 24), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(3, '홍제'), _B('간선', '간선버스(노선 확인)', '홍제', '신촌', 15), _S('2', '신촌', '신도림', 14, 7)],
     } },
-  { id: 'nokbeon', pan: '○', area: '서울 은평', name: '녹번역e편한세상캐슬', sub: '녹번동 · 은평로 220', type: 'SH 행복주택', size: 49,
+  { id: 'nokbeon', pan: '○', area: '서울 은평', name: '녹번역e편한세상캐슬', sub: '녹번동 · 은평로 220', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '녹번', walk: 6, lat: 37.6030, lng: 126.9330, dep: 14086, rent: 50, ...SH1, priceSrc: '단지 범위',
     assumed: { size: true }, dev: '은평 물량 많음 (2026 2차 229호)', memo: '단지 범위 보증금 2,828만~1억 4,086만 / 월 16~50만 → 가장 큰 평형 값',
     routes: {
@@ -169,7 +169,7 @@ const COMPLEXES = [
       mapo: [_W(6, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(6, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'verahills', pan: '○', area: '서울 은평', name: '래미안베라힐즈', sub: '녹번역 인근 (위치 근사)', type: 'SH 행복주택', size: 49,
+  { id: 'verahills', pan: '○', area: '서울 은평', name: '래미안베라힐즈', sub: '녹번역 인근 (위치 근사)', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '녹번', walk: 8, lat: 37.5975, lng: 126.9380, dep: 13600, rent: 52, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, loc: true }, dev: '은평 물량 많음', memo: '2026 2차 공고 포함 단지',
     routes: {
@@ -177,7 +177,7 @@ const COMPLEXES = [
       mapo: [_W(8, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(8, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'eungam', pan: '△', area: '서울 은평', name: '응암역효성해링턴플레이스', sub: '응암동 · 가좌로 334', type: 'SH 행복주택', size: 44,
+  { id: 'eungam', pan: '△', area: '서울 은평', name: '응암역효성해링턴플레이스', sub: '응암동 · 가좌로 334', type: 'SH 행복주택', sup: 'SH', size: 44,
     st: '응암', walk: 11, lat: 37.5960, lng: 126.9140, dep: 12720, rent: 46, ...SH1, priceSrc: '단지 실제값',
     assumed: { size: true }, dev: '6호선 공덕 직통', memo: '도보 11분 → 44㎡ 이상일 때만 충족. 보증금 1억 2,720만 / 월 46만 단일 조건',
     routes: {
@@ -185,7 +185,7 @@ const COMPLEXES = [
       mapo: [_W(11, '응암'), _S('6', '응암', '공덕', 22, 11), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(11, '응암'), _S('6', '응암', '합정', 14, 7), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'singil', pan: '△', area: '서울 영등포', name: '신길 (신길동 단지)', sub: '신길동 (위치 근사)', type: 'SH 행복주택', size: 44,
+  { id: 'singil', pan: '△', area: '서울 영등포', name: '신길 (신길동 단지)', sub: '신길동 (위치 근사)', type: 'SH 행복주택', sup: 'SH', size: 44,
     st: '신길', walk: 10, lat: 37.5135, lng: 126.9150, dep: 13600, rent: 52, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true, size: true, loc: true }, dev: '5호선 공덕 직통, 신도림도 가까움', memo: '도보 10분 → 44㎡ 이상일 때만 충족',
     routes: {
@@ -194,11 +194,11 @@ const COMPLEXES = [
       sindorim: [_W(10, '신길'), _S('1', '신길', '신도림', 5, 2)],
     } },
   // 공공임대
-  { id: 'youthsafe', pan: '◎', area: '서울 (역세권)', name: '청년안심주택 (공공임대분)', sub: '단지 미정 · 역세권', type: 'SH·서울시 공공임대', kind: '공공임대', size: 36,
+  { id: 'youthsafe', pan: '◎', area: '서울 (역세권)', name: '청년안심주택 (공공임대분)', sub: '단지 미정 · 역세권', type: 'SH·서울시 공공임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 36,
     st: null, walk: 5, gd: 30, md: 30, sd: 30, dep: 12000, rent: 40, apply: '2027-03-15', contract: '2027-10-01', movein: '2027-12-01',
     next: '2027년 차수별 (2026 2차 581세대)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '역세권 위주라 작아도 위치 기준 충족 가능성 높음', memo: '36㎡ 이상 신혼 호실만 지원. 나이·서울 거주 요건은 공고마다 확인' },
-  { id: 'mirinae', pan: '○', area: '서울 동작', name: '미리내집 장기전세 · 힐스테이트 동작시그니처', sub: '상도동', type: 'SH 장기전세Ⅱ', kind: '공공임대', size: 45,
+  { id: 'mirinae', pan: '○', area: '서울 동작', name: '미리내집 장기전세 · 힐스테이트 동작시그니처', sub: '상도동', type: 'SH 장기전세Ⅱ', sup: 'SH', depAsm: true, kind: '공공임대', size: 45,
     st: '장승배기', walk: 5, lat: 37.5030, lng: 126.9440, dep: 46956, rent: 0, apply: '2027-05-06', contract: '2027-10-01', movein: '2027-12-01',
     next: '아파트형 미리내집 연 1~2회 (2026.4 제7차)', priceSrc: '공고 실제값', assumed: { walk: true },
     dev: '신혼 전용, 자녀 출산 시 최장 20년', memo: '전세 4억 6,956만(45㎡). 월세는 없지만 계약 현금이 큼',
@@ -207,17 +207,17 @@ const COMPLEXES = [
       mapo: [_B('간선', '간선버스(노선 확인)', '@', '노량진', 8), _S('9', '노량진', '여의도', 3, 2), _S('5', '여의도', '마포', 4, 2)],
       sindorim: [_W(5, '장승배기'), _S('7', '장승배기', '대림', 8, 4), _S('2', '대림', '신도림', 2, 1)],
     } },
-  { id: 'maeip2', pan: '○', area: '서울', name: '미리내집 (신혼·신생아 매입임대Ⅱ)', sub: '역세권 매물 선택', type: 'SH 매입임대', kind: '공공임대', size: 44,
+  { id: 'maeip2', pan: '○', area: '서울', name: '미리내집 (신혼·신생아 매입임대Ⅱ)', sub: '역세권 매물 선택', type: 'SH 매입임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 44,
     st: null, walk: 8, gd: 35, md: 35, sd: 35, dep: 15000, rent: 35, apply: '2027-03-15', contract: '2027-09-01', movein: '2027-12-01',
     next: '수시 (연 여러 차례)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '위치가 다양해 역세권 매물 선택 가능', memo: '다세대·빌라 위주, 44㎡ 이상 매물 적음. 소득 130%(맞벌이 200%) · 자산 3.62억 이하' },
-  { id: 'tonghap', pan: '△', area: '서울', name: '통합공공임대 (서울 물량)', sub: '단지별', type: 'SH·LH 통합공공임대', kind: '공공임대', size: 49,
+  { id: 'tonghap', pan: '△', area: '서울', name: '통합공공임대 (서울 물량)', sub: '단지별', type: 'SH·LH 통합공공임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 49,
     st: null, walk: 8, gd: 35, md: 35, sd: 35, dep: 18000, rent: 60, apply: '2027-06-15', contract: '2028-04-01', movein: '2028-06-01',
     next: '수시 (물량 적음)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '신축 위주', memo: '서울 물량 적고 임대료가 시세 약 90%라 혜택 작음' },
   // 후순위: 창릉
-  { id: 'cr_a4', pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', size: 55,
-    st: '원흥', walk: 12, walkMode: '버스', lat: 37.6390, lng: 126.8860, dep: 15280, rent: 63.7, apply: '2028-03-15', contract: '2028-05-01', movein: '2028-06-01',
+  { id: 'cr_a4', pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+    st: '원흥', walk: 12, walkMode: '버스', lat: 37.6390, lng: 126.8860, dep: 15240, rent: 63.5, apply: '2028-03-15', contract: '2028-05-01', movein: '2028-06-01',
     next: '입주(2028.1) 후 예비자 모집 (추정)', priceSrc: '공고 실제값', assumed: { loc: true },
     dev: 'GTX-A 창릉역 2030, 고양은평선 2031 목표. 개통 후 공덕 약 35~40분', memo: '후순위: 입주 후 약 3년 버스 출퇴근. 철도 일정 확인 후 판단',
     routes: {
@@ -226,18 +226,18 @@ const COMPLEXES = [
       sindorim: [_B('지선', '지선버스(노선 확인)', '@', '원흥', 12), _S('3', '원흥', '연신내', 8, 4), _S('6', '연신내', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     },
     future: [_W(8, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10)] },
-  { id: 'cr_new', pan: '후순위', area: '고양 덕양', name: '고양창릉 신규 임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 행복주택 신혼', size: 55,
-    st: '창릉(예정)', walk: 10, lat: 37.6330, lng: 126.8900, dep: 15280, rent: 63.7, apply: '2029-03-15', contract: '2029-11-01', movein: '2030-01-01',
-    next: '2029~2030년 입주분 블록 공고 (추정)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
-    dev: '창릉 공공임대 1만 1,888세대 계획', memo: '후순위: 개통 일정 확정 후. 통합공공임대로 나오면 시세 약 90%',
+  { id: 'cr_new', pan: '후순위', area: '고양 덕양', name: '고양창릉 신규 임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+    st: '창릉(예정)', walk: 10, lat: 37.6330, lng: 126.8900, dep: 15240, rent: 63.5, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01',
+    next: '2030년 입주분 블록 공고 (A-4 사례: 입주 1년 7개월 전 공고)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
+    dev: '창릉 공공임대 1만 1,888세대 계획', memo: '후순위: 개통 일정 확정 후. 신규 공급은 계약이 입주보다 1년 이상 빠름(A-4 사례: 2026.11 계약 → 2028.1 입주). 통합공공임대로 나오면 시세 약 90%',
     routes: {
       gongdeok: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10)],
       mapo: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '합정', 12, 6), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'cr_tonghap', pan: '후순위', area: '고양 덕양', name: '창릉 신규 통합공공임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 통합공공임대', kind: '공공임대', size: 55,
-    st: '창릉(예정)', walk: 10, lat: 37.6350, lng: 126.8930, dep: 20000, rent: 70, apply: '2029-03-15', contract: '2029-11-01', movein: '2030-01-01',
-    next: '2029~2030년 입주분 블록 공고 (추정)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
+  { id: 'cr_tonghap', pan: '후순위', area: '고양 덕양', name: '창릉 신규 통합공공임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 통합공공임대', sup: 'LH', kind: '공공임대', size: 55,
+    st: '창릉(예정)', walk: 10, lat: 37.6350, lng: 126.8930, dep: 20000, rent: 70, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01',
+    next: '2030년 입주분 블록 공고 (A-4 사례: 입주 1년 7개월 전 공고)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
     dev: '개통 후 입주 시 교통 개선', memo: '후순위: 시세 약 90% 구간이라 혜택 작음',
     routes: {
       gongdeok: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10)],
@@ -249,7 +249,7 @@ const COMPLEXES = [
     st: '원흥', walk: 15, walkMode: '버스', lat: 37.6370, lng: 126.8920, dep: null, rent: null, apply: '2026-12-20', contract: '2027-03-01', movein: '2029-01-01',
     next: '2026년 12월 공고', priceSrc: '해당 없음', assumed: { loc: true }, dev: '분양 경쟁률 높음', memo: '임대가 아님. 내 집 마련 목적 아니면 패스',
     routes: null },
-  { id: 'haengsin12', pan: '✕', area: '고양 덕양', name: '고양행신12 (행복주택 예비자)', sub: '행신동', type: 'LH 행복주택 예비자', size: 36,
+  { id: 'haengsin12', pan: '✕', area: '고양 덕양', name: '고양행신12 (행복주택 예비자)', sub: '행신동', type: 'LH 행복주택 예비자', sup: 'LH', size: 36,
     st: '행신', walk: 27, lat: 37.6200, lng: 126.8250, dep: 6000, rent: 25, apply: '2027-04-20', contract: '2027-11-01', movein: '2027-12-01',
     next: '고양시 행복주택 예비자 통합모집 (매년)', priceSrc: '가정', assumed: { price: true, loc: true },
     dev: '공덕 직통 노선이지만 역에서 멂', memo: '도보 약 27분 → 36㎡ 기준(8분) 미달로 제외',
@@ -268,6 +268,9 @@ const CRITERIA = [
 ];
 
 const SOURCES = [
+  { t: '고양창릉 A-4 행복주택 공고(2026.6.16): 보증금 1억 5,240만 = 계약금 5% + 잔금, 계약 2026.11', u: 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86' },
+  { t: 'SH 2026년 2차 행복주택: 계약금 20% · 잔금 80%, 2027.2 계약 → 3월부터 입주', u: 'https://jugeo.co.kr/announcements/2d90f029-d752-4a62-8798-e9a92b2c35f1' },
+  { t: '신혼부부 전용 버팀목: 보증금 80% 이내, 수도권 한도 2.5억', u: 'https://housing.gg.go.kr/html/24205.do' },
   { t: 'SH 2026년 1차 행복주택 평균 임대조건 (39㎡ 1억1,400만/43만, 49㎡ 1억3,600만/52만)', u: 'https://biz.heraldcorp.com/article/10758139' },
   { t: 'SH 2026년 2차 행복주택 (59㎡ 평균 1억7,300만/66만)', u: 'https://m.news.nate.com/view/20260828n21226' },
   { t: '당산센트럴아이파크 46㎡ 1억3,520만/54만 (2026 1차)', u: 'https://www.fnnews.com/news/202606101358323636' },
