@@ -17,7 +17,7 @@ const c = await compile(input, { base: path.join(root, 'src'), loadStylesheet: a
 } });
 const cands = new Set();
 for (const f of fs.readdirSync(path.join(root, 'src'))) if (/\.(jsx?|js)$/.test(f))
-  for (const m of fs.readFileSync(path.join(root, 'src', f), 'utf8').matchAll(/[^\s"'`<>{}()=,;]+/g)) cands.add(m[0]);
+  for (const m of fs.readFileSync(path.join(root, 'src', f), 'utf8').matchAll(/[^\s"'`<>{}]+/g)) cands.add(m[0]);
 const css = (await esbuild.transform(c.build([...cands]), { loader: 'css', minify: true })).code;
 fs.writeFileSync(path.join(root, 'assets/app.css'), css);
 console.log('built', (fs.statSync(path.join(root, 'assets/app.js')).size / 1024).toFixed(0) + 'KB js,', (css.length / 1024).toFixed(0) + 'KB css');
