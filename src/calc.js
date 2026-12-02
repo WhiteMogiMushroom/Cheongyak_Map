@@ -27,12 +27,14 @@ export function calcOne(c, S) {
     // 계약금: 당첨 후 계약 때 현금 (SH 20%, LH 5% — 실제 공고 기준). 대출은 입주(잔금) 때만 실행
     r.depRatio = c.depRatio ?? (c.sup === 'LH' ? S.lhDep : S.shDep);
     r.contractCash = c.dep * r.depRatio;
+    r.loanRatio = S.loan; r.rate = S.rate;
     r.balance = c.dep - r.contractCash;                                   // 잔금
     r.loanAmt = Math.min(c.dep * S.loan, S.loanLimit, r.balance);         // 버팀목 최대 (80%·한도 중 작은 값)
     r.balanceCash = Math.max(0, r.balance - r.loanAmt);                   // 잔금 중 내 돈
     r.moveinCash = r.balanceCash + S.moving;                              // 입주 때 현금 (잔금 내 돈 + 이사·가전)
     r.ownTotal = r.contractCash + r.balanceCash;                          // 보증금 중 내 돈 합계
-    r.monthly = c.rent + r.loanAmt * (S.rate / 100) / 12;
+    r.interest = r.loanAmt * (S.rate / 100) / 12;                          // 대출 월 이자 (버팀목: 만기일시상환)
+    r.monthly = c.rent + r.interest;
     r.priceJudge = r.monthly <= S.okLim ? '적정' : r.monthly <= S.maxLim ? '허용' : '초과';
     r.mC = monthsUntil(c.contract); r.mM = monthsUntil(c.movein);
     r.need = Math.max(Math.max(0, r.contractCash - S.saved) / r.mC, Math.max(0, r.contractCash + r.moveinCash - S.saved) / r.mM);

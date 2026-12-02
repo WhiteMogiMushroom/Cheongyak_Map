@@ -62,7 +62,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         <Stat k={`${c.st ? c.st + '역' : '역'}까지`} v={`${c.walkMode || '도보'} ${c.walk}분`} asm={a('walk')} />
         <Stat k="공덕까지" v={`${r.times.gongdeok}분`} asm={a('time')} />
         <Stat k="보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={a('price')} />
-        <Stat k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} asm={a('price')} />
+        <Stat k="월세+대출이자" v={r.hasPrice ? `${fmt1(r.monthly)}만` : "-"} asm={a("price")} />
         <Stat k="월 추가 저축" v={r.hasPrice ? `${fmt(r.need)}만` : '-'} asm={a('price')} />
       </div>
     </Card>
