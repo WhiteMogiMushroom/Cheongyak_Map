@@ -6,12 +6,13 @@ export const ls = {
   set(k, v) { try { localStorage.setItem('cy_' + k, JSON.stringify(v)); } catch { } },
 };
 
-// 기본 목적지(예시) — 사용자가 바꿀 수 있음
+// 기본 목적지: 역 묶음. 묶음 안에서 단지마다 가장 빨리 가는 역을 쓴다.
+const st = (id, name, k) => ({ id, name, lat: STATIONS[k][0], lng: STATIONS[k][1] });
 export const DEFAULT_PLACES = [
-  { id: 'gongdeok', name: '공덕역', lat: STATIONS['공덕'][0], lng: STATIONS['공덕'][1], main: true, builtin: true },
-  { id: 'mapo', name: '마포역', lat: STATIONS['마포'][0], lng: STATIONS['마포'][1], builtin: true },
-  { id: 'sindorim', name: '신도림역', lat: STATIONS['신도림'][0], lng: STATIONS['신도림'][1], builtin: true },
-];
+  { id: 'g_gm', name: '공덕·마포', main: true, builtin: true, members: [st('gongdeok', '공덕역', '공덕'), st('mapo', '마포역', '마포')] },
+  { id: 'g_ymsd', name: '영등포·문래·신도림', builtin: true, members: [st('yeongdeungpo', '영등포역', '영등포'), st('mullae', '문래역', '문래'), st('sindorim', '신도림역', '신도림')] },
+].map(p => ({ ...p, lat: p.members[0].lat, lng: p.members[0].lng }));
+export const membersOf = p => p.members || [p];
 
 // 장소 검색 (OpenStreetMap Nominatim, 키 불필요)
 export async function geocode(q) {

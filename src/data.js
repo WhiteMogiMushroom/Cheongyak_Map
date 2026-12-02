@@ -31,6 +31,7 @@ const STATIONS = {
   '연신내': [37.6191, 126.9210], '원흥': [37.6508, 126.8730], '행신': [37.6122, 126.8340],
   '신길': [37.5170, 126.9177], '장승배기': [37.5048, 126.9393], '노량진': [37.5134, 126.9415],
   '대림': [37.4930, 126.8949], '창릉(예정)': [37.6345, 126.8890],
+  '문래': [37.5179, 126.8947], '영등포': [37.5156, 126.9073],
   '개봉': [37.4946, 126.8580], '서대문': [37.5658, 126.9666], '신풍': [37.5000, 126.9090], '흑석': [37.5088, 126.9637],
 };
 
@@ -377,4 +378,15 @@ const SOURCES = [
 ];
 
 for (const c of COMPLEXES) if (!c.sched) c.sched = 'ANY';
+
+// 신도림 경로의 마지막 구간을 바꿔 문래·영등포 경로를 만든다.
+// 2호선: 홍대입구-합정-당산-영등포구청-문래-신도림-대림 / 1호선: 용산…신길-영등포-신도림-구로-구일-개봉
+for (const c of COMPLEXES) {
+  const r = c.routes?.sindorim; if (!r) continue;
+  const head = r.slice(0, -1), L = r[r.length - 1];
+  if (L[0] !== 'S' || L[3] !== '신도림') continue;
+  const [, line, a, , m, n] = L;
+  if (line === '2') c.routes.mullae = a === '대림' ? [...head, _S('2', a, '문래', m + 2, n + 1)] : [...head, _S('2', a, '문래', Math.max(2, m - 2), n - 1)];
+  if (line === '1') c.routes.yeongdeungpo = ['개봉', '구일', '구로'].includes(a) ? [...head, _S('1', a, '영등포', m + 2, n + 1)] : [...head, _S('1', a, '영등포', Math.max(2, m - 2), n - 1)];
+}
 export { LINES, BUS, STATIONS, DESTS, COMPLEXES, CRITERIA, SOURCES, SCHED };

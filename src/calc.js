@@ -1,5 +1,5 @@
 import { CRITERIA, COMPLEXES } from './data.js';
-import { estimateMin, routeKey } from './route.js';
+import { estimateMin, routeKey, membersOf } from './route.js';
 
 export const PAN_ORDER = { '◎': 1, '○': 2, '△': 3, '후순위': 4, '참고': 8, '✕': 9 };
 export const PAN = {
@@ -32,23 +32,29 @@ export function moneyAt(c, S, ratio) {
   return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, monthly: c.rent + interest };
 }
 
-// 단지 → 목적지 시간: ODsay 결과(api) > 기본 목적지 수동 경로(manual) > 직선거리 추정(est)
-export function timeTo(c, p, cache) {
+// 단지 → 목적지 시간: ODsay 결과(api) > 수동 경로(manual) > 직선거리 추정(est)
+export function timeOne(c, p, cache) {
   const hit = cache?.[routeKey(c.id, p)];
   if (hit?.length) return { min: Math.min(...hit.map(o => o.time)), src: 'api' };
-  if (p.builtin) {
-    const m = c.routes ? routeTotal(c.routes[p.id]) : ({ gongdeok: c.gd, mapo: c.md, sindorim: c.sd })[p.id];
-    if (m != null) return { min: m, src: 'manual' };
-  }
+  const m = c.routes ? routeTotal(c.routes[p.id]) : ({ gongdeok: c.gd, mapo: c.md, sindorim: c.sd, mullae: c.sd, yeongdeungpo: c.sd })[p.id];
+  if (m != null) return { min: m, src: 'manual' };
   if (c.lat) return { min: estimateMin([c.lat, c.lng], [p.lat, p.lng]), src: 'est' };
   return { min: null, src: 'none' };
+}
+// 묶음(공덕·마포 등)은 가장 빠른 역. 정확도가 높은 출처(api > manual > est)끼리만 비교
+const RANK = { api: 0, manual: 1, est: 2, none: 3 };
+export function timeTo(c, p, cache) {
+  const all = membersOf(p).map(m => ({ ...timeOne(c, m, cache), via: m }));
+  const best = Math.min(...all.map(t => RANK[t.src]));
+  return all.filter(t => RANK[t.src] === best && t.min != null).sort((a, b) => a.min - b.min)[0] || all[0];
 }
 
 export function calcOne(c, S, ctx) {
   const r = { times: {}, timeSrc: {} };
-  for (const p of ctx.places) { const t = timeTo(c, p, ctx.cache); r.times[p.id] = t.min; r.timeSrc[p.id] = t.src; }
+  r.via = {};
+  for (const p of ctx.places) { const t = timeTo(c, p, ctx.cache); r.times[p.id] = t.min; r.timeSrc[p.id] = t.src; r.via[p.id] = t.via; }
   const main = ctx.places.find(p => p.main) || ctx.places[0];
-  r.mainName = main?.name; r.mainTime = main ? r.times[main.id] : null; r.mainSrc = main ? r.timeSrc[main.id] : 'none';
+  r.mainName = main ? (r.via[main.id]?.name || main.name) : null; r.mainTime = main ? r.times[main.id] : null; r.mainSrc = main ? r.timeSrc[main.id] : 'none';
   r.crit = crit(c.size);
   r.critPass = !!r.crit && c.walk <= r.crit.walk && (r.mainTime == null || r.mainTime <= r.crit.gongdeok);
   r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
