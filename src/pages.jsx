@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { COMPLEXES, SOURCES } from './data.js';
-import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, downloadICS } from './calc.js';
+import { COMPLEXES, SOURCES, SCHED } from './data.js';
+import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo } from './ui.jsx';
 
@@ -23,11 +23,13 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <CommuteSection c={c} r={r} />
 
       <div className="mt-5 space-y-1.5 rounded-2xl bg-slate-50 p-3.5 text-[13px] leading-relaxed text-slate-600">
-        <p><b className="text-slate-800">일정(추정)</b> 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
+        <p><b className="text-slate-800">일정(추정)</b> 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
+        {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[12px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[12.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
         <p><b className="text-slate-800">다음 공고</b> {c.next}</p>
         <p><b className="text-slate-800">발전 가능성</b> {c.dev}</p>
         <p><b className="text-slate-800">메모</b> {c.memo}</p>
-        <p><b className="text-slate-800">가격 출처</b> <span className={cx('rounded px-1', ['가정', 'SH 평균', '단지 범위'].includes(c.priceSrc) && 'asm')}>{c.priceSrc}</span></p>
+        <p><b className="text-slate-800">가격 출처</b> <span className={cx('rounded px-1', ['가정', 'SH 평균', '단지 범위', '공고 정리값'].includes(c.priceSrc) && 'asm')}>{c.priceSrc}</span></p>
+        {c.refs?.length > 0 && <Ref refs={c.refs} />}
       </div>
       <textarea value={memo || ''} onChange={e => setMemo(e.target.value)} placeholder="내 메모 (이 기기에만 저장)" className="mt-3 min-h-20 w-full rounded-2xl border-0 bg-white p-3 text-sm ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
       <div className="mt-2 flex gap-1.5">

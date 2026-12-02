@@ -31,6 +31,7 @@ const STATIONS = {
   '연신내': [37.6191, 126.9210], '원흥': [37.6508, 126.8730], '행신': [37.6122, 126.8340],
   '신길': [37.5170, 126.9177], '장승배기': [37.5048, 126.9393], '노량진': [37.5134, 126.9415],
   '대림': [37.4930, 126.8949], '창릉(예정)': [37.6345, 126.8890],
+  '개봉': [37.4946, 126.8580], '서대문': [37.5658, 126.9666], '신풍': [37.5000, 126.9090], '흑석': [37.5088, 126.9637],
 };
 
 // 목적지 3곳
@@ -45,8 +46,39 @@ const _W = (m, to) => ['W', m, to];
 const _S = (l, a, b, m, n) => ['S', l, a, b, m, n];
 const _B = (k, d, a, b, m) => ['B', k, d, a, b, m];
 
-// SH 2026 일정을 2027에 적용한 추정: 1차 6/15 접수 → 11월 계약 → 12월 입주
-const SH1 = { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-01', movein: '2027-12-01', next: 'SH 2027년 1차 (5월 말 공고)' };
+// 일정 추정 근거 (화면에 그대로 표시)
+const SCHED = {
+  SH1: {
+    label: 'SH 행복주택 정기모집 1차 주기',
+    basis: '1차 공고일: 2025.4.25 → 2026.5.28 (해마다 늦어지는 추세라 2027도 5월 말로 봄). 2026 1차 실제 간격: 공고 → 접수 18일, 접수 → 당첨 약 4.5개월(10.30), 당첨 → 계약 약 2주, 입주는 12월부터. 이 간격을 2027에 그대로 적용.',
+    refs: [['2025 1차 공고 4.25 (SH)', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=287466'], ['2025 1차 당첨 8.29·계약 9.15 (고방)', 'https://gobang.kr/contents/6723'], ['2026 1차 공고 5.28 (주거나침반)', 'https://jugeo.co.kr/blog/2026-seoul-happy-housing-1st-application'], ['2026 1차 당첨 10.30·입주 12월 (정리글)', 'https://jab-guyver.co.kr/m/7193']],
+  },
+  SH2: {
+    label: 'SH 행복주택 정기모집 2차 주기',
+    basis: '2차 공고일: 2024.12.27 → 2025.6.27 → 2026.8.28. 2026 2차 실제 간격: 접수 9.9~11 → 당첨 2027.1.29 → 계약 2.10~16 → 입주 3~4월. 2027 2차도 8월 말 공고로 보고 같은 간격 적용.',
+    refs: [['2025 2차 공고 6.27 (SH)', 'https://www.i-sh.co.kr/app/lay2/program/S1T294C297/www/brd/m_247/view.do?multi_itm_seq=2&seq=296191'], ['2026 2차 일정·임대조건 (주거나침반)', 'https://jugeo.co.kr/announcements/2d90f029-d752-4a62-8798-e9a92b2c35f1'], ['2024 2차: 12.27 공고 → 5월 계약 → 7월 입주', 'https://www.coindeskkorea.com/1559']],
+  },
+  LH_NEW: {
+    label: '창릉 A-4 실제 주기를 다음 블록에 적용',
+    basis: 'A-4: 착공 2024.11 → 행복주택 공고 2026.6.16 → 계약 2026.11.17 → 입주 2028.1 (공고 → 계약 5개월, 계약 → 입주 14개월). 창릉지구 준공 목표 2029년. 다음 임대 블록은 A-4보다 약 2년 늦은 것으로 봄.',
+    refs: [['A-4 공고·계약 일정 (주거나침반)', 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86'], ['A-4 착공 2024.11 (고양신문)', 'https://www.mygoyang.com/news/articleView.html?idxno=86900'], ['창릉 준공 목표 2029 (이투데이)', 'https://www.etoday.co.kr/news/view/2565715']],
+  },
+  LH_A4W: {
+    label: 'A-4 입주 후 예비자 순번',
+    basis: 'A-4 입주 2028.1. 예비자는 계약 포기·퇴거로 빈 집이 생겨야 연락이 와서, 입주 후 2~5개월 뒤로 봄.',
+    refs: [['A-4 공고·계약 일정 (주거나침반)', 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86']],
+  },
+  ANY: {
+    label: '수시·차수별 모집',
+    basis: '정해진 주기가 없어 직전 차수 시기를 다음 해에 적용한 값이에요. 공고가 나오면 바로 바뀔 수 있어요.',
+    refs: [],
+  },
+};
+
+// 1차: 공고 5/28 → 접수 6/15 → 당첨 10월 말 → 계약 11월 중순 → 12월 입주 (2026 1차 간격)
+const SH1 = { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16', movein: '2027-12-01', next: 'SH 2027년 1차 (5월 말 공고 추정)', sched: 'SH1' };
+// 2차: 공고 8/27 → 접수 9/8 → 당첨 1월 말 → 계약 2월 중순 → 3월 입주 (2026 2차 간격)
+const SH2 = { notice: '2027-08-27', apply: '2027-09-08', contract: '2028-02-10', movein: '2028-03-01', next: 'SH 2027년 2차 (8월 말 공고 추정)', sched: 'SH2' };
 
 const COMPLEXES = [
   { id: 'hyochang', pan: '◎', area: '서울 용산', name: '용산롯데캐슬센터포레', sub: '효창동 · 백범로 313', type: 'SH 행복주택', sup: 'SH', size: 39,
@@ -193,6 +225,70 @@ const COMPLEXES = [
       mapo: [_W(10, '신길'), _S('5', '신길', '마포', 6, 3)],
       sindorim: [_W(10, '신길'), _S('1', '신길', '신도림', 5, 2)],
     } },
+  // 2026.12 추가: 가격대 비슷하고 공덕·여의도·신도림 접근 좋은 SH 단지
+  { id: 'gyeonghui', pan: '◎', area: '서울 종로', name: '경희궁자이 (돈의문1)', sub: '교남동 · 서대문역 인근', type: 'SH 행복주택 (서울리츠)', sup: 'SH', size: 39,
+    st: '서대문', walk: 6, lat: 37.5685, lng: 126.9645, dep: 11800, rent: 45, ...SH1, priceSrc: 'SH 평균',
+    assumed: { price: true, walk: true }, dev: '5호선 공덕 3정거장, 광화문 도보권', memo: '신혼 39㎡ 48세대 단지(2017 첫 공급). 재공급 포함 여부는 공고에서 확인. 가격은 SH 2026 2차 39㎡ 평균',
+    refs: [['서울리츠 행복주택 공급 단지·평형 (내 손안에 서울)', 'https://mediahub.seoul.go.kr/archives/1076190'], ['SH 2026 2차 평형별 평균 임대조건', 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j']],
+    routes: {
+      gongdeok: [_W(6, '서대문'), _S('5', '서대문', '공덕', 6, 3)],
+      mapo: [_W(6, '서대문'), _S('5', '서대문', '마포', 8, 4)],
+      sindorim: [_W(6, '서대문'), _S('5', '서대문', '영등포구청', 18, 9), _S('2', '영등포구청', '신도림', 4, 2)],
+    } },
+  { id: 'sinchongrand', pan: '◎', area: '서울 마포', name: '신촌그랑자이 (대흥2)', sub: '대흥동 · 대흥역 인근', type: 'SH 행복주택 (서울리츠)', sup: 'SH', size: 49,
+    st: '대흥', walk: 5, lat: 37.5500, lng: 126.9435, dep: 13800, rent: 53, ...SH1, priceSrc: 'SH 평균',
+    assumed: { price: true, size: true, walk: true }, dev: '6호선 공덕 1정거장', memo: '서울리츠 행복주택 단지. 평형 49㎡ 이하 가정, 가격은 SH 2026 2차 49㎡ 평균',
+    refs: [['서울리츠 행복주택 단지 목록 (내 손안에 서울)', 'https://mediahub.seoul.go.kr/archives/1282009'], ['SH 2026 2차 평형별 평균 임대조건', 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j']],
+    routes: {
+      gongdeok: [_W(5, '대흥'), _S('6', '대흥', '공덕', 2, 1)],
+      mapo: [_W(5, '대흥'), _S('6', '대흥', '공덕', 2, 1), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(5, '대흥'), _S('6', '대흥', '합정', 5, 3), _S('2', '합정', '신도림', 9, 4)],
+    } },
+  { id: 'yongsandesian', pan: '◎', area: '서울 용산', name: '용산데시앙포레', sub: '효창동 · 효창공원앞역 인근', type: 'SH 행복주택', sup: 'SH', size: 49,
+    st: '효창공원앞', walk: 6, lat: 37.5435, lng: 126.9600, dep: 13800, rent: 53, ...SH1, priceSrc: 'SH 평균',
+    assumed: { price: true, size: true, walk: true, loc: true }, dev: '6호선 공덕 1정거장, 경의중앙선', memo: '2026 2차 공고 포함 단지. 평형 49㎡ 이하 가정, 가격은 SH 2026 2차 49㎡ 평균',
+    refs: [['2026 2차 단지 목록 (투자부동산)', 'https://tujabudongsan.kr/sh-seoul-happy-house-2026-2nd/'], ['SH 2026 2차 평형별 평균 임대조건', 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j']],
+    routes: {
+      gongdeok: [_W(6, '효창공원앞'), _S('6', '효창공원앞', '공덕', 2, 1)],
+      mapo: [_W(6, '효창공원앞'), _S('6', '효창공원앞', '공덕', 2, 1), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(6, '효창공원앞'), _S('6', '효창공원앞', '공덕', 2, 1), _S('5', '공덕', '영등포구청', 12, 6), _S('2', '영등포구청', '신도림', 4, 2)],
+    } },
+  { id: 'acroriver', pan: '○', area: '서울 동작', name: '아크로리버하임 (흑석7)', sub: '흑석동 · 흑석역 인근', type: 'SH 행복주택', sup: 'SH', size: 49,
+    st: '흑석', walk: 5, lat: 37.5075, lng: 126.9610, dep: 13800, rent: 53, ...SH1, priceSrc: 'SH 평균',
+    assumed: { price: true, size: true, walk: true, loc: true }, dev: '9호선 여의도 4정거장 → 5호선 공덕', memo: '2026 2차 공고 포함 단지. 평형 49㎡ 이하 가정, 가격은 SH 2026 2차 49㎡ 평균',
+    refs: [['2026 2차 단지 목록 (투자부동산)', 'https://tujabudongsan.kr/sh-seoul-happy-house-2026-2nd/'], ['SH 2026 2차 평형별 평균 임대조건', 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j']],
+    routes: {
+      gongdeok: [_W(5, '흑석'), _S('9', '흑석', '여의도', 8, 4), _S('5', '여의도', '공덕', 6, 3)],
+      mapo: [_W(5, '흑석'), _S('9', '흑석', '여의도', 8, 4), _S('5', '여의도', '마포', 4, 2)],
+      sindorim: [_W(5, '흑석'), _S('9', '흑석', '당산', 12, 6), _S('2', '당산', '신도림', 6, 3)],
+    } },
+  { id: 'boramaesk', pan: '○', area: '서울 영등포', name: '보라매SK뷰 (신길5)', sub: '신길동 · 신풍역 인근', type: 'SH 행복주택 (서울리츠)', sup: 'SH', size: 49,
+    st: '신풍', walk: 8, lat: 37.5035, lng: 126.9120, dep: 13800, rent: 53, ...SH1, priceSrc: 'SH 평균',
+    assumed: { price: true, size: true, walk: true, loc: true }, dev: '7호선 → 대림 → 신도림 가까움', memo: '서울리츠 행복주택 단지, 2026 2차에도 포함. 평형 49㎡ 이하 가정',
+    refs: [['서울리츠 행복주택 단지 목록 (내 손안에 서울)', 'https://mediahub.seoul.go.kr/archives/1282009'], ['SH 2026 2차 평형별 평균 임대조건', 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j']],
+    routes: {
+      gongdeok: [_W(8, '신풍'), _S('7', '신풍', '대림', 4, 2), _S('2', '대림', '영등포구청', 6, 3), _S('5', '영등포구청', '공덕', 12, 6)],
+      mapo: [_W(8, '신풍'), _S('7', '신풍', '대림', 4, 2), _S('2', '대림', '영등포구청', 6, 3), _S('5', '영등포구청', '마포', 10, 5)],
+      sindorim: [_W(8, '신풍'), _S('7', '신풍', '대림', 4, 2), _S('2', '대림', '신도림', 2, 1)],
+    } },
+  { id: 'dusanweave', pan: '○', area: '서울 구로', name: '두산위브더프레스티지', sub: '개봉동 199-4 · 개봉역 인근', type: 'SH 행복주택 (2027 신규)', sup: 'SH', size: 40,
+    st: '개봉', walk: 7, lat: 37.4975, lng: 126.8560, dep: 10960, rent: 42.1, ...SH2, priceSrc: '공고 실제값',
+    assumed: { walk: true, loc: true }, dev: '1호선 신도림 3정거장, 2027.4 신규 입주', memo: '2026 2차 신규 68호(신혼 전용 40.76㎡, 1억 960만 / 42.1만). 이번 접수는 마감 → 계약 포기·퇴거분이 다음 차수 재공급으로 나옴',
+    refs: [['2026 2차 신규 공급·임대조건 (미주)', 'https://30miju.com/sh-happy-housing-2026-second-notice/'], ['2026 2차 공고 요약 (주거나침반)', 'https://jugeo.co.kr/announcements/2d90f029-d752-4a62-8798-e9a92b2c35f1']],
+    routes: {
+      gongdeok: [_W(7, '개봉'), _S('1', '개봉', '신길', 10, 5), _S('5', '신길', '공덕', 8, 4)],
+      mapo: [_W(7, '개봉'), _S('1', '개봉', '신길', 10, 5), _S('5', '신길', '마포', 6, 3)],
+      sindorim: [_W(7, '개봉'), _S('1', '개봉', '신도림', 6, 3)],
+    } },
+  { id: 'hsnokbeon', pan: '○', area: '서울 은평', name: '힐스테이트녹번역', sub: '응암동 · 녹번역 인근', type: 'SH 행복주택', sup: 'SH', size: 39,
+    st: '녹번', walk: 4, lat: 37.5995, lng: 126.9345, dep: 11652, rent: 40.6, ...SH1, priceSrc: '공고 정리값',
+    assumed: { walk: true, loc: true }, dev: '3호선 → 6호선 공덕', memo: '2026 2차 39㎡ 1억 1,652만 / 40.6만 (개인 정리 페이지 기준, 공고문 확인 필요)',
+    refs: [['2026 2차 단지별 임대조건 정리 (개인 페이지)', 'https://kimsangdeok.github.io/ksd_test_repo/']],
+    routes: {
+      gongdeok: [_W(4, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '공덕', 28, 14)],
+      mapo: [_W(4, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(4, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
+    } },
   // 공공임대
   { id: 'youthsafe', pan: '◎', area: '서울 (역세권)', name: '청년안심주택 (공공임대분)', sub: '단지 미정 · 역세권', type: 'SH·서울시 공공임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 36,
     st: null, walk: 5, gd: 30, md: 30, sd: 30, dep: 12000, rent: 40, apply: '2027-03-15', contract: '2027-10-01', movein: '2027-12-01',
@@ -217,7 +313,7 @@ const COMPLEXES = [
     dev: '신축 위주', memo: '서울 물량 적고 임대료가 시세 약 90%라 혜택 작음' },
   // 후순위: 창릉
   { id: 'cr_a4', pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
-    st: '원흥', walk: 12, walkMode: '버스', lat: 37.6390, lng: 126.8860, dep: 15240, rent: 63.5, apply: '2028-03-15', contract: '2028-05-01', movein: '2028-06-01',
+    st: '원흥', walk: 12, walkMode: '버스', lat: 37.6390, lng: 126.8860, dep: 15240, rent: 63.5, apply: '2028-03-15', contract: '2028-05-01', movein: '2028-06-01', sched: 'LH_A4W',
     next: '입주(2028.1) 후 예비자 모집 (추정)', priceSrc: '공고 실제값', assumed: { loc: true },
     dev: 'GTX-A 창릉역 2030, 고양은평선 2031 목표. 개통 후 공덕 약 35~40분', memo: '후순위: 입주 후 약 3년 버스 출퇴근. 철도 일정 확인 후 판단',
     routes: {
@@ -227,7 +323,7 @@ const COMPLEXES = [
     },
     future: [_W(8, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10)] },
   { id: 'cr_new', pan: '후순위', area: '고양 덕양', name: '고양창릉 신규 임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
-    st: '창릉(예정)', walk: 10, lat: 37.6330, lng: 126.8900, dep: 15240, rent: 63.5, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01',
+    st: '창릉(예정)', walk: 10, lat: 37.6330, lng: 126.8900, dep: 15240, rent: 63.5, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01', sched: 'LH_NEW',
     next: '2030년 입주분 블록 공고 (A-4 사례: 입주 1년 7개월 전 공고)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
     dev: '창릉 공공임대 1만 1,888세대 계획', memo: '후순위: 개통 일정 확정 후. 신규 공급은 계약이 입주보다 1년 이상 빠름(A-4 사례: 2026.11 계약 → 2028.1 입주). 통합공공임대로 나오면 시세 약 90%',
     routes: {
@@ -236,7 +332,7 @@ const COMPLEXES = [
       sindorim: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '합정', 12, 6), _S('2', '합정', '신도림', 9, 4)],
     } },
   { id: 'cr_tonghap', pan: '후순위', area: '고양 덕양', name: '창릉 신규 통합공공임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 통합공공임대', sup: 'LH', kind: '공공임대', size: 55,
-    st: '창릉(예정)', walk: 10, lat: 37.6350, lng: 126.8930, dep: 20000, rent: 70, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01',
+    st: '창릉(예정)', walk: 10, lat: 37.6350, lng: 126.8930, dep: 20000, rent: 70, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01', sched: 'LH_NEW',
     next: '2030년 입주분 블록 공고 (A-4 사례: 입주 1년 7개월 전 공고)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
     dev: '개통 후 입주 시 교통 개선', memo: '후순위: 시세 약 90% 구간이라 혜택 작음',
     routes: {
@@ -268,6 +364,8 @@ const CRITERIA = [
 ];
 
 const SOURCES = [
+  { t: 'SH 2026년 2차 행복주택 평형별 평균 (39㎡ 1억1,800만/45만, 49㎡ 1억3,800만/53만, 59㎡ 1억7,300만/66만)', u: 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j' },
+  { t: 'SH 2026년 2차 신규: 두산위브더프레스티지 40㎡ 1억960만/42.1만', u: 'https://30miju.com/sh-happy-housing-2026-second-notice/' },
   { t: '고양창릉 A-4 행복주택 공고(2026.6.16): 보증금 1억 5,240만 = 계약금 5% + 잔금, 계약 2026.11', u: 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86' },
   { t: 'SH 2026년 2차 행복주택: 계약금 20% · 잔금 80%, 2027.2 계약 → 3월부터 입주', u: 'https://jugeo.co.kr/announcements/2d90f029-d752-4a62-8798-e9a92b2c35f1' },
   { t: '신혼부부 전용 버팀목: 보증금 80% 이내, 수도권 한도 2.5억', u: 'https://housing.gg.go.kr/html/24205.do' },
@@ -278,4 +376,5 @@ const SOURCES = [
   { t: '미리내집 제7차 (힐스테이트 동작시그니처)', u: 'https://mediahub.seoul.go.kr/archives/2017901' },
 ];
 
-export { LINES, BUS, STATIONS, DESTS, COMPLEXES, CRITERIA, SOURCES };
+for (const c of COMPLEXES) if (!c.sched) c.sched = 'ANY';
+export { LINES, BUS, STATIONS, DESTS, COMPLEXES, CRITERIA, SOURCES, SCHED };
