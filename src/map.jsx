@@ -15,7 +15,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     try {
     const m = L.map(box.current, { zoomControl: false, attributionControl: true }).setView([37.565, 126.915], 12);
     L.control.zoom({ position: 'topright' }).addTo(m);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OpenStreetMap © CARTO' }).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     mk.current = L.layerGroup().addTo(m); rt.current = L.layerGroup().addTo(m);
     DESTS.forEach(d => L.marker(STATIONS[d.st], { icon: L.divIcon({ className: '', html: `<div class="dest">${d.name[0]}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
       .bindTooltip(d.name, { permanent: true, direction: 'right', className: 'lbl', offset: [12, 0] }).addTo(m));
