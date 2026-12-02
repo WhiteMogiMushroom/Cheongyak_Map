@@ -1,0 +1,66 @@
+import { CRITERIA, DESTS, COMPLEXES } from './data.js';
+
+export const PAN_ORDER = { '◎': 1, '○': 2, '△': 3, '후순위': 4, '참고': 8, '✕': 9 };
+export const PAN = {
+  '◎': { label: '최우선', color: '#16a34a', soft: 'bg-green-50 text-green-700' },
+  '○': { label: '지원', color: '#2563eb', soft: 'bg-blue-50 text-blue-700' },
+  '△': { label: '조건부', color: '#f59e0b', soft: 'bg-amber-50 text-amber-700' },
+  '후순위': { label: '후순위', color: '#9ca3af', soft: 'bg-slate-100 text-slate-600' },
+  '참고': { label: '참고', color: '#64748b', soft: 'bg-slate-100 text-slate-600' },
+  '✕': { label: '제외', color: '#475569', soft: 'bg-slate-200 text-slate-600' },
+};
+export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, rate: 2.5, depRatio: 0.2, moving: 500, okLim: 80, maxLim: 100 };
+
+export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
+export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
+export function daysUntil(ds) { const d = new Date(ds + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
+export function crit(size) { let c = null; for (const x of CRITERIA) if (size >= x.min) c = x; return c; }
+
+export function calcOne(c, S) {
+  const r = { times: {} };
+  for (const d of DESTS) r.times[d.key] = c.routes ? routeTotal(c.routes[d.key]) : ({ gongdeok: c.gd, mapo: c.md, sindorim: c.sd })[d.key];
+  r.crit = crit(c.size);
+  r.critPass = !!r.crit && c.walk <= r.crit.walk && r.times.gongdeok <= r.crit.gongdeok;
+  r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
+  r.hasPrice = c.dep != null;
+  if (r.hasPrice) {
+    r.monthly = c.rent + c.dep * S.loan * (S.rate / 100) / 12;
+    r.priceJudge = r.monthly <= S.okLim ? '적정' : r.monthly <= S.maxLim ? '허용' : '초과';
+    r.contractCash = c.dep * S.depRatio;
+    r.moveinCash = S.moving + c.dep * Math.max(0, 1 - S.depRatio - S.loan);
+    r.mC = monthsUntil(c.contract); r.mM = monthsUntil(c.movein);
+    r.need = Math.max(Math.max(0, r.contractCash - S.saved) / r.mC, Math.max(0, r.contractCash + r.moveinCash - S.saved) / r.mM);
+    r.feasible = r.need <= S.cap;
+    r.savedNeeded = Math.ceil(Math.max(0, r.contractCash - S.cap * r.mC, r.contractCash + r.moveinCash - S.cap * r.mM) / 10) * 10;
+  }
+  r.excluded = c.pan === '✕' || c.pan === '참고';
+  r.group = c.kind === '공공임대' ? '공공임대' : c.size < 44 ? '36~43㎡' : c.size < 55 ? '44~54㎡' : '55㎡ 이상';
+  r.score = (PAN_ORDER[c.pan] || 9) * 1e4 + (r.critPass ? 0 : 5000) + (r.hasPrice && !r.feasible ? 2e5 : 0) + (r.monthly ?? 999);
+  return r;
+}
+export function calcAll(S) {
+  const R = {};
+  COMPLEXES.forEach(c => { R[c.id] = calcOne(c, S); });
+  let n = 0;
+  COMPLEXES.filter(c => !R[c.id].excluded).sort((a, b) => R[a.id].score - R[b.id].score)
+    .forEach(c => { R[c.id].rank = (R[c.id].hasPrice && !R[c.id].feasible) || c.pan === '후순위' ? null : ++n; });
+  COMPLEXES.forEach(c => { const r = R[c.id]; r.tier = r.excluded ? 3 : c.pan === '후순위' ? 2 : r.rank ? 0 : 1; });
+  return R;
+}
+
+export const won = n => { if (n == null || isNaN(n)) return '-'; const e = Math.floor(n / 10000), m = Math.round(n % 10000); return e ? `${e}억${m ? ' ' + m.toLocaleString('ko-KR') + '만' : ''}` : `${m.toLocaleString('ko-KR')}만`; };
+export const fmt = n => (n == null || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR');
+export const fmt1 = n => (n == null || isNaN(n)) ? '-' : (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+export const ym = s => s.slice(0, 7).replace('-', '.');
+
+export function downloadICS(list) {
+  const d8 = s => s.replace(/-/g, ''); const nx = s => { const d = new Date(s); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
+  let s = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//cheongyak_map//KO\r\nCALSCALE:GREGORIAN\r\n';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  list.forEach(c => [['apply', '청약(추정)'], ['contract', '계약(추정)'], ['movein', '입주(추정)']].forEach(([k, t]) => {
+    s += `BEGIN:VEVENT\r\nUID:${c.id}-${k}@cheongyak_map\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${d8(c[k])}\r\nDTEND;VALUE=DATE:${nx(c[k])}\r\nSUMMARY:[${t}] ${c.name}\r\nDESCRIPTION:${(c.next || '').replace(/[,;]/g, ' ')} · 실제 공고일 확인 필요\r\n` +
+      (k === 'apply' ? 'BEGIN:VALARM\r\nTRIGGER:-P14D\r\nACTION:DISPLAY\r\nDESCRIPTION:청약 2주 전\r\nEND:VALARM\r\n' : '') + 'END:VEVENT\r\n';
+  }));
+  s += 'END:VCALENDAR\r\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = '청약일정.ics'; a.click();
+}
