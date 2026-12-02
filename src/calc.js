@@ -1,4 +1,5 @@
-import { CRITERIA, DESTS, COMPLEXES } from './data.js';
+import { CRITERIA, COMPLEXES } from './data.js';
+import { estimateMin, routeKey } from './route.js';
 
 export const PAN_ORDER = { '◎': 1, '○': 2, '△': 3, '후순위': 4, '참고': 8, '✕': 9 };
 export const PAN = {
@@ -31,11 +32,25 @@ export function moneyAt(c, S, ratio) {
   return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, monthly: c.rent + interest };
 }
 
-export function calcOne(c, S) {
-  const r = { times: {} };
-  for (const d of DESTS) r.times[d.key] = c.routes ? routeTotal(c.routes[d.key]) : ({ gongdeok: c.gd, mapo: c.md, sindorim: c.sd })[d.key];
+// 단지 → 목적지 시간: ODsay 결과(api) > 기본 목적지 수동 경로(manual) > 직선거리 추정(est)
+export function timeTo(c, p, cache) {
+  const hit = cache?.[routeKey(c.id, p)];
+  if (hit?.length) return { min: Math.min(...hit.map(o => o.time)), src: 'api' };
+  if (p.builtin) {
+    const m = c.routes ? routeTotal(c.routes[p.id]) : ({ gongdeok: c.gd, mapo: c.md, sindorim: c.sd })[p.id];
+    if (m != null) return { min: m, src: 'manual' };
+  }
+  if (c.lat) return { min: estimateMin([c.lat, c.lng], [p.lat, p.lng]), src: 'est' };
+  return { min: null, src: 'none' };
+}
+
+export function calcOne(c, S, ctx) {
+  const r = { times: {}, timeSrc: {} };
+  for (const p of ctx.places) { const t = timeTo(c, p, ctx.cache); r.times[p.id] = t.min; r.timeSrc[p.id] = t.src; }
+  const main = ctx.places.find(p => p.main) || ctx.places[0];
+  r.mainName = main?.name; r.mainTime = main ? r.times[main.id] : null; r.mainSrc = main ? r.timeSrc[main.id] : 'none';
   r.crit = crit(c.size);
-  r.critPass = !!r.crit && c.walk <= r.crit.walk && r.times.gongdeok <= r.crit.gongdeok;
+  r.critPass = !!r.crit && c.walk <= r.crit.walk && (r.mainTime == null || r.mainTime <= r.crit.gongdeok);
   r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
   r.hasPrice = c.dep != null;
   if (r.hasPrice) {
@@ -53,9 +68,9 @@ export function calcOne(c, S) {
   r.score = (PAN_ORDER[c.pan] || 9) * 1e4 + (r.critPass ? 0 : 5000) + (r.hasPrice && !r.feasible ? 2e5 : 0) + (r.monthly ?? 999);
   return r;
 }
-export function calcAll(S) {
+export function calcAll(S, ctx) {
   const R = {};
-  COMPLEXES.forEach(c => { R[c.id] = calcOne(c, S); });
+  COMPLEXES.forEach(c => { R[c.id] = calcOne(c, S, ctx); });
   let n = 0;
   COMPLEXES.filter(c => !R[c.id].excluded).sort((a, b) => R[a.id].score - R[b.id].score)
     .forEach(c => { R[c.id].rank = (R[c.id].hasPrice && !R[c.id].feasible) || c.pan === '후순위' ? null : ++n; });

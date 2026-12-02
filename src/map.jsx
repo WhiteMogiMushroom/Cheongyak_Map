@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { COMPLEXES, DESTS, STATIONS, LINES, BUS } from './data.js';
+import { COMPLEXES, STATIONS, LINES, BUS } from './data.js';
+import { useRoute } from './commute.jsx';
+import { routeKey } from './route.js';
 import { PAN, crit } from './calc.js';
 import { Detail } from './pages.jsx';
 import { Icon, cx } from './ui.jsx';
 
 export function MapView({ R, selId, setSelId, detailProps, active }) {
-  const box = useRef(null), map = useRef(null), mk = useRef(null), rt = useRef(null);
-  const [dest] = useState('gongdeok');
+  const box = useRef(null), map = useRef(null), mk = useRef(null), rt = useRef(null), dl = useRef(null);
+  const { places, cache } = useRoute();
   const [legend, setLegend] = useState(false);
   const L = window.L;
 
@@ -16,13 +18,18 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     const m = L.map(box.current, { zoomControl: false, attributionControl: true }).setView([37.565, 126.915], 12);
     L.control.zoom({ position: 'topright' }).addTo(m);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
-    mk.current = L.layerGroup().addTo(m); rt.current = L.layerGroup().addTo(m);
-    DESTS.forEach(d => L.marker(STATIONS[d.st], { icon: L.divIcon({ className: '', html: `<div class="dest">${d.name[0]}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
-      .bindTooltip(d.name, { permanent: true, direction: 'right', className: 'lbl', offset: [12, 0] }).addTo(m));
+    mk.current = L.layerGroup().addTo(m); rt.current = L.layerGroup().addTo(m); dl.current = L.layerGroup().addTo(m);
     m.on('click', () => setSelId(null));
     map.current = m;
     } catch (e) { console.error('map init', e); }
   }, [L]);
+  // 직장 마커
+  useEffect(() => {
+    if (!map.current) return;
+    dl.current.clearLayers();
+    places.forEach((d, i) => L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: `<div class="dest">${d.main ? '★' : i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
+      .bindTooltip(d.name, { permanent: true, direction: 'right', className: 'lbl', offset: [12, 0] }).addTo(dl.current));
+  }, [places, L]);
   useEffect(() => { if (active && map.current) setTimeout(() => map.current.invalidateSize(), 60); }, [active]);
 
   // 핀
@@ -37,18 +44,35 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     });
   }, [R, selId, L]);
 
-  // 경로 (상세 시트에서 고른 목적지를 이벤트로 받음)
-  const [routeKey, setRouteKey] = useState('gongdeok');
+  // 경로 (상세 시트에서 고른 직장·경로를 이벤트로 받음)
+  const [rsel, setRsel] = useState({});
   useEffect(() => {
     if (!map.current) return;
     rt.current.clearLayers();
     const c = COMPLEXES.find(x => x.id === selId);
     if (!c) return;
-    const legs = routeKey === 'future' ? c.future : c.routes?.[routeKey];
     const cr = crit(c.size);
     if (cr && c.st && STATIONS[c.st]) L.circle(STATIONS[c.st], { radius: cr.walk * 70, color: '#1f4e78', weight: 1.5, dashArray: '4 5', fillOpacity: .07 }).bindTooltip(`${cr.label} 기준: 역 도보 ${cr.walk}분(약 ${cr.walk * 70}m)`).addTo(rt.current);
-    if (!legs) { map.current.setView([c.lat, c.lng], 14); return; }
-    let cur = [c.lat, c.lng]; const pts = [cur];
+    const p = places.find(x => x.id === rsel.pid) || places.find(x => x.main) || places[0];
+    const opts = p && rsel.cid === c.id ? cache[routeKey(c.id, p)] : null;
+    const pts = [[c.lat, c.lng]];
+    const fit = () => map.current.fitBounds(L.latLngBounds(pts).pad(0.3), { paddingBottomRight: [0, Math.round(window.innerHeight * 0.45)] });
+    const o = opts?.[rsel.opt] || opts?.[0];
+    if (o && !rsel.future) {
+      o.legs.forEach(l => {
+        if (l.t === 'W') L.polyline(l.pts, { color: '#6b7280', weight: 4, dashArray: '1 8', lineCap: 'round' }).addTo(rt.current);
+        else {
+          L.polyline(l.pts, { color: '#fff', weight: 10, opacity: .9 }).addTo(rt.current);
+          L.polyline(l.pts, { color: l.color, weight: l.t === 'S' ? 6 : 5, dashArray: l.t === 'B' ? '12 7' : null }).bindTooltip(`${l.t === 'B' ? l.kind + ' ' : ''}${l.name} ${l.from}→${l.to}`).addTo(rt.current);
+          [[l.pts[0], l.from], [l.pts[l.pts.length - 1], l.to]].forEach(([q, n]) => L.circleMarker(q, { radius: 5, color: l.color, fillColor: '#fff', fillOpacity: 1, weight: 3 }).bindTooltip(n, { className: 'lbl' }).addTo(rt.current));
+        }
+        pts.push(...l.pts);
+      });
+      return fit();
+    }
+    const legs = rsel.future && rsel.cid === c.id ? c.future : p?.builtin ? c.routes?.[p.id] : null;
+    if (!legs) { if (p) { L.polyline([[c.lat, c.lng], [p.lat, p.lng]], { color: '#94a3b8', weight: 2, dashArray: '4 6' }).bindTooltip('직선 (경로 정보 없음)').addTo(rt.current); pts.push([p.lat, p.lng]); return fit(); } map.current.setView([c.lat, c.lng], 14); return; }
+    let cur = [c.lat, c.lng];
     const P = k => STATIONS[k];
     legs.forEach(l => {
       if (l[0] === 'W') { const to = P(l[2]); L.polyline([cur, to], { color: '#6b7280', weight: 4, dashArray: '1 8', lineCap: 'round' }).addTo(rt.current); cur = to; }
@@ -57,7 +81,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
         if (cur !== a) L.polyline([cur, a], { color: '#6b7280', weight: 3, dashArray: '1 8', lineCap: 'round' }).addTo(rt.current);
         L.polyline([a, b], { color: '#fff', weight: 10, opacity: .9 }).addTo(rt.current);
         L.polyline([a, b], { color: ln.color, weight: 6, dashArray: ln.planned ? '10 8' : null }).bindTooltip(`${ln.name} ${l[2]}→${l[3]}`).addTo(rt.current);
-        [[a, l[2]], [b, l[3]]].forEach(([p, n]) => L.circleMarker(p, { radius: 5, color: ln.color, fillColor: '#fff', fillOpacity: 1, weight: 3 }).bindTooltip(n, { className: 'lbl' }).addTo(rt.current));
+        [[a, l[2]], [b, l[3]]].forEach(([q, n]) => L.circleMarker(q, { radius: 5, color: ln.color, fillColor: '#fff', fillOpacity: 1, weight: 3 }).bindTooltip(n, { className: 'lbl' }).addTo(rt.current));
         cur = b;
       } else {
         const from = l[3] === '@' ? [c.lat, c.lng] : P(l[3]), to = P(l[4]);
@@ -65,10 +89,9 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
       }
       pts.push(cur);
     });
-    map.current.fitBounds(L.latLngBounds(pts).pad(0.3), { paddingBottomRight: [0, Math.round(window.innerHeight * 0.45)] });
-  }, [selId, routeKey, L]);
-  useEffect(() => { const f = e => setRouteKey(e.detail); addEventListener('cy-route', f); return () => removeEventListener('cy-route', f); }, []);
-  useEffect(() => { setRouteKey('gongdeok'); }, [selId]);
+    fit();
+  }, [selId, rsel, places, cache, L]);
+  useEffect(() => { const f = e => setRsel(e.detail || {}); addEventListener('cy-route', f); return () => removeEventListener('cy-route', f); }, []);
 
   const sel = COMPLEXES.find(x => x.id === selId);
   return (

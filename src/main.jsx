@@ -5,8 +5,9 @@ import { DEFAULTS, calcAll } from './calc.js';
 import { Home, List, Calendar, Money, Detail, Compare } from './pages.jsx';
 import { MapView } from './map.jsx';
 import { Icon, Sheet, cx } from './ui.jsx';
+import { RouteCtx, useRouteState } from './commute.jsx';
 
-const ls = { get(k, d) { try { const v = localStorage.getItem('cy_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('cy_' + k, JSON.stringify(v)); } catch { } } };
+import { ls } from './route.js';
 const TABS = [['home', '홈', Icon.home], ['map', '지도', Icon.map], ['list', '목록', Icon.list], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won]];
 
 function App() {
@@ -19,7 +20,8 @@ function App() {
   const [openId, setOpenId] = useState(null);
   const [cmpOpen, setCmpOpen] = useState(false);
   const [selId, setSelId] = useState(null);
-  const R = useMemo(() => calcAll(S), [S]);
+  const RS = useRouteState();
+  const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache]);
 
   const setS = v => { setS0(v); ls.set('settings', v); };
   const toggleFav = id => setFav(f => { const n = new Set(f); n.has(id) ? n.delete(id) : n.add(id); ls.set('fav', [...n]); return n; });
@@ -34,6 +36,7 @@ function App() {
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }, []);
 
   return (
+    <RouteCtx.Provider value={RS}>
     <div className="mx-auto min-h-full max-w-xl">
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur">
         <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
@@ -55,6 +58,7 @@ function App() {
       <Sheet open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
       <Sheet open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} /></Sheet>
     </div>
+    </RouteCtx.Provider>
   );
 }
 createRoot(document.getElementById('root')).render(<App />);

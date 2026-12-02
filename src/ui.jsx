@@ -87,7 +87,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       <KeyInfo c={c} r={r} />
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} />
-        <span className={cx('rounded text-[11.5px] text-slate-500', (a('walk') || a('time')) && 'asm px-1')}>{c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`} · 공덕 {r.times.gongdeok}분</span>
+        <span className={cx('rounded text-[11.5px] text-slate-500', (a('walk') || a('time') || r.mainSrc === 'est') && 'asm px-1')}>{c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`} · {r.mainName?.replace(/역$/, '')} {r.mainTime ?? '-'}분{r.mainSrc === 'est' ? '(추정)' : ''}</span>
         {r.hasPrice && <span className="ml-auto text-[11.5px] text-slate-500">월 추가 저축 <b className="text-slate-700">{fmt(r.need)}만</b></span>}
       </div>
     </Card>

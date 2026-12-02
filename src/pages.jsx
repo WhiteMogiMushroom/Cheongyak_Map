@@ -1,23 +1,12 @@
 import { useMemo, useState } from 'react';
-import { COMPLEXES, DESTS, STATIONS, SOURCES } from './data.js';
+import { COMPLEXES, SOURCES } from './data.js';
 import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, downloadICS } from './calc.js';
+import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo } from './ui.jsx';
 
 // ---------- 상세 ----------
 export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
-  const [dest, setDest0] = useState('gongdeok');
-  const setDest = k => { setDest0(k); dispatchEvent(new CustomEvent('cy-route', { detail: k })); };
-  const legs = dest === 'future' ? c.future : c.routes?.[dest];
-  const d = DESTS.find(x => x.key === dest);
-  const boards = legs ? legs.filter(l => l[0] !== 'W').length : 0;
   const a = k => c.assumed?.[k];
-  const links = c.lat && d ? (() => {
-    const [dl, dg] = STATIONS[d.st];
-    return {
-      kakao: `https://map.kakao.com/link/from/${encodeURIComponent(c.name)},${c.lat},${c.lng}/to/${encodeURIComponent(d.name)},${dl},${dg}`,
-      naver: `nmap://route/public?slat=${c.lat}&slng=${c.lng}&sname=${encodeURIComponent(c.name)}&dlat=${dl}&dlng=${dg}&dname=${encodeURIComponent(d.name)}&appname=cheongyak_map`,
-    };
-  })() : null;
   return (
     <div>
       <div className="flex items-start gap-2">
@@ -31,22 +20,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       {r.hasPrice && <MoneyFlow c={c} r={r} />}
       {r.hasPrice && <RatioTable c={c} r={r} />}
 
-      {c.routes && <>
-        <h3 className="mt-5 text-[15px] font-bold">출퇴근 경로</h3>
-        <div className="mt-2 grid grid-cols-3 gap-1.5">
-          {DESTS.map(x => <button key={x.key} onClick={() => setDest(x.key)} className={cx('rounded-xl px-2 py-2 text-left ring-1 transition', dest === x.key ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-slate-200')}>
-            <div className={cx('text-[11px]', dest === x.key ? 'text-white/80' : 'text-slate-500')}>{x.name}</div><div className="text-base font-bold">{routeTotal(c.routes[x.key])}분</div></button>)}
-        </div>
-        {c.future && <button onClick={() => setDest(dest === 'future' ? 'gongdeok' : 'future')} className={cx('mt-1.5 w-full rounded-xl px-3 py-2 text-[13px] font-semibold ring-1', dest === 'future' ? 'bg-slate-800 text-white ring-slate-800' : 'bg-white text-slate-600 ring-slate-200')}>고양은평선 개통 후 공덕 경로 보기 ({routeTotal(c.future)}분)</button>}
-        {legs && <div className="mt-3 rounded-2xl bg-slate-50 px-3 py-2">
-          <ul>{legs.map((l, i) => <Leg key={i} l={l} />)}</ul>
-          <div className="mt-1 flex justify-between border-t border-slate-200 pt-2 text-[13px]"><b>예상 {routeTotal(legs)}분</b><span className="text-slate-500">환승 {Math.max(0, boards - 1)}회 · 대기 포함 추정</span></div>
-        </div>}
-        {links && dest !== 'future' && <div className="mt-2 grid grid-cols-2 gap-1.5">
-          <a href={links.kakao} target="_blank" rel="noopener" className="rounded-xl bg-[#FEE500] py-2.5 text-center text-[13.5px] font-bold text-[#191919]">카카오맵 길찾기</a>
-          <a href={links.naver} className="rounded-xl bg-[#03C75A] py-2.5 text-center text-[13.5px] font-bold text-white">네이버지도 앱</a>
-        </div>}
-      </>}
+      <CommuteSection c={c} r={r} />
 
       <div className="mt-5 space-y-1.5 rounded-2xl bg-slate-50 p-3.5 text-[13px] leading-relaxed text-slate-600">
         <p><b className="text-slate-800">일정(추정)</b> 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
@@ -177,7 +151,7 @@ export function Home({ R, S, fav, cardProps, go }) {
         <Card className="space-y-2 text-[13px] leading-relaxed text-slate-600">
           <AsmLegend />
           <p>판정 <PanBadge pan="◎" size="sm" /> 최우선 <PanBadge pan="○" size="sm" /> 지원 <PanBadge pan="△" size="sm" /> 조건부 <PanBadge pan="후순위" size="sm" /> 창릉(철도 개통 확인 후)</p>
-          <p>위치 기준(공덕): 36㎡ 역 도보 8분·40분 / 44㎡ 12분·50분 / 55㎡ 16분·60분</p>
+          <p>위치 기준(★ 기준 직장): 36㎡ 역 도보 8분·40분 / 44㎡ 12분·50분 / 55㎡ 16분·60분. 직장은 자금 탭에서 검색해 바꿀 수 있어요.</p>
           <p>순위는 판정 → 기준 충족 → 월 주거비 순이에요. 월 추가 저축이 상한을 넘으면 <b className="text-red-500">패스</b>로 순위에서 빠져요.</p>
           <p>일정·시간·좌표는 추정이에요. 입력한 금액과 메모는 이 기기에만 저장돼요.</p>
         </Card>
@@ -192,7 +166,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const [F, setF] = useState({ pan: '전체', group: '전체', feas: '전체', fav: false, sort: 'rank' });
   const set = (k, v) => setF(f => ({ ...f, [k]: v }));
   const list = useMemo(() => {
-    const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].times.gongdeok ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9 }[F.sort];
+    const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9 }[F.sort];
     return COMPLEXES.filter(c => (F.pan === '전체' || c.pan === F.pan) && (F.group === '전체' || R[c.id].group === F.group)
       && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)))
       .sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
@@ -206,7 +180,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           <Seg items={['전체', '가능', '패스']} value={F.feas} onChange={v => set('feas', v)} />
           <button onClick={() => set('fav', !F.fav)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}>★</button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} className="ml-auto rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-slate-200">
-            <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">공덕 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option>
+            <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option>
           </select>
         </div>
         <div className="flex justify-between px-1"><span className="text-[12px] text-slate-500">{list.length}곳 · 체크해서 최대 3곳 비교</span><AsmLegend /></div>
@@ -218,10 +192,11 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
 }
 
 export function Compare({ ids, R }) {
+  const { places } = useRoute();
   const cs = ids.map(id => COMPLEXES.find(c => c.id === id));
   const rows = [
     ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => c.size + '㎡', 'size'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
-    ['공덕', c => R[c.id].times.gongdeok + '분', 'time'], ['마포', c => R[c.id].times.mapo + '분', 'time'], ['신도림', c => R[c.id].times.sindorim + '분', 'time'], ['기준', c => R[c.id].critText],
+    ...places.map(p => [p.name, c => (R[c.id].times[p.id] ?? '-') + '분' + (R[c.id].timeSrc[p.id] === 'est' ? ' (추정)' : ''), 'time']), ['기준', c => R[c.id].critText],
     ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만', 'price'],
     ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (가구 포함)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
     ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
@@ -340,6 +315,7 @@ export function Money({ R, S, setS, open }) {
         <div className="mt-3"><p className="text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (입주 때 금액엔 위 가구·이사 비용 포함). 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
           <Ref refs={[['SH 계약금 20%·잔금 80%', SOURCES[1].u], ['LH 계약금 5%', SOURCES[0].u], ['버팀목 80%·한도', SOURCES[2].u]]} /></div>
       </Card>
+      <PlacesCard />
       <Section title="후보별 필요 자금" right={<AsmLegend />}>
         <div className="space-y-3">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
           const M = ({ k, v, sub, hi }) => <div className={cx('rounded-xl px-3 py-2.5', hi ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-slate-50', a && 'asm')}><div className={cx('text-[11px]', hi ? 'font-bold text-brand-600' : 'text-slate-500')}>{k}</div><div className="mt-0.5 text-[15px] font-extrabold tracking-tight">{v}</div>{sub && <div className="text-[11px] text-slate-500">{sub}</div>}</div>;
