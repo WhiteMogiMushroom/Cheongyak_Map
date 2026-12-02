@@ -21,3 +21,10 @@ for (const f of fs.readdirSync(path.join(root, 'src'))) if (/\.(jsx?|js)$/.test(
 const css = (await esbuild.transform(c.build([...cands]), { loader: 'css', minify: true })).code;
 fs.writeFileSync(path.join(root, 'assets/app.css'), css);
 console.log('built', (fs.statSync(path.join(root, 'assets/app.js')).size / 1024).toFixed(0) + 'KB js,', (css.length / 1024).toFixed(0) + 'KB css');
+// 캐시 무효화: index.html의 assets 경로에 내용 해시를 붙임
+import crypto from 'crypto';
+const h = f => crypto.createHash('md5').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
+const ip = path.join(root, 'index.html');
+fs.writeFileSync(ip, fs.readFileSync(ip, 'utf8')
+  .replace(/assets\/app\.css(\?v=\w+)?/, `assets/app.css?v=${h('assets/app.css')}`)
+  .replace(/assets\/app\.js(\?v=\w+)?/, `assets/app.js?v=${h('assets/app.js')}`));
