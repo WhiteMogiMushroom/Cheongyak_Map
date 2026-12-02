@@ -312,7 +312,7 @@ export function Money({ R, S, setS, open }) {
           <div className="flex justify-between text-[11px] text-slate-400"><span>50만</span><span>500만</span></div>
         </div>
         <div className="py-2">
-          <div className="flex items-center justify-between text-[14px]"><span>보증금 대출 비율</span><b className="text-brand-600">{Math.round(S.loan * 100)}%</b></div>
+          <div className="flex items-center justify-between text-[14px]"><span className="flex items-center gap-1.5">보증금 대출 비율<button type="button" aria-label="대출 조건 안내로 이동" onClick={() => document.getElementById('loan-guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="grid size-5 place-items-center rounded-full bg-slate-200 text-[12px] font-bold text-slate-600 hover:bg-brand-100 hover:text-brand-600">?</button></span><b className="text-brand-600">{Math.round(S.loan * 100)}%</b></div>
           <input type="range" min={0} max={0.8} step={0.05} value={S.loan} onChange={e => setS({ ...S, loan: +e.target.value })} className="mt-2 w-full accent-brand-600" aria-label="보증금 대출 비율" />
           <div className="flex justify-between text-[11px] text-slate-400"><span>0% (대출 안 함)</span><span>80% (버팀목 최대)</span></div>
           <p className="mt-1 text-[12px] text-slate-500">비율을 낮추면 필요 현금은 늘고 월 이자는 줄어요. 단지별 금액은 아래 목록과 단지 상세의 "대출 비율별 필요한 현금"에서 볼 수 있어요.</p>
@@ -347,6 +347,79 @@ export function Money({ R, S, setS, open }) {
             </div>
           </Card>; })}</div>
       </Section>
+      <LoanGuide />
     </div>
+  );
+}
+
+const LOAN_SRC = [
+  ['주택도시기금 신혼 버팀목 신청 안내 정리 (2026.10)', 'https://www.make2t.kr/2026/10/2026-newlywed-beotimmok-loan-income-limit.html'],
+  ['8·13 대책: 상품별 1인 소득 기준 (이투데이)', 'https://www.etoday.co.kr/news/view/2614151'],
+  ['보금자리론 1인 7,000만 기준 시행 (아시아경제)', 'https://view.asiae.co.kr/article/2026092815412236019'],
+  ['신생아 특례 버팀목 소득 기준 (KB Think)', 'https://kbthink.com/loan-guide/beotimok.html'],
+  ['서울시 신혼부부 임차보증금 이자지원 (토스뱅크)', 'https://www.tossbank.com/articles/newlyweds-loan'],
+];
+function LoanGuide() {
+  const Item = ({ dot, k, children }) => (
+    <li className="flex gap-3 py-3 first:pt-0 last:pb-0">
+      <span className={cx('mt-1.5 size-2 shrink-0 rounded-full', dot)} />
+      <div className="min-w-0"><div className="text-[13.5px] font-bold text-slate-800">{k}</div><div className="mt-0.5 text-[13px] leading-relaxed text-slate-600">{children}</div></div>
+    </li>);
+  const top = () => scrollTo({ top: 0, behavior: 'smooth' });
+  return (
+    <section id="loan-guide" className="mt-8 scroll-mt-20">
+      <div className="mb-3 flex items-end justify-between px-1">
+        <div><div className="text-[12px] font-semibold text-brand-600">신혼 버팀목 전세대출</div><h2 className="text-[17px] font-extrabold tracking-tight">대출 조건 안내</h2></div>
+        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200">2026.12 확인</span>
+      </div>
+
+      <Card className="!p-4">
+        <div className="text-[13px] font-bold text-slate-700">소득 기준 · 둘 중 하나만 맞으면 OK</div>
+        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="rounded-2xl bg-brand-50 p-3 text-center ring-1 ring-brand-100"><div className="text-[11px] font-semibold text-brand-600">① 부부 합산</div><div className="mt-1 text-[19px] font-extrabold tracking-tight text-slate-900">7,500만</div><div className="text-[11px] text-slate-500">이하 (세전)</div></div>
+          <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">또는</span>
+          <div className="rounded-2xl bg-green-50 p-3 text-center ring-1 ring-green-100"><div className="text-[11px] font-semibold text-green-700">② 신청인 1명</div><div className="mt-1 text-[19px] font-extrabold tracking-tight text-slate-900">5,000만</div><div className="text-[11px] text-slate-500">이하 · 8·13 대책</div></div>
+        </div>
+        <div className="mt-4 rounded-xl bg-slate-50 p-3">
+          <div className="text-[12px] font-semibold text-slate-500">1인 기준은 상품마다 달라요</div>
+          <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+            {[['보금자리론', '7,000만', '집 살 때'], ['디딤돌', '6,000만', '집 살 때'], ['버팀목', '5,000만', '전세 · 우리']].map(([k, v, t], i) =>
+              <div key={k} className={cx('rounded-lg px-1 py-2', i === 2 ? 'bg-white shadow-sm ring-2 ring-green-500' : 'bg-white/60')}>
+                <div className={cx('text-[11.5px] font-semibold', i === 2 ? 'text-green-700' : 'text-slate-500')}>{k}</div>
+                <div className={cx('text-[14px] font-extrabold', i === 2 ? 'text-slate-900' : 'text-slate-400')}>{v}</div>
+                <div className="text-[10.5px] text-slate-400">{t}</div></div>)}
+          </div>
+        </div>
+      </Card>
+
+      <Card className="mt-3 !p-4">
+        <ul className="divide-y divide-slate-100">
+          <Item dot="bg-brand-500" k="기본 조건">혼인 7년 이내(또는 3개월 내 결혼 예정) 무주택 세대주, 순자산 3.45억 이하. 보증금의 80%까지 빌리고, 잔금·전입 후 3개월 안에 신청해요.</Item>
+          <Item dot="bg-slate-400" k="합산 1억 완화설">예정이라는 글과 철회됐다는 글이 섞여 있어요. 확정 전까지는 위 두 기준으로 계획하는 게 안전해요.</Item>
+          <Item dot="bg-amber-500" k="둘 다 안 되면">시중은행 전세대출로 가야 해요(대략 연 3% 후반~5%, DSR 적용). 위 금리 슬라이더를 4~4.5%로 올려 월 주거비를 확인해 보세요.</Item>
+          <Item dot="bg-pink-500" k="아이가 생기면">신생아 특례 버팀목은 부부 합산 1.3억 이하(맞벌이는 2억까지)라 기준이 훨씬 넉넉해요.</Item>
+          <Item dot="bg-red-500" k="쓸 수 없는 것">서울시 신혼부부 이자지원은 LH·SH 공공주택이 빠져 있어서 행복주택에는 못 써요.</Item>
+        </ul>
+      </Card>
+
+      <div className="mt-3 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 p-4 ring-1 ring-amber-200/70">
+        <div className="text-[13.5px] font-bold text-amber-900">내 경우 체크</div>
+        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[12.5px] leading-relaxed text-amber-900/90">
+          <li>합산이 7,500만을 넘으면 연소득 5,000만 이하인 사람이 신청인이 되면 돼요.</li>
+          <li>소득을 맞춰도 순자산·무주택·신용 심사는 따로 받아요.</li>
+          <li>계약 전에 수탁은행에 "신청인 1인 소득 기준으로 신혼 버팀목 되는지" 꼭 물어보세요.</li>
+        </ul>
+        <p className="mt-2 text-[11px] text-amber-800/70">대출 전문가의 조언이 아니라 공개 자료를 정리한 거예요.</p>
+      </div>
+
+      <details className="mt-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200/70">
+        <summary className="cursor-pointer text-[12.5px] font-semibold text-slate-500">출처 {LOAN_SRC.length}곳</summary>
+        <div className="mt-2 space-y-1.5 text-[12px]">{LOAN_SRC.map(([t, u]) => <a key={u} href={u} target="_blank" rel="noopener" className="block text-brand-600 underline-offset-2 hover:underline">{t}</a>)}</div>
+      </details>
+
+      <button type="button" onClick={top} className="mx-auto mb-2 mt-6 flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-slate-900/15 active:scale-95">
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>맨 위로
+      </button>
+    </section>
   );
 }
