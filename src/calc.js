@@ -16,6 +16,20 @@ export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); retu
 export function daysUntil(ds) { const d = new Date(ds + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
 export function crit(size) { let c = null; for (const x of CRITERIA) if (size >= x.min) c = x; return c; }
 
+// 대출 비율(ratio)일 때 돈 계산. 계약금은 계약 때 현금(SH 20%, LH 5%), 대출은 입주(잔금) 때만 실행
+export function moneyAt(c, S, ratio) {
+  const depRatio = c.depRatio ?? (c.sup === 'LH' ? S.lhDep : S.shDep);
+  const contractCash = c.dep * depRatio;
+  const balance = c.dep - contractCash;                                // 잔금
+  const loanAmt = Math.min(c.dep * ratio, S.loanLimit, balance);       // 대출 (비율·한도·잔금 중 작은 값)
+  const balanceCash = Math.max(0, balance - loanAmt);                  // 잔금 중 내 돈
+  const moveinCash = balanceCash + S.moving;                           // 입주 때 현금 (+이사·가전)
+  const ownDeposit = contractCash + balanceCash;                       // 보증금 중 내 돈
+  const cashTotal = contractCash + moveinCash;                         // 필요한 현금 합계 (이사·가전 포함)
+  const interest = loanAmt * (S.rate / 100) / 12;                      // 대출 월 이자 (만기일시상환)
+  return { depRatio, contractCash, balance, loanAmt, balanceCash, moveinCash, ownDeposit, cashTotal, interest, monthly: c.rent + interest };
+}
+
 export function calcOne(c, S) {
   const r = { times: {} };
   for (const d of DESTS) r.times[d.key] = c.routes ? routeTotal(c.routes[d.key]) : ({ gongdeok: c.gd, mapo: c.md, sindorim: c.sd })[d.key];
@@ -24,22 +38,14 @@ export function calcOne(c, S) {
   r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
   r.hasPrice = c.dep != null;
   if (r.hasPrice) {
-    // 계약금: 당첨 후 계약 때 현금 (SH 20%, LH 5% — 실제 공고 기준). 대출은 입주(잔금) 때만 실행
-    r.depRatio = c.depRatio ?? (c.sup === 'LH' ? S.lhDep : S.shDep);
-    r.contractCash = c.dep * r.depRatio;
-    r.loanRatio = S.loan; r.rate = S.rate;
-    r.balance = c.dep - r.contractCash;                                   // 잔금
-    r.loanAmt = Math.min(c.dep * S.loan, S.loanLimit, r.balance);         // 버팀목 최대 (80%·한도 중 작은 값)
-    r.balanceCash = Math.max(0, r.balance - r.loanAmt);                   // 잔금 중 내 돈
-    r.moveinCash = r.balanceCash + S.moving;                              // 입주 때 현금 (잔금 내 돈 + 이사·가전)
-    r.ownTotal = r.contractCash + r.balanceCash;                          // 보증금 중 내 돈 합계
-    r.interest = r.loanAmt * (S.rate / 100) / 12;                          // 대출 월 이자 (버팀목: 만기일시상환)
-    r.monthly = c.rent + r.interest;
+    Object.assign(r, moneyAt(c, S, S.loan));
+    r.loanRatio = S.loan; r.rate = S.rate; r.loanLimit = S.loanLimit;
     r.priceJudge = r.monthly <= S.okLim ? '적정' : r.monthly <= S.maxLim ? '허용' : '초과';
     r.mC = monthsUntil(c.contract); r.mM = monthsUntil(c.movein);
-    r.need = Math.max(Math.max(0, r.contractCash - S.saved) / r.mC, Math.max(0, r.contractCash + r.moveinCash - S.saved) / r.mM);
+    r.need = Math.max(Math.max(0, r.contractCash - S.saved) / r.mC, Math.max(0, r.cashTotal - S.saved) / r.mM);
     r.feasible = r.need <= S.cap;
-    r.savedNeeded = Math.ceil(Math.max(0, r.contractCash - S.cap * r.mC, r.contractCash + r.moveinCash - S.cap * r.mM) / 10) * 10;
+    r.savedNeeded = Math.ceil(Math.max(0, r.contractCash - S.cap * r.mC, r.cashTotal - S.cap * r.mM) / 10) * 10;
+    r.byRatio = [0, 0.5, 0.7, 0.8].map(x => ({ ratio: x, ...moneyAt(c, S, x) }));
   }
   r.excluded = c.pan === '✕' || c.pan === '참고';
   r.group = c.kind === '공공임대' ? '공공임대' : c.size < 44 ? '36~43㎡' : c.size < 55 ? '44~54㎡' : '55㎡ 이상';
