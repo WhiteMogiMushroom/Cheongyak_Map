@@ -84,7 +84,7 @@ export function RatioTable({ c, r }) {
             <td className={cx('text-right', pa && 'asm')}>{won(x.cashTotal)}</td>
             <td className={cx('text-right', pa && 'asm')}>{fmt1(x.monthly)}만</td></tr>); })}</tbody>
       </table>
-      <p className="mt-2 text-[11.5px] text-slate-500">필요 현금 = 계약금 + 잔금 중 대출 안 되는 부분 + 이사·가전. ✓ = 자금 탭에서 고른 비율. 대출은 보증금 80%·한도 {won(r.loanLimit)} 중 작은 값까지만 돼요.</p>
+      <p className="mt-2 text-[11.5px] text-slate-500">필요 현금 = 계약금 + 입주 때 잔금 중 대출 외 금액 (이사·가구 비용 제외). ✓ = 자금 탭에서 고른 비율. 대출은 보증금 80%·한도 {won(r.loanLimit)} 중 작은 값까지만 돼요.</p>
     </div>
   );
 }
@@ -125,12 +125,11 @@ export function MoneyFlow({ c, r }) {
         <Step dot="bg-green-500" when={`${ym(c.movein)} · 입주 (계약 후 약 ${gap}개월)`} title={`잔금 ${won(r.balance)}`}>
           <L k={`버팀목 대출 (보증금 ${Math.round(r.loanRatio * 100)}%·한도 중 작은 값)`} v={`− ${won(r.loanAmt)}`} asm={pa} />
           <L k={`  └ 매달 이자 (금리 ${r.rate}%)`} v={`월 ${fmt1(r.interest)}만`} asm={pa} />
-          <L k="잔금 중 내 돈" v={won(r.balanceCash)} asm={pa} />
-          <L k="이사·가전" v={won(r.moveinCash - r.balanceCash)} />
-          <L k="입주 때 필요한 현금" v={won(r.moveinCash)} b asm={pa} />
+          <L k="입주 때 필요한 현금 (대출 외)" v={won(r.moveinCash)} b asm={pa} />
+          <div className="text-[12px] text-slate-500">이사·가구 비용은 따로예요(계산에 안 넣음).</div>
         </Step>
       </ul>
-      <div className="mt-3 flex justify-between border-t border-slate-200 pt-2 text-[13px]"><span>보증금 중 내 돈 합계</span><b>{won(r.ownDeposit)} <span className="font-normal text-slate-500">(대출 {won(r.loanAmt)})</span></b></div>
+      <div className="mt-3 flex justify-between border-t border-slate-200 pt-2 text-[13px]"><span>필요한 현금 합계 (계약 + 입주)</span><b>{won(r.cashTotal)} <span className="font-normal text-slate-500">(대출 {won(r.loanAmt)})</span></b></div>
     </div>
   );
 }
@@ -168,11 +167,11 @@ export function Home({ R, S, fav, cardProps, go }) {
       {top.length < 3 && near.length > 0 && <Section title="조금만 더 모으면 가능"><div className="space-y-2.5">{near.map(c => <ComplexCard key={c.id} {...cardProps(c)} />)}</div></Section>}
       {backup > 0 && <p className="mt-3 px-1 text-[12.5px] text-slate-500">후순위인 창릉 {backup}곳은 지금 조건으로도 가능해요.</p>}
 
-      {t1 && <Section title="계약금 준비">
+      {t1 && <Section title="필요 현금 준비">
         <Card>
-          <div className="flex items-center justify-between text-sm"><b className="truncate">{t1.name}</b><span className="shrink-0 text-slate-500">{won(S.saved)} / {won(R[t1.id].contractCash)}</span></div>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-green-500" style={{ width: `${Math.min(100, S.saved / R[t1.id].contractCash * 100)}%` }} /></div>
-          <p className="mt-2 text-[12.5px] text-slate-500">{ym(t1.contract)} 계약까지 매달 약 <b className="text-slate-800">{fmt(R[t1.id].need)}만 원</b> 추가 저축 필요</p>
+          <div className="flex items-center justify-between text-sm"><b className="truncate">{t1.name}</b><span className="shrink-0 text-slate-500">{won(S.saved)} / {won(R[t1.id].cashTotal)}</span></div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-green-500" style={{ width: `${Math.min(100, S.saved / R[t1.id].cashTotal * 100)}%` }} /></div>
+          <p className="mt-2 text-[12.5px] text-slate-500">계약금 {won(R[t1.id].contractCash)}({ym(t1.contract)}) + 입주 때 대출 외 {won(R[t1.id].moveinCash)}({ym(t1.movein)}) · 매달 약 <b className="text-slate-800">{fmt(R[t1.id].need)}만 원</b> 추가 저축</p>
         </Card>
       </Section>}
 
@@ -226,7 +225,7 @@ export function Compare({ ids, R }) {
     ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => c.size + '㎡', 'size'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
     ['공덕', c => R[c.id].times.gongdeok + '분', 'time'], ['마포', c => R[c.id].times.mapo + '분', 'time'], ['신도림', c => R[c.id].times.sindorim + '분', 'time'], ['기준', c => R[c.id].critText],
     ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만', 'price'],
-    ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
+    ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (대출 외)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
     ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
   ];
   return (
@@ -329,11 +328,11 @@ export function Money({ R, S, setS, open }) {
         <details className="mt-1 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[13px] font-semibold text-slate-600">대출·기준 가정 바꾸기</summary>
           
-          <Num k="shDep" label="SH 계약금 비율" step={0.05} unit="" /><Num k="lhDep" label="LH 계약금 비율" step={0.01} unit="" /><Num k="loanLimit" label="버팀목 한도" step={1000} unit="만원" /><Num k="moving" label="이사·가전 비용" step={50} unit="만원" />
+          <Num k="shDep" label="SH 계약금 비율" step={0.05} unit="" /><Num k="lhDep" label="LH 계약금 비율" step={0.01} unit="" /><Num k="loanLimit" label="버팀목 한도" step={1000} unit="만원" />
           <Num k="okLim" label="월 주거비 적정 상한" step={5} unit="만원" /><Num k="maxLim" label="월 주거비 허용 상한" step={5} unit="만원" />
           <button onClick={() => setS({ ...DEFAULTS })} className="mt-1 rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold ring-1 ring-slate-200">기본값으로</button>
         </details>
-        <p className="mt-3 text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 현금을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값. 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
+        <p className="mt-3 text-[12px] leading-relaxed text-slate-500">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (이사·가구 비용 제외). 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
       </Card>
       <Section title="후보별 필요 자금" right={<AsmLegend />}>
         <div className="space-y-2">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
