@@ -1,0 +1,218 @@
+import { createContext, useContext, useMemo, useState } from 'react';
+import { COMPLEXES } from './data.js';
+import { ls } from './route.js';
+import { won, ym, noticeOf } from './calc.js';
+import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS } from './elig.js';
+import { Card, Icon, cx } from './ui.jsx';
+
+export const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.filter(Boolean).map(([t, u]) =>
+  <a key={u + t} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-brand-50 hover:text-brand-600">{t} ↗</a>)}</span>;
+
+// ---------- 상태 (모두 이 기기 localStorage) ----------
+export const MeCtx = createContext(null);
+export const useMe = () => useContext(MeCtx);
+export function useMeState() {
+  const [P, setP0] = useState(() => ({ ...PROFILE0, ...ls.get('profile', {}) }));
+  const [extra, setExtra0] = useState(() => ls.get('extra', {}));
+  const [plan, setPlan0] = useState(() => ls.get('plan', []));
+  return {
+    P, setP: v => { setP0(v); ls.set('profile', v); },
+    extra, setExtra: (id, v) => setExtra0(e => { const n = { ...e, [id]: { ...(e[id] || {}), ...v } }; ls.set('extra', n); return n; }),
+    plan, setPlan: v => { setPlan0(v); ls.set('plan', v); },
+  };
+}
+
+const Num = ({ label, value, onChange, suffix = '만원', hint }) => (
+  <label className="block">
+    <span className="text-[12.5px] font-semibold text-slate-600">{label}</span>
+    <div className="mt-1 flex items-center rounded-xl bg-slate-50 px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
+      <input type="number" inputMode="numeric" min={0} value={value || ''} placeholder="0" onChange={e => onChange(Math.max(0, +e.target.value || 0))} className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] font-semibold focus:outline-none" />
+      <span className="text-[12.5px] text-slate-400">{suffix}</span>
+    </div>
+    {hint && <span className="mt-0.5 block text-[11px] text-slate-400">{hint}</span>}
+  </label>);
+const Seg2 = ({ value, onChange, opts }) => <div className="flex rounded-xl bg-slate-100 p-1">{opts.map(([v, t]) =>
+  <button key={String(v)} type="button" onClick={() => onChange(v)} className={cx('flex-1 rounded-lg py-1.5 text-[13px] font-semibold', value === v ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-500')}>{t}</button>)}</div>;
+
+// ---------- 자금 탭: 내 정보 ----------
+export function ProfileCard() {
+  const { P, setP } = useMe();
+  const u = k => v => setP({ ...P, [k]: v });
+  const sum = (P.inc1 || 0) + (P.inc2 || 0), loan = checkLoan(P);
+  return (
+    <Card>
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">내 정보</h2><span className="text-[11.5px] text-slate-400">이 기기에만 저장 · 저장소에 안 올라감</span></div>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <Num label="본인 연봉 (세전)" value={P.inc1} onChange={u('inc1')} />
+        <Num label="배우자 연봉 (세전)" value={P.inc2} onChange={u('inc2')} hint="외벌이면 0" />
+      </div>
+      <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-[13px]"><span className="text-slate-600">연봉 합 · 월평균</span><b className="text-brand-700">{won(sum)} · 월 {won(Math.round(sum / 12))}</b></div>
+      <div className="mt-3 space-y-2.5">
+        <div><span className="text-[12.5px] font-semibold text-slate-600">혼인 상태</span><div className="mt-1"><Seg2 value={P.status} onChange={u('status')} opts={[['pre', '예비 신혼'], ['married', '혼인신고 함']]} /></div></div>
+        {P.status === 'married' && <label className="block"><span className="text-[12.5px] font-semibold text-slate-600">혼인신고 연월</span><input type="month" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
+        <div className="grid grid-cols-2 gap-2.5">
+          <Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
+          <Num label="총자산" value={P.assets} onChange={u('assets')} hint="예금·전세보증금·부동산 등 합계" />
+        </div>
+        <Num label="자동차 가액" value={P.car} onChange={u('car')} hint="없으면 0" />
+        <div className="grid grid-cols-2 gap-2.5">
+          <div><span className="text-[12.5px] font-semibold text-slate-600">서울 거주</span><div className="mt-1"><Seg2 value={P.seoul} onChange={u('seoul')} opts={[[true, '예'], [false, '아니오']]} /></div></div>
+          <div><span className="text-[12.5px] font-semibold text-slate-600">세대 무주택</span><div className="mt-1"><Seg2 value={P.homeless} onChange={u('homeless')} opts={[[true, '예'], [false, '아니오']]} /></div></div>
+        </div>
+      </div>
+      <div className={cx('mt-3 rounded-xl px-3 py-2.5 text-[12.5px]', loan.ok === false ? 'bg-red-50 text-red-700' : loan.ok ? 'bg-green-50 text-green-800' : 'bg-slate-50 text-slate-500')}>
+        <b>버팀목 신혼 대출</b> · {loan.text}<Ref refs={loan.refs} />
+      </div>
+      <p className="mt-2 text-[11.5px] leading-relaxed text-slate-400">공공임대 소득은 세대 전체의 월평균 소득으로 봐요. 여기선 연봉 합 ÷ 12로 근사해요. 각 단지 상세의 "가능성 진단"에서 항목별 결과와 근거를 볼 수 있어요.</p>
+    </Card>
+  );
+}
+
+// ---------- 목록 카드 칩 ----------
+export function VerdictChip({ c, r }) {
+  const { P, extra } = useMe();
+  const v = verdict(c, r, P, extra[c.id]);
+  if (v.key === 'na') return null;
+  return <span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-bold', v.cls)}>{v.t}{v.pending ? '?' : ''}</span>;
+}
+
+// ---------- 상세: 가능성 진단 ----------
+export function DiagnosisCard({ c, r }) {
+  const { P, extra, setExtra, plan, setPlan } = useMe();
+  const ex = extra[c.id] || {};
+  const v = verdict(c, r, P, ex), loan = checkLoan(P);
+  const inPlan = plan.some(x => x.cid === c.id);
+  const p = v.ch.p, L = chanceLabel(p);
+  const Mark = ({ ok }) => <span className={cx('grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold', ok === true ? 'bg-green-500 text-white' : ok === false ? 'bg-red-500 text-white' : 'bg-slate-200 text-slate-500')}>{ok === true ? '✓' : ok === false ? '✕' : '?'}</span>;
+  return (
+    <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+      <div className="flex items-center justify-between"><h3 className="text-[15px] font-bold">가능성 진단</h3><span className={cx('rounded-full px-2.5 py-1 text-[12.5px] font-bold', v.cls)}>{v.t}{v.pending ? ' (정보 부족)' : ''}</span></div>
+      <p className="mt-0.5 text-[12px] text-slate-500">{PROG_NAME[v.e.prog]} 기준 · 자금 탭의 내 정보로 계산</p>
+      {v.e.prog !== 'sale' && <>
+        <ul className="mt-3 space-y-2">{v.e.checks.map((x, i) => <li key={i} className="flex gap-2"><Mark ok={x.ok} /><div className="min-w-0 flex-1 text-[13px]"><b className="text-slate-800">{x.k}</b> <span className={cx('text-slate-600', x.est && 'asm rounded px-1')}>{x.text}</span>{x.refs && <Ref refs={x.refs} />}</div></li>)}
+          <li className="flex gap-2"><Mark ok={r.hasPrice ? r.feasible : null} /><div className="text-[13px]"><b className="text-slate-800">자금</b> <span className="text-slate-600">{r.hasPrice ? `월 ${won(r.need)}씩 모으면 돼요${r.feasible ? ' (월 저축 상한 안)' : ' → 월 저축 상한 초과'}` : '가격 정보 없음'}</span></div></li>
+          {r.loanAmt > 0 && <li className="flex gap-2"><Mark ok={loan.ok} /><div className="text-[13px]"><b className="text-slate-800">보증금 대출</b> <span className="text-slate-600">{loan.text}</span></div></li>}
+        </ul>
+        <div className="mt-3 rounded-xl bg-slate-50 p-3">
+          <div className="flex items-center justify-between text-[13px]"><b>당첨(예비 포함) 가능성</b><span className={cx('rounded-full px-2 py-0.5 text-[12px] font-bold', L.cls)}>{L.t}</span></div>
+          {p != null && <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center">
+            {[['한 번 신청', p], ['2번 (1년)', cumul(p, 2)], ['4번 (2년)', cumul(p, 4)]].map(([k, q]) => <div key={k} className="rounded-lg bg-white py-1.5 ring-1 ring-slate-200"><div className="text-[11px] text-slate-500">{k}</div><div className="text-[15px] font-extrabold">{(q * 100).toFixed(q < 0.1 ? 1 : 0)}%</div></div>)}
+          </div>}
+          <p className={cx('mt-1.5 text-[11.5px] leading-relaxed text-slate-500', v.ch.est && 'asm rounded px-1')}>{v.ch.ratio ? `약 ${v.ch.ratio.toFixed(1)}대 1 · ` : ''}{v.ch.why}</p>
+          {v.ch.refs && <Ref refs={v.ch.refs} />}
+          <p className="mt-1 text-[11px] text-slate-400">경쟁률에는 예비입주자 모집이 섞여 있어서, 이 확률은 "당첨 또는 예비번호를 받을 확률"에 가까워요. 예비번호는 빈 집이 나와야 입주해요.</p>
+        </div>
+        <details className="mt-3 rounded-xl bg-slate-50 px-3 py-2">
+          <summary className="cursor-pointer text-[13px] font-semibold text-slate-600">공고를 보고 정보 더 넣기 {ex.ratio || ex.units || ex.waitNo ? '· 입력됨' : ''}</summary>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            <Num label="작년 경쟁률" value={ex.ratio} onChange={x => setExtra(c.id, { ratio: x })} suffix=": 1" />
+            <Num label="신혼 공급 호수" value={ex.units} onChange={x => setExtra(c.id, { units: x })} suffix="호" />
+            <Num label="내 예비번호" value={ex.waitNo} onChange={x => setExtra(c.id, { waitNo: x })} suffix="번" />
+          </div>
+          {ex.waitNo > 0 && <p className="mt-2 text-[12.5px] text-slate-600">예비 {ex.waitNo}번{ex.units ? ` · 신혼 ${ex.units}호 단지` : ''}: {ex.units ? (ex.waitNo <= ex.units * 0.1 ? '빈 집 몇 개면 차례가 와요 → 가능성 있음' : ex.waitNo <= ex.units * 0.3 ? '1~2년 안에 올 수도 있어요 → 보통' : '순번이 길어요 → 희박') : '공급 호수를 넣으면 순번이 짧은지 길은지 봐요'} <span className="asm rounded px-1">추정</span></p>}
+          <p className="mt-1 text-[11px] text-slate-400">경쟁률을 넣으면 위 확률이 그 값으로 바뀌어요.</p>
+        </details>
+      </>}
+      <button onClick={() => setPlan(inPlan ? plan.filter(x => x.cid !== c.id) : [...plan, { cid: c.id, result: 'wait', onWin: 'stop' }])} className={cx('mt-3 w-full rounded-xl py-3 text-[14px] font-bold', inPlan ? 'bg-slate-100 text-slate-600' : 'bg-brand-600 text-white')}>{inPlan ? '계획에서 빼기' : '계획에 예약하기'}</button>
+    </div>
+  );
+}
+
+// ---------- 계획 탭: 시나리오 ----------
+const RES = [['wait', '대기'], ['win', '당첨'], ['reserve', '예비'], ['lose', '낙첨'], ['skip', '안 함']];
+export function buildScenario(plan, R, P, extra) {
+  const steps = plan.map(x => ({ ...x, c: COMPLEXES.find(c => c.id === x.cid) })).filter(x => x.c)
+    .sort((a, b) => (a.c.apply || '').localeCompare(b.c.apply || ''));
+  let housedBy = null, reserveBy = null; const out = [];
+  for (const s of steps) {
+    const c = s.c, r = R[c.id], v = verdict(c, r, P, extra[c.id]);
+    const warns = [];
+    const same = steps.filter(o => o !== s && o.result !== 'skip' && o.c.sup === c.sup && noticeOf(o.c) === noticeOf(c) && progOf(o.c) === progOf(c));
+    if (same.length) warns.push({ t: `같은 공고(${same.map(o => o.c.name).join(', ')})와 겹쳐요. 한 곳만 신청하세요 — 중복이면 전부 무효예요.`, refs: [ELIG_REFS.dup] });
+    if (reserveBy && progOf(c) === 'happy' && progOf(reserveBy.c) === 'happy') warns.push({ t: `${reserveBy.c.name} 예비번호가 있어요. 새 행복주택에 신청하면 그 예비 명부에서 빠질 수 있어요.`, refs: [ELIG_REFS.wait] });
+    let state = s.result;
+    if (housedBy && s.result !== 'win') state = 'blocked';
+    if (s.result !== 'skip' && v.key === 'no') warns.push({ t: '자격 미달이라 신청해도 탈락해요.' });
+    out.push({ ...s, r, v, warns, state, p: v.key === 'no' || state === 'blocked' || s.result === 'skip' ? 0 : (v.ch.p ?? 0) });
+    if (s.result === 'win' && s.onWin === 'stop' && !housedBy) housedBy = s;
+    if (s.result === 'reserve') reserveBy = s;
+  }
+  // 아직 결과가 없는 단계들로 "최소 한 곳 성공" 확률
+  const open = out.filter(x => x.state === 'wait');
+  const pAny = 1 - open.reduce((a, x) => a * (1 - x.p), 1);
+  return { steps: out, housedBy, pAny, open };
+}
+
+export function PlanPage({ R, open }) {
+  const { P, extra, plan, setPlan } = useMe();
+  const [pick, setPick] = useState('');
+  const sc = useMemo(() => buildScenario(plan, R, P, extra), [plan, R, P, extra]);
+  const upd = (cid, v) => setPlan(plan.map(x => x.cid === cid ? { ...x, ...v } : x));
+  const cand = COMPLEXES.filter(c => !plan.some(x => x.cid === c.id) && c.pan !== '✕' && c.pan !== '참고');
+  const ics = () => {
+    const d8 = s => s.replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    let s = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//cheongyak_map//KO\r\n';
+    sc.steps.filter(x => x.state === 'wait').forEach(x => [['notice', noticeOf(x.c), '공고'], ['apply', x.c.apply, '접수'], ['contract', x.c.contract, '계약금']].forEach(([k, d, t]) => {
+      if (!d) return; s += `BEGIN:VEVENT\r\nUID:plan-${x.cid}-${k}@cheongyak_map\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${d8(d)}\r\nSUMMARY:[계획 ${t}] ${x.c.name}\r\nDESCRIPTION:추정 일정 · 공고 확인\r\nBEGIN:VALARM\r\nTRIGGER:-P7D\r\nACTION:DISPLAY\r\nDESCRIPTION:일주일 전\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+    }));
+    s += 'END:VCALENDAR\r\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = '청약계획.ics'; a.click();
+  };
+  const firstWin = sc.housedBy;
+  return (
+    <div>
+      <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-5 text-white shadow-lg shadow-brand-600/20">
+        <div className="text-[12.5px] font-semibold text-white/70">내 청약 시나리오</div>
+        {firstWin ? <div className="mt-1 text-[20px] font-extrabold">{firstWin.c.name} 당첨 → 입주 {ym(firstWin.c.movein)}</div>
+          : <div className="mt-1 text-[20px] font-extrabold">{sc.open.length ? <>남은 {sc.open.length}곳 중 한 곳 이상 <span className="text-amber-300">{(sc.pAny * 100).toFixed(sc.pAny < 0.1 ? 1 : 0)}%</span></> : '단지를 예약해 보세요'}</div>}
+        <p className="mt-1 text-[12px] leading-relaxed text-white/75">접수일 순서대로 세웠어요. 결과를 누르면 그다음 할 일이 바뀌어요. 확률은 경쟁률 기반 추정이고 서로 독립이라고 가정했어요.</p>
+        {sc.steps.length > 0 && <button onClick={ics} className="mt-3 rounded-full bg-white/15 px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 ring-white/30">남은 일정 캘린더로 받기 (.ics)</button>}
+      </div>
+
+      <div className="mt-3 flex gap-1.5">
+        <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+          <option value="">단지 골라서 예약 추가…</option>
+          {cand.map(c => <option key={c.id} value={c.id}>{c.pan} {c.name} · 접수 {c.apply}</option>)}
+        </select>
+        <button disabled={!pick} onClick={() => { setPlan([...plan, { cid: pick, result: 'wait', onWin: 'stop' }]); setPick(''); }} className="rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white disabled:opacity-40">추가</button>
+      </div>
+
+      {!sc.steps.length && <Card className="mt-3 text-[13.5px] leading-relaxed text-slate-600">단지 상세의 <b>계획에 예약하기</b>나 위 목록으로 단지를 넣으면, 접수일 순서로 "여기 붙으면 → 계약·입주, 떨어지면 → 다음 단지"를 자동으로 이어줘요.</Card>}
+
+      <ol className="relative mt-4 space-y-3">
+        {sc.steps.map((x, i) => {
+          const next = sc.steps.slice(i + 1).find(o => o.state === 'wait' || o.state === 'lose' || o.state === 'reserve');
+          const L = chanceLabel(x.p || null), blocked = x.state === 'blocked' || x.result === 'skip';
+          return (
+            <li key={x.cid} className={cx('rounded-2xl bg-white p-4 ring-1', x.result === 'win' ? 'ring-2 ring-green-500' : 'ring-slate-200', blocked && 'opacity-55')}>
+              <div className="flex items-start gap-3">
+                <span className={cx('grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold', x.result === 'win' ? 'bg-green-500 text-white' : blocked ? 'bg-slate-200 text-slate-500' : 'bg-brand-600 text-white')}>{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <button onClick={() => open(x.cid)} className="block max-w-full truncate text-left text-[15px] font-bold">{x.c.name}</button>
+                  <div className="text-[12px] text-slate-500">공고 {noticeOf(x.c)} · 접수 {x.c.apply} · 계약 {ym(x.c.contract)} · 입주 {ym(x.c.movein)}</div>
+                </div>
+                <button onClick={() => setPlan(plan.filter(o => o.cid !== x.cid))} aria-label="빼기" className="p-1 text-slate-300"><Icon.close className="size-4" /></button>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-bold', x.v.cls)}>{x.v.t}</span>
+                {x.p > 0 && <span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-bold', L.cls)}>{(x.p * 100).toFixed(x.p < 0.1 ? 1 : 0)}% / 회</span>}
+                {x.r.hasPrice && <span className="text-[11.5px] text-slate-500">계약금 {won(x.r.contractCash)} · 입주 때 {won(x.r.moveinCash)}</span>}
+              </div>
+              {x.state === 'blocked' && <p className="mt-2 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[12.5px] text-slate-600">앞 단계({sc.housedBy.c.name}) 당첨으로 신청하지 않아요. 계속 보려면 그 단계의 "당첨 후"를 "계속 신청"으로 바꾸세요.</p>}
+              {x.warns.map((w, j) => <p key={j} className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[12.5px] text-amber-900">⚠ {w.t}{w.refs && <Ref refs={w.refs} />}</p>)}
+              <div className="mt-3 flex gap-1">{RES.map(([k, t]) =>
+                <button key={k} onClick={() => upd(x.cid, { result: k })} className={cx('flex-1 rounded-lg py-1.5 text-[12.5px] font-semibold ring-1', x.result === k ? (k === 'win' ? 'bg-green-500 text-white ring-green-500' : k === 'lose' ? 'bg-slate-700 text-white ring-slate-700' : 'bg-brand-600 text-white ring-brand-600') : 'bg-white text-slate-500 ring-slate-200')}>{t}</button>)}</div>
+              {!blocked && <div className="mt-3 grid gap-1.5 text-[12.5px]">
+                <div className="rounded-lg bg-green-50 px-2.5 py-2 text-green-900"><b>붙으면 →</b> {ym(x.c.contract)} 계약금 {x.r.hasPrice ? won(x.r.contractCash) : '-'} 준비, {ym(x.c.movein)} 입주{x.r.hasPrice ? ` (입주 때 ${won(x.r.moveinCash)})` : ''}. 이후 단계는
+                  <span className="ml-1 inline-flex rounded-md bg-white p-0.5 ring-1 ring-green-200">{[['stop', '중단'], ['continue', '계속 신청']].map(([k, t]) => <button key={k} onClick={() => upd(x.cid, { onWin: k })} className={cx('rounded px-1.5 py-0.5 text-[11.5px] font-bold', x.onWin === k ? 'bg-green-600 text-white' : 'text-green-700')}>{t}</button>)}</span>
+                  {x.onWin === 'continue' && <span className="mt-1 block text-[11.5px] text-green-800/80">입주하면 모든 예비 명부에서 빠져요. 더 좋은 곳을 노릴 때만 계속하세요.</span>}
+                </div>
+                <div className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-700"><b>예비번호면 →</b> 순번을 상세의 "내 예비번호"에 넣어 두세요. 다음 행복주택 신청 시 명부에서 빠질 수 있어요.</div>
+                <div className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-700"><b>떨어지면 →</b> {next ? <>다음 {next.c.name} (접수 {next.c.apply})</> : '남은 계획 없음 · 단지를 더 예약하세요'}</div>
+              </div>}
+            </li>);
+        })}
+      </ol>
+    </div>
+  );
+}

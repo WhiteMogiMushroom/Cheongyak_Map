@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
+import { Ref, ProfileCard, DiagnosisCard } from './me.jsx';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo } from './ui.jsx';
 
 // ---------- 상세 ----------
@@ -16,6 +17,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /></div>
       <KeyInfo c={c} r={r} big />
+      <DiagnosisCard c={c} r={r} />
       {r.hasPrice && <MonthlyBox c={c} r={r} />}
       {r.hasPrice && <MoneyFlow c={c} r={r} />}
       {r.hasPrice && <RatioTable c={c} r={r} />}
@@ -281,7 +283,8 @@ export function Money({ R, S, setS, open }) {
         <span className="w-8 text-[12px] text-slate-500">{unit}</span></span></label>);
   return (
     <div>
-      <Card>
+      <ProfileCard />
+      <Card className="mt-3">
         <h2 className="text-[15px] font-bold">내 조건 <span className="text-[12px] font-normal text-slate-500">· 이 기기에만 저장</span></h2>
         <Num k="saved" label="지금 모아둔 돈" step={100} unit="만원" />
         <div className="py-2">
@@ -353,8 +356,6 @@ const LS = {
   asset: ['순자산 3.45억 (뱅크샐러드)', 'https://www.banksalad.com/articles/%EC%8B%A0%ED%98%BC%EB%B6%80%EB%B6%80-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EB%B2%84%ED%8C%80%EB%AA%A9-%EC%A2%85%EB%A5%98-%EA%B8%88%EB%A6%AC'],
   m3: ['잔금·전입 후 3개월 (houseinfo)', 'https://houseinfo.kr/blog/0429-jeonse-loan-application-guide/'],
 };
-const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.map(([t, u]) =>
-  <a key={u} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-brand-50 hover:text-brand-600">{t} ↗</a>)}</span>;
 function LoanGuide() {
   const Item = ({ dot, k, refs, children }) => (
     <li className="flex gap-3 py-3 first:pt-0 last:pb-0">

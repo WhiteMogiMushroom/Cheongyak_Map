@@ -6,9 +6,10 @@ import { Home, List, Calendar, Money, Detail, Compare } from './pages.jsx';
 import { MapView } from './map.jsx';
 import { Icon, Sheet, cx } from './ui.jsx';
 import { RouteCtx, useRouteState } from './commute.jsx';
+import { MeCtx, useMeState, PlanPage } from './me.jsx';
 
 import { ls } from './route.js';
-const TABS = [['home', '홈', Icon.home], ['map', '지도', Icon.map], ['list', '목록', Icon.list], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won]];
+const TABS = [['home', '홈', Icon.home], ['map', '지도', Icon.map], ['list', '목록', Icon.list], ['plan', '계획', Icon.flag], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won]];
 
 function App() {
   const init = (location.hash || '').slice(1);
@@ -21,6 +22,7 @@ function App() {
   const [cmpOpen, setCmpOpen] = useState(false);
   const [selId, setSelId] = useState(null);
   const RS = useRouteState();
+  const ME = useMeState();
   const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache]);
 
   const setS = v => { setS0(v); ls.set('settings', v); };
@@ -36,7 +38,7 @@ function App() {
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }, []);
 
   return (
-    <RouteCtx.Provider value={RS}>
+    <RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}>
     <div className="mx-auto min-h-full max-w-xl">
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur">
         <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
@@ -46,6 +48,7 @@ function App() {
         <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} /></div>
         <div className={tab === 'map' ? '' : 'hidden'}><MapView R={R} selId={selId} setSelId={setSelId} detailProps={detailProps} active={tab === 'map'} /></div>
         <div className={tab === 'list' ? '' : 'hidden'}><List R={R} fav={fav} cardProps={cardProps} cmp={cmp} toggleCmp={toggleCmp} /></div>
+        <div className={tab === 'plan' ? '' : 'hidden'}><PlanPage R={R} open={setOpenId} /></div>
         <div className={tab === 'cal' ? '' : 'hidden'}><Calendar fav={fav} open={setOpenId} /></div>
         <div className={tab === 'money' ? '' : 'hidden'}><Money R={R} S={S} setS={setS} open={setOpenId} /></div>
       </main>
@@ -53,12 +56,12 @@ function App() {
       <nav className="safe-b fixed inset-x-0 bottom-0 z-[700] border-t border-slate-200/70 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-xl">{TABS.map(([k, label, I]) =>
           <button key={k} onClick={() => go(k)} className={cx('flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', tab === k ? 'text-brand-600' : 'text-slate-400')}>
-            <span className={cx('flex h-8 w-14 items-center justify-center rounded-full transition', tab === k && 'bg-brand-50')}><I className="size-[22px]" /></span>{label}</button>)}</div>
+            <span className={cx('flex h-8 w-12 items-center justify-center rounded-full transition', tab === k && 'bg-brand-50')}><I className="size-[22px]" /></span>{label}</button>)}</div>
       </nav>
       <Sheet open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
       <Sheet open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} /></Sheet>
     </div>
-    </RouteCtx.Provider>
+    </MeCtx.Provider></RouteCtx.Provider>
   );
 }
 createRoot(document.getElementById('root')).render(<App />);

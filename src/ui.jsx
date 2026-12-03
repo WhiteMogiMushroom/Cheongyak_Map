@@ -1,3 +1,4 @@
+import { VerdictChip } from './me.jsx';
 import { useEffect } from 'react';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf } from './calc.js';
 import { LINES, BUS } from './data.js';
@@ -11,6 +12,7 @@ export const Icon = {
   cal: p => <svg viewBox="0 0 24 24" {...p}><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
   won: p => <svg viewBox="0 0 24 24" {...p}><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7.5 9.5 9.3 15l2.7-5 2.7 5 1.8-5.5M7 12h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>,
   star: p => <svg viewBox="0 0 24 24" {...p}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" /></svg>,
+  flag: p => <svg viewBox="0 0 24 24" {...p}><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>,
   close: p => <svg viewBox="0 0 24 24" {...p}><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>,
   chev: p => <svg viewBox="0 0 24 24" {...p}><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   walk: p => <svg viewBox="0 0 24 24" {...p}><circle cx="13" cy="4.5" r="2" fill="currentColor" /><path d="m10 21 2-6 3 3v3M9 11l2-3 3 1 2 3h3M11 8l-1.5 6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
@@ -86,7 +88,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       </div>
       <KeyInfo c={c} r={r} />
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} />
+        <VerdictChip c={c} r={r} /><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} />
         <span className={cx('rounded text-[11.5px] text-slate-500', (a('walk') || a('time') || r.mainSrc === 'est') && 'asm px-1')}>{c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`} · {r.mainName?.replace(/역$/, '')} {r.mainTime ?? '-'}분{r.mainSrc === 'est' ? '(추정)' : ''}</span>
         {r.hasPrice && <span className="ml-auto text-[11.5px] text-slate-500">월 추가 저축 <b className="text-slate-700">{fmt(r.need)}만</b></span>}
       </div>
