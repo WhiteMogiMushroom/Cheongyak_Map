@@ -100,7 +100,9 @@ export function DiagnosisCard({ c, r }) {
           </div>}
           <p className={cx('mt-1.5 text-[11.5px] leading-relaxed text-slate-500', v.ch.est && 'asm rounded px-1')}>{v.ch.ratio ? `약 ${v.ch.ratio.toFixed(1)}대 1 · ` : ''}{v.ch.why}</p>
           {v.ch.refs && <Ref refs={v.ch.refs} />}
-          <p className="mt-1 text-[11px] text-slate-400">경쟁률에는 예비입주자 모집이 섞여 있어서, 이 확률은 "당첨 또는 예비번호를 받을 확률"에 가까워요. 예비번호는 빈 집이 나와야 입주해요.</p>
+          {v.ch.rows?.length > 0 && <details className="mt-1.5"><summary className="cursor-pointer text-[11.5px] font-semibold text-slate-500">근거 경쟁률 {v.ch.rows.length}건 보기</summary>
+            <table className="mt-1 w-full text-[11.5px]"><tbody>{v.ch.rows.slice(0, 12).map((x, i) => <tr key={i} className="border-t border-slate-200"><td className="py-0.5 pr-1 text-slate-400">{x.round.replace('-', '년 ')}차</td><td className="py-0.5 pr-1">{x.name}</td><td className="py-0.5 pr-1 text-right text-slate-500">{x.size}㎡{x.wait ? ' 예비' : ''}</td><td className="py-0.5 text-right font-semibold">{x.ratio}:1</td></tr>)}</tbody></table></details>}
+          <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[11.5px] leading-relaxed text-amber-900">🎲 행복주택은 우선공급은 순위·가점, 떨어지면 일반공급 <b>추첨</b>으로 넘어가서 결국 운이 커요. 이 숫자는 "지난번에 몇 명이 몰렸나"를 보여주는 참고값일 뿐이니, 자격만 되면 일단 넣어보는 게 답이에요. 경쟁률엔 예비입주자 모집도 섞여 있어서 "당첨 또는 예비번호" 확률에 가까워요.</p>
         </div>
         <details className="mt-3 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[13px] font-semibold text-slate-600">공고를 보고 정보 더 넣기 {ex.ratio || ex.units || ex.waitNo ? '· 입력됨' : ''}</summary>
@@ -165,7 +167,7 @@ export function PlanPage({ R, open }) {
         <div className="text-[12.5px] font-semibold text-white/70">내 청약 시나리오</div>
         {firstWin ? <div className="mt-1 text-[20px] font-extrabold">{firstWin.c.name} 당첨 → 입주 {ym(firstWin.c.movein)}</div>
           : <div className="mt-1 text-[20px] font-extrabold">{sc.open.length ? <>남은 {sc.open.length}곳 중 한 곳 이상 <span className="text-amber-300">{(sc.pAny * 100).toFixed(sc.pAny < 0.1 ? 1 : 0)}%</span></> : '단지를 예약해 보세요'}</div>}
-        <p className="mt-1 text-[12px] leading-relaxed text-white/75">접수일 순서대로 세웠어요. 결과를 누르면 그다음 할 일이 바뀌어요. 확률은 경쟁률 기반 추정이고 서로 독립이라고 가정했어요.</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-white/75">접수일 순서대로 세웠어요. 결과를 누르면 그다음 할 일이 바뀌어요. 확률은 SH 공식 경쟁률 기반 참고값이에요. 추첨이라 결국 운이니, 자격 되는 곳은 일단 넣어보세요.</p>
         {sc.steps.length > 0 && <button onClick={ics} className="mt-3 rounded-full bg-white/15 px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 ring-white/30">남은 일정 캘린더로 받기 (.ics)</button>}
       </div>
 

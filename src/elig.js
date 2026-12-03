@@ -1,4 +1,5 @@
 import { won as fmtWon } from './calc.js';
+import { compFor, COMP_SRC } from './comp.js';
 // 자격·가능성 판정. 내 정보(P)는 localStorage에만 저장되고 저장소에는 없음.
 // 금액 단위: 만원. 소득은 세전 연봉 합 ÷ 12 를 월평균소득으로 근사.
 
@@ -94,21 +95,18 @@ export function checkLoan(P) {
   return { ok: false, text: `합산 ${sum.toLocaleString('ko-KR')}만, 두 사람 다 5,000만 초과 → 시중은행 전세대출(금리 ↑)`, refs: [R.btm] };
 }
 
-// 한 회차 당첨(예비 포함) 확률 추정
-// 기준: SH 2026 2차 신혼부부 계층 32.7대 1. 단지 인기도에 따라 배수 조정 (추정).
+// 한 회차 당첨(예비 포함) 확률 = 1 / 경쟁률. 경쟁률은 SH 공식 경쟁률표 기반 (comp.js)
 export function chance(c, r, extra = {}) {
   const prog = progOf(c);
-  if (extra.ratio > 0) { const p = Math.min(1, 1 / extra.ratio); return { p, ratio: extra.ratio, why: `직접 넣은 경쟁률 ${extra.ratio}대 1`, refs: [], mine: true }; }
+  if (extra.ratio > 0) return { p: Math.min(1, 1 / extra.ratio), ratio: extra.ratio, why: `직접 넣은 경쟁률 ${extra.ratio}대 1`, refs: [], mine: true };
   if (prog === 'sale') return { p: null, why: '분양은 계산하지 않아요' };
-  let m = 1; const why = [];
-  const t = r?.mainTime ?? 99;
-  if (t <= 20 && c.walk <= 8) { m *= 3; why.push('공덕·마포 20분 이내 역세권 → 인기 ×3'); }
-  else if (t > 40 || c.walk > 10 || c.pan === '후순위') { m *= 0.4; why.push('거리·도보 부담 → 수요 ×0.4'); }
-  if ((c.size || 0) >= 55) { m *= 1.5; why.push('55㎡ 이상 → ×1.5'); }
-  if ((c.type || '').includes('신규')) { m *= 1.5; why.push('신규 단지 → ×1.5'); }
-  if (prog !== 'happy') why.push(`${PROG_NAME[prog]}은 경쟁률 자료가 없어 행복주택 기준으로 대신 계산`);
-  const ratio = Math.max(0.5, 32.7 * m), p = Math.min(1, 1 / ratio);
-  return { p, ratio, why: [`기준 32.7대 1 (SH 2026 2차 신혼 계층)`, ...why].join(' · '), refs: [R.rate2, R.rate1, R.low], est: true };
+  if (prog === 'maeip') { const ratio = 10.3; return { p: 1 / ratio, ratio, why: 'SH 미리내집(매입임대Ⅱ) 2025 2-1차 7대 1 · 2-2차 13.6대 1의 중간값', refs: [COMP_SRC.mr25], est: true }; }
+  const k = c.sup === 'SH' || (c.area || '').startsWith('서울') ? compFor(c) : null;
+  if (k) {
+    const ratio = Math.max(0.5, k.ratio);
+    return { p: Math.min(1, 1 / ratio), ratio, why: k.why + (k.kind === 'own' ? '' : ' (이 단지 기록이 없어 근처 비슷한 단지로 대신)') + (prog !== 'happy' ? ` · ${PROG_NAME[prog]}은 행복주택 기록으로 대신` : ''), refs: [COMP_SRC['26-1'], COMP_SRC['26-2']], est: k.kind !== 'own', rows: k.rows, kind: k.kind };
+  }
+  return { p: 1 / 32.7, ratio: 32.7, why: '이 지역 공식 기록이 없어 SH 2026 2차 신혼부부 계층 평균 32.7대 1로 대신', refs: [R.rate2], est: true };
 }
 export const chanceLabel = p => p == null ? { t: '-', cls: 'bg-slate-100 text-slate-500' } : p >= 0.3 ? { t: '높음', cls: 'bg-green-100 text-green-700' } : p >= 0.1 ? { t: '보통', cls: 'bg-brand-100 text-brand-700' } : p >= 0.03 ? { t: '낮음', cls: 'bg-amber-100 text-amber-700' } : { t: '희박', cls: 'bg-red-100 text-red-600' };
 export const cumul = (p, n) => 1 - (1 - p) ** n;
