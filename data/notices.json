@@ -26,7 +26,7 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": false
   },
   {
    "src": "LH",
@@ -46,7 +46,7 @@
   {
    "src": "SH",
    "id": "SH-314519",
-   "title": "NEW 2026년 1차 청년 매입임대주택 전자계약 기간 연장 안내",
+   "title": "2026년 1차 청년 매입임대주택 전자계약 기간 연장 안내",
    "kind": "",
    "region": "서울특별시",
    "status": "",
@@ -55,12 +55,12 @@
    "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314519",
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": false
   },
   {
    "src": "SH",
    "id": "SH-314237",
-   "title": "NEW 마곡 이음스테이(도전숙) 입주자 모집 공고",
+   "title": "마곡 이음스테이(도전숙) 입주자 모집 공고",
    "kind": "",
    "region": "서울특별시",
    "status": "",
@@ -98,7 +98,7 @@
    "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314420",
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": false
   },
   {
    "src": "SH",
@@ -111,13 +111,8 @@
    "close": null,
    "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314336",
    "seen": "2026-12-07",
-   "match": [
-    {
-     "id": "maeip2",
-     "how": "program"
-    }
-   ],
-   "rel": true
+   "match": [],
+   "rel": false
   },
   {
    "src": "SH",
@@ -159,7 +154,7 @@
    "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314219",
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": false
   },
   {
    "src": "SH",
@@ -263,7 +258,7 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": false
   },
   {
    "src": "LH",
