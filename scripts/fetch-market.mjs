@@ -17,12 +17,16 @@ const BAND = 8, MONTHS = 6, MIN_N = 5;
 const tag = (s, ...names) => { for (const n of names) { const m = s.match(new RegExp(`<${n}>\\s*([^<]*?)\\s*</${n}>`)); if (m) return m[1]; } return null; };
 const num = v => v == null || v === '' ? null : +String(v).replace(/,/g, '');
 export function parseRent(xml) {
+  // 공공데이터포털 공통 오류(키 미등록·미승인 등)는 <OpenAPI_ServiceResponse><cmmMsgHeader> 로 온다
+  const gw = tag(xml, 'returnReasonCode');
+  if (gw && !/^0+$/.test(gw)) throw new Error(`API 오류 ${gw} ${tag(xml, 'returnAuthMsg', 'errMsg') || ''}`.trim());
   const code = tag(xml, 'resultCode');
-  if (code && !/^0+$/.test(code)) throw new Error(`API 오류 ${code} ${tag(xml, 'resultMsg') || ''}`);
+  if (code && !/^0+$/.test(code)) throw new Error(`API 오류 ${code} ${tag(xml, 'resultMsg') || ''}`.trim());
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, s]) => ({
     apt: tag(s, 'aptNm', '아파트'), umd: tag(s, 'umdNm', '법정동'),
     area: num(tag(s, 'excluUseAr', '전용면적')), dep: num(tag(s, 'deposit', '보증금액')), rent: num(tag(s, 'monthlyRent', '월세금액')) ?? 0,
     y: num(tag(s, 'dealYear', '년')), m: num(tag(s, 'dealMonth', '월')),
+    renew: (tag(s, 'contractType', '계약구분') || '').trim() === '갱신',
   })).filter(x => x.area && x.dep != null);
 }
 const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
@@ -32,11 +36,15 @@ export function summarize(c, deals) {
   const near = deals.filter(d => Math.abs(d.area - c.size) <= BAND);
   const umd = umdOf(c.sub);
   const same = umd ? near.filter(d => d.umd === umd) : [];
-  const use = same.length >= MIN_N ? same : near;
-  if (use.length < MIN_N) return null;
+  const pool = same.length >= MIN_N ? same : near;
+  if (pool.length < MIN_N) return null;
+  // 갱신 계약은 인상 상한(5%)이 걸린 옛 가격이라 신규 계약이 충분하면 신규만 쓴다
+  const fresh = pool.filter(d => !d.renew);
+  const use = fresh.length >= MIN_N ? fresh : pool;
   const jeonse = use.filter(d => !d.rent), wol = use.filter(d => d.rent > 0);
   return {
-    scope: use === same ? `${umd} · 전용 ${c.size - BAND}~${c.size + BAND}㎡` : `${c.area.replace('서울 ', '')} 전체 · 전용 ${c.size - BAND}~${c.size + BAND}㎡`,
+    newOnly: use === fresh && fresh.length < pool.length,
+    scope: pool === same ? `${umd} · 전용 ${c.size - BAND}~${c.size + BAND}㎡` : `${c.area.replace('서울 ', '')} 전체 · 전용 ${c.size - BAND}~${c.size + BAND}㎡`,
     n: use.length, monthly: Math.round(median(use.map(d => monthlyOf(d.dep, d.rent))) * 10) / 10,
     jeonse: jeonse.length ? { n: jeonse.length, dep: median(jeonse.map(d => d.dep)) } : null,
     wolse: wol.length ? { n: wol.length, dep: median(wol.map(d => d.dep)), rent: median(wol.map(d => d.rent)) } : null,

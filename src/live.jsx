@@ -100,7 +100,7 @@ export function MarketBox({ c }) {
       <div className="mt-2 space-y-0.5 text-[12px] text-slate-600">
         {x.s.jeonse && <p>전세 중간값 <b>{won(x.s.jeonse.dep)}</b> ({x.s.jeonse.n}건)</p>}
         {x.s.wolse && <p>월세 중간값 <b>{won(x.s.wolse.dep)} / {fmt1(x.s.wolse.rent)}만</b> ({x.s.wolse.n}건)</p>}
-        <p className="text-slate-500">{x.s.scope} · {x.s.apts.join(', ')}</p>
+        <p className="text-slate-500">{x.s.scope}{x.s.newOnly ? ' · 갱신 계약 제외' : ''} · {x.s.apts.join(', ')}</p>
       </div>
       <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500"><span className="asm rounded px-1">월 환산 = 월세 + 보증금 × {m.conv}% ÷ 12</span> 국토부 실거래가 {m.months} 계약 · {m.updated} 갱신. 주변 아파트는 대부분 더 크고 오래 살 수 있어 단순 비교는 참고만 하세요.</p>
     </div>

@@ -64,7 +64,16 @@ test('실거래가 XML 파싱·요약', () => {
   const s = summarize(COMPLEXES.find(c => c.id === 'sinchonsup'), deals);
   assert.match(s.scope, /^신수동/); assert.equal(s.n, 12);
   assert.equal(monthlyOf(12000, 0), 12000 * CONV / 100 / 12);
+  assert.throws(() => parseRent('<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE ERROR</errMsg><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg><returnReasonCode>30</returnReasonCode></cmmMsgHeader></OpenAPI_ServiceResponse>'), /API 오류 30 SERVICE_KEY/);
   assert.throws(() => parseRent('<response><header><resultCode>30</resultCode><resultMsg>SERVICE KEY IS NOT REGISTERED</resultMsg></header></response>'), /30/);
+});
+test('시세: 갱신 계약은 신규가 충분하면 빼고 계산', () => {
+  const item = (dep, rent, type) => `<item><aptNm>A</aptNm><umdNm>신수동</umdNm><excluUseAr>59.9</excluUseAr><deposit>${dep.toLocaleString('en')}</deposit><monthlyRent>${rent}</monthlyRent><contractType>${type}</contractType></item>`;
+  const xml = `<response><header><resultCode>000</resultCode></header><body><items>${[...Array(6)].map(() => item(60000, 0, '신규')).join('')}${[...Array(6)].map(() => item(30000, 0, '갱신')).join('')}</items></body></response>`;
+  const s = summarize(COMPLEXES.find(c => c.id === 'sinchonsup'), parseRent(xml));
+  assert.equal(s.n, 6); assert.equal(s.newOnly, true); assert.equal(s.jeonse.dep, 60000);
+  const few = `<response><body><items>${[...Array(2)].map(() => item(60000, 0, '신규')).join('')}${[...Array(4)].map(() => item(30000, 0, '갱신')).join('')}</items></body></response>`;
+  assert.equal(summarize(COMPLEXES.find(c => c.id === 'sinchonsup'), parseRent(few)).n, 6);   // 신규가 적으면 전부
 });
 test('법정동·날짜 정규화', () => {
   assert.equal(umdOf('당산동5가 · 영신로 247'), '당산동5가');
