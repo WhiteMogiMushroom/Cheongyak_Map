@@ -1,8 +1,10 @@
-# 매일 새 공고 확인(LH API + SH 게시판) → data/notices.json, 새 관련 공고는 텔레그램·ntfy 알림
+# 매일 새 공고 확인(LH API + SH 게시판) → data/notices.json (+ LH 공급·상세정보)
+#   → data/candidates.json(새 후보), data/calendar.ics(구독 캘린더)
+#   새 관련 공고·마감 3일 전·경쟁률 게시는 디스코드로 알림
 # 매주 월요일 주변 전월세 시세(국토부 실거래가) → data/market.json
 # 필요한 Secrets (Settings → Secrets and variables → Actions). 없는 항목은 건너뜀:
 #   LH_API_KEY, MOLIT_API_KEY  : 공공데이터포털 일반 인증키 (무료)
-#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID  또는  NTFY_TOPIC : 알림
+#   DISCORD_WEBHOOK_URL        : 디스코드 채널 웹후크 주소
 name: update-data
 on:
   schedule:
@@ -29,9 +31,9 @@ jobs:
         run: node scripts/fetch-notices.mjs
         env:
           LH_API_KEY: ${{ secrets.LH_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: 새 후보·구독 캘린더
+        run: node scripts/derive.mjs
       - name: 주변 시세 (월요일 또는 수동)
         run: |
           if [ "$FORCE" = "true" ] || [ "$(TZ=Asia/Seoul date +%u)" = "1" ] || [ ! -f data/market.json ]; then node scripts/fetch-market.mjs; else echo "월요일에만 받아요"; fi

@@ -3,7 +3,7 @@ import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
-import { NewNotices, NoticeBox, MarketBox, StaleNote } from './live.jsx';
+import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo } from './ui.jsx';
 
@@ -141,6 +141,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
       </div>
 
       <NewNotices open={open} />
+      <CandidateList />
 
       <Section title="지금 순위 TOP 3" right={<button onClick={() => go('list')} className="text-[13px] font-semibold text-brand-600">전체 보기</button>}>
         {top.length ? <div className="space-y-2.5">{top.map(c => <ComplexCard key={c.id} {...cardProps(c)} />)}</div> :
@@ -226,7 +227,8 @@ export function Compare({ ids, R }) {
 export function Calendar({ fav, open }) {
   const now = new Date();
   const [[y, m], setYM] = useState([now.getFullYear(), now.getMonth()]);
-  const ev = useMemo(() => COMPLEXES.filter(c => c.pan !== '✕').flatMap(c => [['apply', '청약'], ['contract', '계약'], ['movein', '입주']].map(([k, t]) => ({ c, d: c[k], k, t }))), []);
+  const { ver } = useLive();
+  const ev = useMemo(() => COMPLEXES.filter(c => c.pan !== '✕').flatMap(c => [['apply', '청약'], ['contract', '계약'], ['movein', '입주']].map(([k, t]) => ({ c, d: c[k], k, t }))), [ver]);
   const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
   const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
   const ds = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -239,6 +241,7 @@ export function Calendar({ fav, open }) {
   const shift = n => setYM(([yy, mm]) => { const d = new Date(yy, mm + n, 1); return [d.getFullYear(), d.getMonth()]; });
   return (
     <div>
+      <CalendarSubscribe />
       <Card>
         <div className="mb-3 flex items-center justify-between">
           <button onClick={() => shift(-1)} className="rounded-full p-2 hover:bg-slate-100" aria-label="이전 달"><Icon.chev className="size-5 rotate-180" /></button>
