@@ -26,7 +26,7 @@ function App() {
   const RS = useRouteState();
   const ME = useMeState();
   const LIVE = useLiveState();
-  const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache]);
+  const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache, LIVE.ver]);
 
   const setS = v => { setS0(v); ls.set('settings', v); };
   const toggleFav = id => setFav(f => { const n = new Set(f); n.has(id) ? n.delete(id) : n.add(id); ls.set('fav', [...n]); return n; });

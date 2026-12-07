@@ -1,10 +1,13 @@
-// 새 공고 수집 → data/notices.json, 새로 보이는 관련 공고는 텔레그램·ntfy로 알림.
+// 새 공고 수집 → data/notices.json. 새 관련 공고·마감 3일 전·경쟁률 게시는 디스코드로 알림.
 //   LH: 공공데이터포털 "한국토지주택공사_분양임대공고문 조회 서비스" (무료, 키: LH_API_KEY)
+//   LH 관련 공고는 공급정보·상세정보 API로 주택형·임대조건·접수일정까지 붙임 (같은 키, 각각 활용신청)
 //   SH: 공식 API가 없어 SH 공고 게시판 첫 페이지를 읽음 (키 불필요)
 // 키·알림 설정은 모두 GitHub Secrets. 하나라도 실패하면 그 출처는 직전 결과를 그대로 둔다.
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-notices.mjs --dry
 import fs from 'fs'; import path from 'path';
 import { dataDir, readJSON, writeJSON, ymd, today, loadComplexes, get } from './lib.mjs';
+import { fetchSupply, fetchDetail, CODE_KEYS } from './lh-detail.mjs';
+import { notify } from './notify.mjs';
 
 const OUT = path.join(dataDir, 'notices.json');
 const DRY = process.argv.includes('--dry');
@@ -42,6 +45,7 @@ export function parseLH(j) {
       kind: x.ais_tp_cd_nm || x.upp_ais_tp_nm || '', region: x.cnp_cd_nm || '', status: x.pan_ss || '',
       date: ymd(x.pan_nt_st_dt || x.pan_dt), close: ymd(x.clsg_dt), url: x.dtl_url || x.dtl_url_mob || x.detail_url || LH_LIST,
       total: +x.all_cnt || null,
+      codes: Object.fromEntries(CODE_KEYS.map(k => [k, x[k.toLowerCase()] ?? null])),
     };
   }).filter(x => x.title);
 }
@@ -118,7 +122,9 @@ export function matchComplexes(n, complexes) {
   return hits;
 }
 const NEAR = /서울|고양|창릉|덕양|행신|삼송|지축|향동|덕은/;
-export const relevant = n => (REL.test(n.title) || REL.test(n.kind || '')) && isCall(n.title) && (n.src === 'SH' || /서울/.test(n.region || '') || NEAR.test(n.title));
+// 공공분양(신혼희망타운 분양 등)은 임대가 아니라 제외. 행복주택·임대가 함께 쓰인 제목은 유지
+export const isSale = n => /분양/.test(n.title + ' ' + (n.kind || '')) && !/행복주택|임대/.test(n.title + ' ' + (n.kind || '').replace(/공공분양\(신혼희망\)/, ''));
+export const relevant = n => (REL.test(n.title) || REL.test(n.kind || '')) && isCall(n.title) && !isSale(n) && (n.src === 'SH' || /서울/.test(n.region || '') || NEAR.test(n.title));
 
 // ---------- 합치기 ----------
 export function merge(prev, fresh, now, complexes) {
@@ -146,18 +152,34 @@ export function alertsFor(prev, added) {
   return { baseline, alert: added.filter(x => !baseline.has(x.src) && (x.rel || x.match?.length)) };
 }
 
-async function notify(list) {
-  if (!list.length) return;
-  const lines = list.slice(0, 15).map(x => `• [${x.src}] ${x.title}${x.date ? ` (${x.date})` : ''}${x.match?.length ? ` → 관심 단지 ${x.match.length}곳` : ''}\n${x.url}`);
-  const text = `🏠 청약맵: 새 공고 ${list.length}건\n\n${lines.join('\n')}${list.length > 15 ? `\n…외 ${list.length - 15}건` : ''}\n\n${process.env.SITE_URL || 'https://whitemogimushroom.github.io/Cheongyak_Map/'}#home`;
-  if (DRY) { console.log('--- 알림 (dry) ---\n' + text); return; }
-  const tg = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID, topic = process.env.NTFY_TOPIC;
-  if (tg && chat) await fetch(`https://api.telegram.org/bot${tg}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }) })
-    .then(r => console.log('telegram', r.status)).catch(e => console.warn('telegram 실패', e.message));
-  if (topic) await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, { method: 'POST', headers: { Title: `청약맵 새 공고 ${list.length}건`, Tags: 'house' }, body: text })
-    .then(r => console.log('ntfy', r.status)).catch(e => console.warn('ntfy 실패', e.message));
-  if (!(tg && chat) && !topic) console.log('알림 설정 없음 (TELEGRAM_BOT_TOKEN+TELEGRAM_CHAT_ID 또는 NTFY_TOPIC)');
+// ---------- LH 공급·상세정보 붙이기 ----------
+// 관련 공고(또는 관심 단지와 이어진 공고) 중 아직 안 붙였거나 7일 지난 것, 마감 전인 것만. 한 번에 최대 12건
+export function enrichTargets(items, now) {
+  const old = d => !d || (Date.parse(now) - Date.parse(d)) / 864e5 >= 7;
+  return items.filter(x => x.src === 'LH' && x.codes?.PAN_ID && (x.rel || x.match?.length) && (!x.close || x.close >= now) && old(x.enrichedAt)).slice(0, 12);
 }
+async function enrich(items, now) {
+  const key = process.env.LH_API_KEY;
+  if (!key || FIX) return;
+  const stop = { spl: null, dtl: null };
+  for (const x of enrichTargets(items, now)) {
+    for (const [k, fn, field] of [['spl', fetchSupply, 'supply'], ['dtl', fetchDetail, 'detail']]) {
+      if (stop[k]) { x[field + 'Err'] = stop[k]; continue; }
+      try { x[field] = await fn(key, x.codes); delete x[field + 'Err']; }
+      catch (e) { x[field + 'Err'] = e.message; if (/오류 (20|22|30|31|12)\b/.test(e.message)) stop[k] = e.message; }
+    }
+    x.enrichedAt = now;
+    console.log(`  상세 ${x.title.slice(0, 30)}: 주택형 ${x.supply?.length ?? x.supplyErr} · 일정 ${x.detail?.sched?.length ?? x.detailErr}`);
+  }
+  if (stop.spl) console.warn('공급정보 API 중단:', stop.spl, '(활용신청·승인 확인)');
+  if (stop.dtl) console.warn('상세정보 API 중단:', stop.dtl, '(활용신청·승인 확인)');
+}
+
+// 마감 3일 이내 관련 공고 (한 번만), 경쟁률 게시 (새로 본 것만)
+export function dueSoon(items, now) {
+  return items.filter(x => (x.rel || x.match?.some(m => m.how === 'name')) && x.close && !x.reminded && (() => { const d = (Date.parse(x.close) - Date.parse(now)) / 864e5; return d >= 0 && d <= 3; })());
+}
+export const isComp = x => /경쟁률/.test(x.title) && /행복주택|장기전세|미리내집|매입임대|통합공공/.test(x.title);
 
 async function main() {
   const complexes = await loadComplexes();
@@ -169,12 +191,16 @@ async function main() {
     catch (e) { sources[name] = { ...(prev?.sources?.[name] || {}), ok: false, err: e.message, tried: now }; console.warn(name, '실패:', e.message); }
   }
   const { items, added } = merge(prev, fresh, now, complexes);
+  await enrich(items, now);
   // 출처를 처음 성공적으로 읽은 회차는 기존 공고가 전부 "새 공고"라 알림은 보내지 않는다
   const { alert, baseline } = alertsFor(prev, added);
   if (baseline.size) console.log('처음 읽는 출처(알림 없이 기록만):', [...baseline].join(', '));
-  await notify(alert);
+  const due = dueSoon(items, now), comp = added.filter(x => !baseline.has(x.src) && isComp(x));
+  const names = Object.fromEntries(complexes.map(c => [c.id, c.name]));
+  const sent = await notify({ new: alert, due, comp }, now, names, { dry: DRY });
+  if (sent || !process.env.DISCORD_WEBHOOK_URL) for (const x of due) x.reminded = true;
   const out = { updated: now, sources, items };
-  if (DRY) { console.log(`items ${items.length}, 새 공고 ${added.length}, 알림 ${alert.length}`); return; }
+  if (DRY) { console.log(`items ${items.length}, 새 공고 ${added.length}, 알림 새 ${alert.length} · 마감 ${due.length} · 경쟁률 ${comp.length}`); return; }
   writeJSON(OUT, out);
   console.log('저장', OUT, items.length, '건 (새', added.length + ')');
 }

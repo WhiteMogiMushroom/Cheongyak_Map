@@ -1,0 +1,120 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import fs from 'fs';
+import { COMPLEXES } from '../src/data.js';
+import { parseLabeled, summarizeSupply, summarizeDetail, lhDetailUrl, SPL_API } from '../scripts/lh-detail.mjs';
+import { parseLH, relevant, isSale, dueSoon, isComp, enrichTargets } from '../scripts/fetch-notices.mjs';
+import { buildMessages } from '../scripts/notify.mjs';
+import { namesFromTitle, candidateSeeds, buildICS } from '../scripts/derive.mjs';
+import { applyLive } from '../src/overlay.js';
+const fx = f => fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
+
+// 공급정보 응답: 필드 코드 + 한글 이름 표(dsList01Nm)
+const SPL = [{ dsSch: [{ PAN_ID: '1' }] }, { resHeader: [{ SS_CODE: 'Y' }],
+  dsList01: [{ SBD_LGO_NM: '서울대방', HTY_NM: '36A', DDO_AR: '36.95', SPL_AR: '50.12', HSH_CNT: '20', LS_GMY: '135,200,000', MM_RFE: '541,000' },
+             { SBD_LGO_NM: '서울대방', HTY_NM: '46A', DDO_AR: '46.8', HSH_CNT: '12', LS_GMY: '공고문 참조', MM_RFE: '공고문 참조' }],
+  dsList01Nm: [{ SBD_LGO_NM: '단지명', HTY_NM: '주택형', DDO_AR: '전용면적', SPL_AR: '공급면적', HSH_CNT: '세대수', LS_GMY: '임대보증금', MM_RFE: '월임대료' }] }];
+const DTL = [{ resHeader: [{ SS_CODE: 'Y' }],
+  dsSbd: [{ LCC_NT_NM: '서울대방 신혼희망타운', LCT: '서울특별시 영등포구 신길동 1280', MVIN: '2027.03' }],
+  dsSbdNm: [{ LCC_NT_NM: '단지명', LCT: '소재지', MVIN: '입주예정월' }],
+  dsSplScdl: [{ SPL_TP: '일반공급 접수', ACP: '2026.12.08 10:00 ~ 2026.12.10 17:00' }, { SPL_TP: '당첨자 발표', ACP: '20261230' }, { SPL_TP: '계약체결', ACP: '2027.01.20 ~ 2027.01.22' }],
+  dsSplScdlNm: [{ SPL_TP: '구분', ACP: '일정' }] }];
+
+test('공급정보: 한글 이름으로 읽고 원 → 만원', () => {
+  const u = summarizeSupply(parseLabeled(SPL));
+  assert.deepEqual(u[0], { name: '서울대방', type: '36A', area: 36.95, supply: 50.12, count: 20, dep: 13520, rent: 54.1 });
+  assert.equal(u[1].dep, null); assert.equal(u[1].rent, null);           // "공고문 참조"
+  assert.throws(() => parseLabeled([{ resHeader: [{ SS_CODE: 'N' }] }]), /LH 오류 N/);
+});
+test('상세정보: 접수·발표·계약 일정과 단지', () => {
+  const d = summarizeDetail(parseLabeled(DTL));
+  assert.deepEqual(d.apply, ['2026-12-08', '2026-12-10']);
+  assert.equal(d.win, '2026-12-30'); assert.equal(d.contract, '2027-01-20');
+  assert.equal(d.sites[0].name, '서울대방 신혼희망타운'); assert.equal(d.sites[0].movein, '2027.03');
+});
+test('공급·상세 요청 주소에 공고 코드 5개', () => {
+  const [x] = parseLH(JSON.parse(fx('lh.json')));
+  assert.equal(x.codes.PAN_ID, '2015122300019901'); assert.equal(x.codes.SPL_INF_TP_CD, '051');
+  const u = new URL(lhDetailUrl(SPL_API, 'k%2B', x.codes));
+  assert.equal(u.searchParams.get('serviceKey'), 'k+');
+  for (const k of ['PAN_ID', 'SPL_INF_TP_CD', 'CCR_CNNT_SYS_DS_CD', 'UPP_AIS_TP_CD', 'AIS_TP_CD']) assert.ok(u.searchParams.get(k), k);
+});
+test('공공분양은 알림 제외, 신혼희망타운 행복주택은 유지', () => {
+  const sale = { src: 'LH', title: '고양장항 A-2, A-4, A-5블록 신혼희망타운(공공분양) 잔여세대 추가입주자모집공고', region: '경기도', kind: '공공분양(신혼희망)' };
+  assert.equal(isSale(sale), true); assert.equal(relevant(sale), false);
+  const happy = { src: 'LH', title: '[신혼희망타운(행복예비)]서울대방 행복주택 예비 입주자 모집', region: '전국', kind: '행복주택(신혼희망)' };
+  assert.equal(isSale(happy), false); assert.equal(relevant(happy), true);
+});
+test('마감 3일 전 알림은 한 번만, 경쟁률 게시 감지', () => {
+  const xs = [{ rel: true, close: '2026-12-10' }, { rel: true, close: '2026-12-11' }, { rel: true, close: '2026-12-09', reminded: true }, { rel: false, close: '2026-12-08' }];
+  assert.equal(dueSoon(xs, '2026-12-07').length, 1);
+  assert.ok(isComp({ title: 'SH 2026년 3차 행복주택 최종 청약 경쟁률 게시' }));
+  assert.ok(!isComp({ title: '2026년 3차 행복주택 입주자 모집 공고' }));
+});
+test('상세정보는 관련 LH 공고만, 마감 전, 7일마다', () => {
+  const base = { src: 'LH', codes: { PAN_ID: '1' }, rel: true, close: '2026-12-20' };
+  const xs = [base, { ...base, close: '2026-12-01' }, { ...base, enrichedAt: '2026-12-05' }, { ...base, enrichedAt: '2026-11-20' }, { ...base, src: 'SH' }, { ...base, rel: false }];
+  assert.equal(enrichTargets(xs, '2026-12-07').length, 2);
+});
+test('디스코드 메시지: 10개씩 나눔, 관심 단지 표시', () => {
+  const x = i => ({ src: 'LH', title: `공고 ${i}`, url: 'https://apply.lh.or.kr/x', date: '2026-12-01', close: '2026-12-10', match: [{ id: 'daebang', how: 'name' }], supply: [{ type: '36A', area: 36.95, count: 20, dep: 13520, rent: 54.1 }] });
+  const msgs = buildMessages({ new: Array.from({ length: 12 }, (_, i) => x(i)), due: [x('d')] }, '2026-12-07', { daebang: '서울대방' });
+  assert.equal(msgs.length, 2); assert.equal(msgs[0].embeds.length, 10);
+  assert.match(msgs[0].content, /마감 임박 1 · 🆕 새 공고 12/);
+  assert.match(msgs[0].embeds[0].title, /^⏰/);
+  assert.match(msgs[0].embeds[1].description, /관심 단지: 서울대방/);
+  assert.match(msgs[0].embeds[1].description, /36A 36.95㎡ 20세대 · 13,520만\/54.1만/);
+  assert.deepEqual(buildMessages({}, '2026-12-07', {}), []);
+});
+test('후보 이름 뽑기·이미 있는 단지 제외', () => {
+  assert.deepEqual(namesFromTitle('서울가좌,휘경 행복주택 예비입주자 모집공고(2026.11.30)').map(x => x.name), ['서울가좌', '휘경']);
+  assert.deepEqual(namesFromTitle('서울삼전,강동천호,LH수서1,LH수서2 행복주택 예비입주자 모집공고').map(x => x.name), ['서울삼전', '강동천호', '수서1', '수서2']);
+  assert.deepEqual(namesFromTitle('2026년 3차 행복주택 입주자 모집 공고'), []);
+  const items = [
+    { rel: true, title: '서울가좌,휘경 행복주택 예비입주자 모집공고', match: [] },
+    { rel: true, title: '[신혼희망타운(행복예비)]서울대방 행복주택 예비 입주자 모집', match: [{ id: 'daebang', how: 'name' }] },
+    { rel: true, title: '서울 매입임대주택 입주자 모집', match: [] },
+  ];
+  assert.deepEqual(candidateSeeds(items, COMPLEXES).map(x => x.name), ['서울가좌', '휘경']);
+});
+test('구독 캘린더(.ics): 일정·마감 알림·줄 접기', () => {
+  const x = { id: 'LH-1', src: 'LH', title: '서울가좌, 휘경 행복주택; 예비입주자 모집', url: 'https://apply.lh.or.kr/x', rel: true, date: '2026-11-30', close: '2026-12-15', detail: { apply: ['2026-12-08', '2026-12-10'], win: '2026-12-30' } };
+  const ics = buildICS([x, { ...x, id: 'LH-2', rel: false }], '2026-12-07');
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 4);                 // 공고·접수·발표·마감
+  assert.match(ics, /DTSTART;VALUE=DATE:20261208\r\nDTEND;VALUE=DATE:20261211/);
+  assert.match(ics.replace(/\r\n /g, ''), /서울가좌\\, 휘경 행복주택\\;/);   // 접힌 줄을 펴서 확인
+  assert.match(ics, /TRIGGER:-P3D/);
+  for (const l of ics.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l);
+});
+test('공고 실제값을 단지에 반영 (이름으로 이어진 단지만)', () => {
+  const list = COMPLEXES.map(c => ({ ...c, assumed: { ...c.assumed } }));
+  const n = { items: [
+    { id: 'LH-9', title: '서울대방', url: 'u', date: '2026-11-25', match: [{ id: 'daebang', how: 'name' }], supply: [{ area: 36.95, dep: 13520, rent: 54.1 }, { area: 46.8, supply: 63.4, dep: 16000, rent: 64 }], detail: { apply: ['2026-12-08', '2026-12-10'] } },
+    { id: 'SH-1', title: 'x', match: [{ id: 'hyochang', how: 'program' }], supply: [{ area: 39, dep: 1, rent: 1 }] },
+  ] };
+  assert.equal(applyLive(n, list), 1);
+  const d = list.find(c => c.id === 'daebang'), h = list.find(c => c.id === 'hyochang');
+  assert.equal(d.dep, 16000); assert.equal(d.size, 47); assert.equal(d.supply, 63.4); assert.equal(d.assumed.price, false);   // 46㎡에 가까운 주택형
+  assert.equal(d.apply, '2026-12-08'); assert.equal(d.priceSrc, '공고 실제값 (자동)');
+  assert.equal(h.dep, 11400);                                                                     // 유형만 같은 공고는 안 바꿈
+});
+
+test('최장 거주기간: 유형별', async () => {
+  const { tenureOf, tenureText } = await import('../src/calc.js');
+  const { COMPLEXES } = await import('../src/data.js');
+  const by = id => tenureOf(COMPLEXES.find(c => c.id === id));
+  assert.equal(tenureText(by('yongsancp')), '10년 (자녀 14년)');   // SH 행복주택 (용산)
+  assert.equal(tenureText(by('mirinae')), '10년 (자녀 20년)');
+  assert.equal(tenureText(by('maeip2')), '10년 (자녀 14년)');
+  assert.equal(tenureText(by('tonghap')), '30년');
+  assert.equal(by('cr_s2'), null);                                  // 분양
+});
+
+test('면적: 평 환산, 공급면적 추정/실제', async () => {
+  const { areaOf, supplyText, areaText } = await import('../src/calc.js');
+  assert.equal(areaText({ size: 39 }), '39㎡ (12평)');
+  assert.equal(areaText({ size: 44 }), '44㎡ (13평)');
+  const e = areaOf({ size: 39 });
+  assert.equal(e.supAsm, true); assert.equal(Math.round(e.sup), 52); assert.equal(supplyText({ size: 39 }), '약 52㎡ (16평)');
+  const r = areaOf({ size: 46, supply: 63.4 });
+  assert.equal(r.supAsm, false); assert.equal(supplyText({ size: 46, supply: 63.4 }), '63㎡ (19평)');
+});
