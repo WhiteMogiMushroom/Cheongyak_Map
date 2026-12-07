@@ -78,7 +78,7 @@ export function parseSH(html) {
     const seq = (row.match(/seq=(\d{4,})/) || row.match(/(?:fnView|goView|view)\w*\(\s*['"]?(\d{4,})/i) || [])[1];
     if (!seq) continue;
     const a = row.match(/<a[^>]*>([\s\S]*?)<\/a>/i);
-    const title = strip(a ? a[1] : row);
+    const title = strip(a ? a[1] : row).replace(/^(NEW|N)\s+/i, '').replace(/\s+(NEW|N)$/i, '');
     const date = ymd((row.match(/\d{4}[.-]\d{2}[.-]\d{2}/) || [])[0]);
     if (title) out.push({ src: 'SH', id: 'SH-' + seq, title, kind: '', region: '서울특별시', status: '', date, close: null, url: SH_VIEW(seq) });
   }
@@ -94,6 +94,10 @@ async function fetchSH() {
 
 // ---------- 관련성·단지 연결 ----------
 const REL = /행복주택|신혼|장기전세|미리내집|매입임대|통합공공|청년안심|국민임대|공공임대/;
+// 모집 공고가 아닌 것(결과·발표·계약 안내 등)과 신혼 가구가 못 넣는 전용 공고는 빼고 본다
+const NOISE = /결과|경쟁률|당첨|발표|계약대상자|서류|연장|재계약|임시사용|정정공고/;
+const OTHER = /청년(?!안심)|대학생|다자녀|고령자|도전숙|사회주택|기숙사/;
+export const isCall = t => /모집|공급/.test(t) && !NOISE.test(t) && !(OTHER.test(t) && !/신혼/.test(t));
 const norm = s => s.replace(/\s|[()·]/g, '');
 export function matchComplexes(n, complexes) {
   const t = norm(n.title), hits = [];
@@ -102,7 +106,7 @@ export function matchComplexes(n, complexes) {
     const sup = c.sup || '';
     const own = [c.name, ...(c.kw || [])].some(w => w && [].concat(w).every(x => t.includes(norm(x))));
     if (own) { hits.push({ id: c.id, how: 'name' }); continue; }
-    if (sup !== n.src) continue;
+    if (sup !== n.src || !isCall(n.title)) continue;
     const ty = c.type || '';
     // SH 정기 행복주택 공고는 SH 행복주택 단지 전부의 "다음 공고" 후보
     if (n.src === 'SH' && /행복주택/.test(ty) && /행복주택/.test(n.title) && /모집/.test(n.title) && !/결과|경쟁률|당첨|발표|서류/.test(n.title)) hits.push({ id: c.id, how: 'program' });
@@ -114,7 +118,7 @@ export function matchComplexes(n, complexes) {
   return hits;
 }
 const NEAR = /서울|고양|창릉|덕양|행신|삼송|지축|향동|덕은/;
-export const relevant = n => (REL.test(n.title) || REL.test(n.kind || '')) && (n.src === 'SH' || /서울/.test(n.region || '') || NEAR.test(n.title));
+export const relevant = n => (REL.test(n.title) || REL.test(n.kind || '')) && isCall(n.title) && (n.src === 'SH' || /서울/.test(n.region || '') || NEAR.test(n.title));
 
 // ---------- 합치기 ----------
 export function merge(prev, fresh, now, complexes) {
@@ -125,6 +129,11 @@ export function merge(prev, fresh, now, complexes) {
     const v = { ...o, ...x, seen: o?.seen || now, match: matchComplexes(x, complexes), rel: relevant(x) };
     if (!o) added.push(v);
     map.set(x.id, v);
+  }
+  // 규칙이 바뀌어도 예전 항목까지 다시 판정 (제목 앞 NEW 등도 정리)
+  for (const [k, v] of map) if (v.src === 'SH' || v.src === 'LH') {
+    const title = v.title.replace(/^(NEW|N)\s+/i, '').replace(/\s+(NEW|N)$/i, '');
+    map.set(k, { ...v, title, match: matchComplexes({ ...v, title }, complexes), rel: relevant({ ...v, title }) });
   }
   const cut = new Date(Date.parse(now) - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
   const items = [...map.values()].filter(x => (x.date || x.seen) >= cut)

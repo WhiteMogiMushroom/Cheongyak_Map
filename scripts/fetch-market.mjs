@@ -32,8 +32,14 @@ export function parseRent(xml) {
 const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 export const monthlyOf = (dep, rent) => rent + dep * CONV / 100 / 12;
 
+const normName = t => (t || '').replace(/\s|\(.*?\)|아파트/g, '');
 export function summarize(c, deals) {
-  const near = deals.filter(d => Math.abs(d.area - c.size) <= BAND);
+  // 같은 이름 단지(행복주택이 들어 있는 민간 단지)는 공공임대 계약이 섞여 빼고,
+  // 구 전체 중간값의 40% 미만인 계약(공공임대·특수 계약으로 보이는 값)도 뺀다
+  const own = normName(c.name);
+  const band = deals.filter(d => Math.abs(d.area - c.size) <= BAND && !(d.apt && normName(d.apt).length >= 3 && own.includes(normName(d.apt))));
+  const floor = 0.4 * (median(band.map(d => monthlyOf(d.dep, d.rent))) || 0);
+  const near = band.filter(d => monthlyOf(d.dep, d.rent) >= floor);
   const umd = umdOf(c.sub);
   const same = umd ? near.filter(d => d.umd === umd) : [];
   const pool = same.length >= MIN_N ? same : near;

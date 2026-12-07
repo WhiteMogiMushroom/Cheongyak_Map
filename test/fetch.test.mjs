@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'fs';
 import { COMPLEXES } from '../src/data.js';
-import { parseLH, parseSH, matchComplexes, merge, alertsFor, lhUrl, relevant } from '../scripts/fetch-notices.mjs';
+import { parseLH, parseSH, matchComplexes, merge, alertsFor, lhUrl, relevant, isCall } from '../scripts/fetch-notices.mjs';
 import { parseRent, summarize, monthlyOf, CONV } from '../scripts/fetch-market.mjs';
 import { umdOf, ymd } from '../scripts/lib.mjs';
 const fx = f => fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
@@ -34,7 +34,7 @@ test('LH 알림 대상: 서울·고양 관련만', () => {
 test('SH 게시판 파싱 (href·onclick 둘 다)', () => {
   const xs = parseSH(fx('sh.html'));
   assert.deepEqual(xs.map(x => x.id), ['SH-311001', 'SH-311000', 'SH-310900']);
-  assert.equal(xs[0].title, '2026년 3차 행복주택 입주자 모집 공고 N');
+  assert.equal(xs[0].title, '2026년 3차 행복주택 입주자 모집 공고');
   assert.equal(xs[2].date, '2026-11-27');
 });
 test('공고 ↔ 단지 연결', () => {
@@ -62,7 +62,8 @@ test('실거래가 XML 파싱·요약', () => {
   assert.equal(deals.length, 48);
   assert.equal(typeof deals[0].dep, 'number');
   const s = summarize(COMPLEXES.find(c => c.id === 'sinchonsup'), deals);
-  assert.match(s.scope, /^신수동/); assert.equal(s.n, 12);
+  assert.match(s.scope, /^마포 전체/);                       // 신수동 거래는 이 단지 자체(신촌숲아이파크)라 빠지고 구 전체로
+  assert.ok(!s.apts.includes('신촌숲아이파크')); assert.equal(s.n, 24);
   assert.equal(monthlyOf(12000, 0), 12000 * CONV / 100 / 12);
   assert.throws(() => parseRent('<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE ERROR</errMsg><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg><returnReasonCode>30</returnReasonCode></cmmMsgHeader></OpenAPI_ServiceResponse>'), /API 오류 30 SERVICE_KEY/);
   assert.throws(() => parseRent('<response><header><resultCode>30</resultCode><resultMsg>SERVICE KEY IS NOT REGISTERED</resultMsg></header></response>'), /30/);
@@ -74,6 +75,23 @@ test('시세: 갱신 계약은 신규가 충분하면 빼고 계산', () => {
   assert.equal(s.n, 6); assert.equal(s.newOnly, true); assert.equal(s.jeonse.dep, 60000);
   const few = `<response><body><items>${[...Array(2)].map(() => item(60000, 0, '신규')).join('')}${[...Array(4)].map(() => item(30000, 0, '갱신')).join('')}</items></body></response>`;
   assert.equal(summarize(COMPLEXES.find(c => c.id === 'sinchonsup'), parseRent(few)).n, 6);   // 신규가 적으면 전부
+});
+test('실제 첫 수집에서 나온 제목들: 모집 공고만 알림 대상', () => {
+  const sh = t => ({ src: 'SH', title: t, region: '서울특별시' });
+  const lh = (t, region = '서울특별시') => ({ src: 'LH', title: t, region, kind: '행복주택' });
+  const yes = [sh('2027년 1차 행복주택 입주자 모집 공고'), sh('미리내집 제10차 장기전세주택 입주자 모집공고'), lh('서울가좌,휘경 행복주택 예비입주자 모집공고(2026.11.30)')];
+  const no = [sh('2026년 1차 청년 매입임대주택 전자계약 기간 연장 안내'), sh('행복주택 계약결과 알림'), sh('[청년형] 특화형 매입임대주택(금천구) 입주자 모집 공고(운영기관 : 사단법인 가치있는누림)'),
+    sh('[당첨자발표] 2026년 다자녀 매입임대주택 예비자 공급 계약대상자 발표(2026년 예비3차) 및 계약 안내'), sh('마곡 이음스테이(도전숙) 입주자 모집 공고'), lh('[정정공고]서울번동3 행복주택 예비입주자 모집')];
+  assert.deepEqual(yes.map(relevant), [true, true, true]);
+  assert.deepEqual(no.map(relevant), [false, false, false, false, false, false]);
+  assert.deepEqual(matchComplexes(no[2], COMPLEXES), []);   // 청년 매입임대는 신혼 매입임대Ⅱ와 안 묶임
+  assert.ok(matchComplexes(yes[0], COMPLEXES).length > 10);
+});
+test('시세: 같은 이름 단지·지나치게 낮은 계약 제외', () => {
+  const item = (apt, umd, dep, rent) => `<item><aptNm>${apt}</aptNm><umdNm>${umd}</umdNm><excluUseAr>39.9</excluUseAr><deposit>${dep}</deposit><monthlyRent>${rent}</monthlyRent><contractType>신규</contractType></item>`;
+  const xml = '<response><body><items>' + [...Array(6)].map(() => item('아크로리버하임', '흑석동', 3000, 10)).join('') + [...Array(6)].map(() => item('흑석한강센트레빌', '흑석동', 40000, 0)).join('') + [...Array(2)].map(() => item('기타', '흑석동', 2000, 5)).join('') + '</items></body></response>';
+  const s = summarize(COMPLEXES.find(c => c.id === 'acroriver'), parseRent(xml));
+  assert.equal(s.n, 6); assert.deepEqual(s.apts, ['흑석한강센트레빌']);
 });
 test('법정동·날짜 정규화', () => {
   assert.equal(umdOf('당산동5가 · 영신로 247'), '당산동5가');
