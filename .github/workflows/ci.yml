@@ -1,0 +1,18 @@
+# 푸시·PR마다 데이터 검증, 계산 테스트, 빌드 확인
+name: ci
+on:
+  push:
+    paths-ignore: ['data/**']
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run validate
+      - run: npm test
+      - run: npm run build

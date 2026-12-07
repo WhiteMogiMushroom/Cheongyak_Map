@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, useState } from 'react';
 import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
-import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS } from './elig.js';
+import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff } from './elig.js';
 import { Card, Icon, cx } from './ui.jsx';
 
 export const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.filter(Boolean).map(([t, u]) =>
@@ -68,6 +68,68 @@ export function ProfileCard() {
   );
 }
 
+// ---------- 자금 탭: 우선공급 순위·배점 ----------
+export function ScoreCard() {
+  const { P, setP } = useMe();
+  const u = k => v => setP({ ...P, [k]: v });
+  const happy = COMPLEXES.filter(c => progOf(c) === 'happy' && !['✕', '참고'].includes(c.pan));
+  const ss = happy.map(c => ({ c, s: score(c, P) })).filter(x => x.s);
+  const first = ss.filter(x => x.s.rank === 1), mine = ss.find(x => x.c.sup === 'SH')?.s;
+  return (
+    <Card className="mt-3">
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">행복주택 순위·배점</h2><span className="asm rounded px-1 text-[11.5px] text-amber-800">추정 · 공고문 확인</span></div>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <label className="block"><span className="text-[12.5px] font-semibold text-slate-600">사는 자치구</span>
+          <select value={P.gu || ''} onChange={e => u('gu')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-2 py-2.5 text-[14px] font-semibold ring-1 ring-slate-200"><option value="">서울 밖/모름</option>{SEOUL_GU.map(g => <option key={g} value={g}>{g}</option>)}</select></label>
+        <Num label="서울 연속 거주" value={P.liveYears} onChange={u('liveYears')} suffix="년" />
+        <Num label="청약통장 납입" value={P.payCount} onChange={u('payCount')} suffix="회" />
+      </div>
+      {mine && <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
+        {[['거주기간', `${mine.live}점`, P.liveYears >= 3 ? '3년 이상' : '3년 미만'], ['납입 횟수', `${mine.pay}점`, `${P.payCount || 0}회`], ['SH 배점 합계', `${mine.total} / ${mine.max}`, '동점이면 추첨']].map(([k, v, sub]) =>
+          <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[11px] text-slate-500">{k}</div><div className="text-[17px] font-extrabold">{v}</div><div className="text-[11px] text-slate-400">{sub}</div></div>)}
+      </div>}
+      <p className="mt-2 text-[12.5px] text-slate-600">{P.seoul ? <>우선공급 <b className="text-brand-600">1순위</b>(같은 자치구) 후보 {first.length}곳{first.length > 0 && `: ${first.slice(0, 4).map(x => x.c.name).join(', ')}${first.length > 4 ? ' 외' : ''}`}. 나머지 서울 단지는 2순위예요.</> : '서울에 살지 않으면 SH 우선공급 순위에 들지 못하고 일반공급 추첨으로 가요.'}</p>
+      <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">SH 공고 예시: 거주 3년 이상 3점·미만 1점, 납입 24회↑ 3점 · 12~23회 2점 · 6~11회 1점. 같은 순위 안에서 점수순, 동점이면 추첨이에요. 회차마다 바뀔 수 있어요.</p>
+      <Ref refs={[ELIG_REFS.score, ELIG_REFS.scoreLH]} />
+    </Card>
+  );
+}
+function ScoreLine({ c }) {
+  const { P } = useMe();
+  const s = score(c, P);
+  if (!s) return null;
+  return <div className="mt-2 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-[12.5px]">
+    {s.rank && <span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-bold', s.rank === 1 ? 'bg-brand-600 text-white' : s.rank === 2 ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-600')}>{s.rank <= 2 ? `우선 ${s.rank}순위` : '일반공급'}</span>}
+    <span className="asm rounded px-1 text-slate-700">배점 {s.total}/{s.max} · {s.why}</span>
+  </div>;
+}
+
+// ---------- 자금 탭: 아이가 생기면 ----------
+export function KidScenario() {
+  const { P } = useMe();
+  const [on, setOn] = useState(false);
+  const d = useMemo(() => on ? kidDiff(COMPLEXES, P) : null, [on, P]);
+  const t = ok => ok === true ? '가능' : ok === false ? '미달' : '미정';
+  return (
+    <Card className="mt-3">
+      <button type="button" onClick={() => setOn(!on)} className="flex w-full items-center justify-between text-left"><h2 className="text-[15px] font-bold">👶 아이가 생기면?</h2><span className="text-[12.5px] font-semibold text-brand-600">{on ? '접기' : '비교해 보기'}</span></button>
+      {on && d && <div className="mt-2 space-y-2 text-[13px]">
+        <p className="text-slate-600">지금 정보에서 자녀 {P.kids || 0}명 → {d.P2.kids}명(신생아)으로 바꿔 계산했어요.</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="rounded-xl bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-500">지금 버팀목</div><div className="mt-0.5 text-[12.5px]">{d.loanNow.text}</div></div>
+          <div className="rounded-xl bg-green-50 px-3 py-2"><div className="text-[11px] text-green-700">아이 생긴 뒤</div><div className="asm mt-0.5 rounded px-1 text-[12.5px]">{d.loanKid.text}</div></div>
+        </div>
+        {d.rows.length ? <ul className="space-y-1">{d.rows.map(x => <li key={x.c.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5"><span className="min-w-0 truncate">{x.c.name}</span><span className="shrink-0 font-semibold">{t(x.before)} → <span className={x.after ? 'text-green-600' : 'text-red-500'}>{t(x.after)}</span></span></li>)}</ul>
+          : <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-500">자격 판정이 달라지는 단지는 없어요.</p>}
+        <ul className="list-disc space-y-0.5 pl-4 text-[12px] text-slate-500">
+          <li>3인 이상 가구는 소득 상한이 3인 기준으로 올라가요. 행복주택 맞벌이 3인 완화 금액은 아직 확인하지 못해 보수적으로 계산했어요.</li>
+          <li>신생아 가구 우선공급, 매입임대Ⅱ 신생아 1순위처럼 순위가 오르는 효과는 이 비교에 빠져 있어요. 공고문에서 확인하세요.</li>
+        </ul>
+      </div>}
+    </Card>
+  );
+}
+
 // ---------- 목록 카드 칩 ----------
 export function VerdictChip({ c, r }) {
   const { P, extra } = useMe();
@@ -89,6 +151,7 @@ export function DiagnosisCard({ c, r }) {
       <div className="flex items-center justify-between"><h3 className="text-[15px] font-bold">가능성 진단</h3><span className={cx('rounded-full px-2.5 py-1 text-[12.5px] font-bold', v.cls)}>{v.t}{v.pending ? ' (정보 부족)' : ''}</span></div>
       <p className="mt-0.5 text-[12px] text-slate-500">{PROG_NAME[v.e.prog]} 기준 · 자금 탭의 내 정보로 계산</p>
       {v.e.prog !== 'sale' && <>
+        <ScoreLine c={c} />
         <ul className="mt-3 space-y-2">{v.e.checks.map((x, i) => <li key={i} className="flex gap-2"><Mark ok={x.ok} /><div className="min-w-0 flex-1 text-[13px]"><b className="text-slate-800">{x.k}</b> <span className={cx('text-slate-600', x.est && 'asm rounded px-1')}>{x.text}</span>{x.refs && <Ref refs={x.refs} />}</div></li>)}
           <li className="flex gap-2"><Mark ok={r.hasPrice ? r.feasible : null} /><div className="text-[13px]"><b className="text-slate-800">자금</b> <span className="text-slate-600">{r.hasPrice ? `월 ${won(r.need)}씩 모으면 돼요${r.feasible ? ' (월 저축 상한 안)' : ' → 월 저축 상한 초과'}` : '가격 정보 없음'}</span></div></li>
           {r.loanAmt > 0 && <li className="flex gap-2"><Mark ok={loan.ok} /><div className="text-[13px]"><b className="text-slate-800">보증금 대출</b> <span className="text-slate-600">{loan.text}</span></div></li>}

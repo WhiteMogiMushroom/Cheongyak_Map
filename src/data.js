@@ -300,7 +300,7 @@ const COMPLEXES = [
       mapo: [_W(5, '공덕'), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(5, '공덕'), _S('5', '공덕', '영등포구청', 12, 6), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
-  { id: 'daebang', pan: '◎', area: '서울 영등포', name: '서울대방 신혼희망타운 행복주택', sub: '신길동 1280 · 대방역 인근', type: 'LH 행복주택 신혼', sup: 'LH', size: 46,
+  { id: 'daebang', kw: ['서울대방'], pan: '◎', area: '서울 영등포', name: '서울대방 신혼희망타운 행복주택', sub: '신길동 1280 · 대방역 인근', type: 'LH 행복주택 신혼', sup: 'LH', size: 46,
     st: '대방', walk: 8, lat: 37.5085, lng: 126.9240, dep: 15000, rent: 50, notice: '2027-06-28', apply: '2027-07-12', contract: '2027-11-15', movein: '2027-12-15', next: 'LH 서울 행복주택 예비자 모집 (2026.6.29 공고 사례)', priceSrc: '가정',
     assumed: { price: true, size: true, walk: true, loc: true }, dev: '1호선 영등포·신도림 2~3정거장, 5호선 신길 환승 공덕', memo: '신혼 전용 신혼희망타운 행복주택. 2026.6.29 61가구 공고. 가격·평형은 가정',
     refs: [['서울대방 행복주택 61가구 공고 (한국경제)', 'https://www.hankyung.com/article/202607280567i'], ['서울대방 위치 신길동 1280 (LH 공고)', 'https://files-scs.pstatic.net/2025/06/04/afPeNMZo6P/서울대방신혼희망타운잔여세대입주자모집공고 (1).pdf']],
@@ -368,7 +368,7 @@ const COMPLEXES = [
     st: null, walk: 5, gd: 30, md: 30, sd: 30, dep: 12000, rent: 40, apply: '2027-03-15', contract: '2027-10-01', movein: '2027-12-01',
     next: '2027년 차수별 (2026 2차 581세대)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '역세권 위주라 작아도 위치 기준 충족 가능성 높음', memo: '36㎡ 이상 신혼 호실만 지원. 나이·서울 거주 요건은 공고마다 확인' },
-  { id: 'mirinae', pan: '○', area: '서울 동작', name: '미리내집 장기전세 · 힐스테이트 동작시그니처', sub: '상도동', type: 'SH 장기전세Ⅱ', sup: 'SH', depAsm: true, kind: '공공임대', size: 45,
+  { id: 'mirinae', kw: ['힐스테이트동작시그니처'], pan: '○', area: '서울 동작', name: '미리내집 장기전세 · 힐스테이트 동작시그니처', sub: '상도동', type: 'SH 장기전세Ⅱ', sup: 'SH', depAsm: true, kind: '공공임대', size: 45,
     st: '장승배기', walk: 5, lat: 37.5030, lng: 126.9440, dep: 46956, rent: 0, apply: '2027-05-06', contract: '2027-10-01', movein: '2027-12-01',
     next: '아파트형 미리내집 연 1~2회 (2026.4 제7차)', priceSrc: '공고 실제값', assumed: { walk: true },
     dev: '신혼 전용, 자녀 출산 시 최장 20년', memo: '전세 4억 6,956만(45㎡). 월세는 없지만 계약 현금이 큼',
@@ -386,7 +386,7 @@ const COMPLEXES = [
     next: '수시 (물량 적음)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '신축 위주', memo: '서울 물량 적고 임대료가 시세 약 90%라 혜택 작음' },
   // 후순위: 창릉
-  { id: 'cr_a4', pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+  { id: 'cr_a4', kw: ['창릉A-4', '창릉A4'], pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
     st: '원흥', walk: 12, walkMode: '버스', lat: 37.6390, lng: 126.8860, dep: 15240, rent: 63.5, apply: '2028-03-15', contract: '2028-05-01', movein: '2028-06-01', sched: 'LH_A4W',
     next: '입주(2028.1) 후 예비자 모집 (추정)', priceSrc: '공고 실제값', assumed: { loc: true },
     dev: 'GTX-A 창릉역 2030, 고양은평선 2031 목표. 개통 후 공덕 약 35~40분', memo: '후순위: 입주 후 약 3년 버스 출퇴근. 철도 일정 확인 후 판단',
@@ -396,7 +396,7 @@ const COMPLEXES = [
       sindorim: [_B('지선', '지선버스(노선 확인)', '@', '원흥', 12), _S('3', '원흥', '연신내', 8, 4), _S('6', '연신내', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     },
     future: [_W(8, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10)] },
-  { id: 'cr_new', pan: '후순위', area: '고양 덕양', name: '고양창릉 신규 임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+  { id: 'cr_new', kw: [['창릉', '행복주택']], pan: '후순위', area: '고양 덕양', name: '고양창릉 신규 임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
     st: '창릉(예정)', walk: 10, lat: 37.6330, lng: 126.8900, dep: 15240, rent: 63.5, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01', sched: 'LH_NEW',
     next: '2030년 입주분 블록 공고 (A-4 사례: 입주 1년 7개월 전 공고)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
     dev: '창릉 공공임대 1만 1,888세대 계획', memo: '후순위: 개통 일정 확정 후. 신규 공급은 계약이 입주보다 1년 이상 빠름(A-4 사례: 2026.11 계약 → 2028.1 입주). 통합공공임대로 나오면 시세 약 90%',
@@ -405,7 +405,7 @@ const COMPLEXES = [
       mapo: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '공덕', 20, 10), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(10, '창릉(예정)'), _S('GE', '창릉(예정)', '새절', 12, 5), _S('6', '새절', '합정', 12, 6), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'cr_tonghap', pan: '후순위', area: '고양 덕양', name: '창릉 신규 통합공공임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 통합공공임대', sup: 'LH', kind: '공공임대', size: 55,
+  { id: 'cr_tonghap', kw: [['창릉', '통합공공']], pan: '후순위', area: '고양 덕양', name: '창릉 신규 통합공공임대 블록', sub: '창릉지구 (블록 미정)', type: 'LH 통합공공임대', sup: 'LH', kind: '공공임대', size: 55,
     st: '창릉(예정)', walk: 10, lat: 37.6350, lng: 126.8930, dep: 20000, rent: 70, apply: '2028-06-15', contract: '2028-11-15', movein: '2030-01-01', sched: 'LH_NEW',
     next: '2030년 입주분 블록 공고 (A-4 사례: 입주 1년 7개월 전 공고)', priceSrc: '가정', assumed: { price: true, loc: true, walk: true },
     dev: '개통 후 입주 시 교통 개선', memo: '후순위: 시세 약 90% 구간이라 혜택 작음',
@@ -450,7 +450,10 @@ const SOURCES = [
   { t: '미리내집 제7차 (힐스테이트 동작시그니처)', u: 'https://mediahub.seoul.go.kr/archives/2017901' },
 ];
 
-for (const c of COMPLEXES) if (!c.sched) c.sched = 'ANY';
+// kw: 공고 제목에서 이 단지를 알아볼 단어 (배열 안 배열 = 모두 포함). 단지명은 자동으로 포함
+// checked: 값을 마지막으로 확인한 날. 없으면 DATA_CHECKED. 90일이 지나면 화면에 "다시 확인" 표시
+const DATA_CHECKED = '2026-12-02';
+for (const c of COMPLEXES) { if (!c.sched) c.sched = 'ANY'; if (!c.checked) c.checked = DATA_CHECKED; }
 
 // 신도림 경로의 마지막 구간을 바꿔 문래·영등포 경로를 만든다.
 // 2호선: 홍대입구-합정-당산-영등포구청-문래-신도림-대림 / 1호선: 용산…신길-영등포-신도림-구로-구일-개봉

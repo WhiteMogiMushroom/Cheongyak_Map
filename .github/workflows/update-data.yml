@@ -1,0 +1,46 @@
+# 매일 새 공고 확인(LH API + SH 게시판) → data/notices.json, 새 관련 공고는 텔레그램·ntfy 알림
+# 매주 월요일 주변 전월세 시세(국토부 실거래가) → data/market.json
+# 필요한 Secrets (Settings → Secrets and variables → Actions). 없는 항목은 건너뜀:
+#   LH_API_KEY, MOLIT_API_KEY  : 공공데이터포털 일반 인증키 (무료)
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID  또는  NTFY_TOPIC : 알림
+name: update-data
+on:
+  schedule:
+    - cron: '17 23 * * *'   # 매일 08:17 KST
+  workflow_dispatch:
+    inputs:
+      market:
+        description: '시세도 지금 다시 받기'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: update-data
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 새 공고
+        run: node scripts/fetch-notices.mjs
+        env:
+          LH_API_KEY: ${{ secrets.LH_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: 주변 시세 (월요일 또는 수동)
+        run: |
+          if [ "$FORCE" = "true" ] || [ "$(TZ=Asia/Seoul date +%u)" = "1" ] || [ ! -f data/market.json ]; then node scripts/fetch-market.mjs; else echo "월요일에만 받아요"; fi
+        env:
+          MOLIT_API_KEY: ${{ secrets.MOLIT_API_KEY }}
+          FORCE: ${{ inputs.market }}
+      - name: 바뀐 데이터 커밋
+        run: |
+          git add data/
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "데이터 자동 갱신 $(TZ=Asia/Seoul date +%F)"
+          git push

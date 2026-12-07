@@ -1,0 +1,19 @@
+{
+  "name": "cheongyak-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "validate": "node scripts/validate.mjs",
+    "fetch:notices": "node scripts/fetch-notices.mjs",
+    "fetch:market": "node scripts/fetch-market.mjs",
+    "geocode": "node scripts/geocode.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwindcss": "4.3.3"
+  }
+}
