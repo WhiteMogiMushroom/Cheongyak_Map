@@ -3,7 +3,7 @@ import { compFor, COMP_SRC } from './comp.js';
 // 자격·가능성 판정. 내 정보(P)는 localStorage에만 저장되고 저장소에는 없음.
 // 금액 단위: 만원. 소득은 세전 연봉 합 ÷ 12 를 월평균소득으로 근사.
 
-export const PROFILE0 = { inc1: 0, inc2: 0, status: 'pre', marry: '', kids: 0, newborn: false, assets: 0, car: 0, seoul: true, homeless: true };
+export const PROFILE0 = { inc1: 0, inc2: 0, status: 'pre', marry: '', kids: 0, newborn: false, assets: 0, car: 0, seoul: true, homeless: true, gu: '', liveYears: 0, payCount: 0 };
 
 const R = {
   happy939: ['행복주택 맞벌이 신혼 763만 → 939만 (YTN)', 'https://www.ytn.co.kr/_ln/0102_202606091655554007'],
@@ -20,6 +20,9 @@ const R = {
   low: ['비인기 단지 신혼 일반공급 0.5대 1 사례 (네이트뉴스)', 'https://m.news.nate.com/view/20260918n13933'],
   dup: ['같은 공고 여러 단지 중복 신청 시 전부 무효 (LH 공고문)', 'https://files-scs.pstatic.net/2025/06/15/D9Q43L7hvx/행복주택_표준입주자공고문(안)_일반형_양원S2BL.pdf'],
   wait: ['새로 신청하면 기존 행복주택 예비 명부에서 빠질 수 있음, 입주 시 모든 예비 명부 제외 (SH 공고)', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=287466'],
+  score: ['SH 행복주택 공고: 우선공급 1순위 해당 자치구·2순위 그 외 서울, 거주 3년 이상 3점·미만 1점 (2025 3차 공고문)', 'http://gbhouse.or.kr/pages/download.php?sn=375&fname=m192%2F2601%2F02%2F20260102_c1c656f4f08a5c031db182744dcf9f0f'],
+  scoreNews: ['인기 단지는 거주기간이 길어야 당첨 (뉴스1·다음)', 'https://v.daum.net/v/20250613111508595'],
+  scoreLH: ['청약저축 납입 24회 3점·12~23회 2점·6~11회 1점, 동점 추첨 (뉴:홈 입주자 선정방식)', 'https://xn--vg1bl39d.kr/subscriptionIntro/qualify.do'],
   btm: ['버팀목: 합산 7,500만 또는 신청인 5,000만 이하 (기금 안내 정리)', 'https://www.make2t.kr/2026/10/2026-newlywed-beotimmok-loan-income-limit.html'],
 };
 export const ELIG_REFS = R;
@@ -119,4 +122,43 @@ export function verdict(c, r, P, extra) {
   if (r && !r.feasible) return { key: 'money', t: '자금 부족', cls: 'bg-red-100 text-red-600', e, ch };
   const L = chanceLabel(ch.p);
   return { key: L.t, t: `당첨 ${L.t}`, cls: L.cls, e, ch, pending: e.ok === null };
+}
+
+// ---------- 배점 (우선공급 순위 + 점수) ----------
+// SH 행복주택: 1순위 = 단지가 있는 자치구 거주, 2순위 = 그 외 서울. 배점 = 서울 거주기간 + 청약통장 납입 횟수.
+// LH 행복주택: 같은 시·도 거주 3년 이상 3 / 1~3년 2 / 1년 미만 1 + 납입 횟수. 공고마다 다를 수 있어 추정으로 표시.
+export const SEOUL_GU = ['종로', '중구', '용산', '성동', '광진', '동대문', '중랑', '성북', '강북', '도봉', '노원', '은평', '서대문', '마포', '양천', '강서', '구로', '금천', '영등포', '동작', '관악', '서초', '강남', '송파', '강동'];
+export const payPts = n => n >= 24 ? 3 : n >= 12 ? 2 : n >= 6 ? 1 : 0;
+export function score(c, P) {
+  const prog = progOf(c);
+  if (prog !== 'happy') return null;
+  const gu = (c.area || '').replace(/^서울\s*/, '').trim();
+  const pay = payPts(P.payCount || 0), y = P.liveYears || 0;
+  if (c.sup === 'LH') {
+    const inSido = (c.area || '').startsWith('서울') ? P.seoul : false; // 고양 단지는 경기 거주 여부를 묻지 않으므로 보수적으로 0
+    const live = !inSido ? 0 : y >= 3 ? 3 : y >= 1 ? 2 : 1;
+    return { rank: null, live, pay, total: live + pay, max: 6, why: inSido ? '같은 시·도 거주기간 + 납입 횟수' : '해당 시·도 거주자가 아니면 거주 점수 없음', refs: [R.scoreLH], est: true };
+  }
+  if (!P.seoul) return { rank: 3, live: 0, pay, total: pay, max: 6, why: '서울 거주자가 아니면 우선공급 순위 밖(일반공급 추첨)', refs: [R.score], est: true };
+  const rank = P.gu && gu && P.gu === gu ? 1 : 2;
+  const live = y >= 3 ? 3 : 1;
+  return { rank, live, pay, total: live + pay, max: 6, why: `${rank === 1 ? `${gu} 거주 → 1순위` : `${gu || '다른 구'} 단지 → 그 외 서울 2순위`}`, refs: [R.score, R.scoreLH, R.scoreNews], est: true };
+}
+
+// ---------- 아이가 생기면 ----------
+// 가구원 +1, 신생아. 소득 기준은 3인 가구 값(맞벌이 완화 미확인분은 보수 계산), 버팀목은 신생아 특례 한도로 본다.
+export function withKid(P) { return { ...P, kids: (P.kids || 0) + 1, newborn: true }; }
+export function checkLoanNewborn(P) {
+  if (!filled(P)) return { ok: null, text: '연봉을 넣으면 봐요' };
+  const sum = (P.inc1 || 0) + (P.inc2 || 0), dual = P.inc1 > 0 && P.inc2 > 0, lim = dual ? 20000 : 13000;
+  return { ok: sum <= lim, text: `신생아 특례 버팀목: 합산 ${sum.toLocaleString('ko-KR')}만 / 한도 ${lim.toLocaleString('ko-KR')}만${dual ? ' (맞벌이)' : ''}`, est: true };
+}
+export function kidDiff(complexes, P) {
+  const P2 = withKid(P), rows = [];
+  for (const c of complexes) {
+    if (c.pan === '✕' || c.pan === '참고' || progOf(c) === 'sale') continue;
+    const a = checkElig(c, P).ok, b = checkElig(c, P2).ok;
+    if (a !== b) rows.push({ c, before: a, after: b });
+  }
+  return { P2, rows, loanNow: checkLoan(P), loanKid: checkLoanNewborn(P) };
 }

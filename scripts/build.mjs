@@ -1,9 +1,12 @@
 // 빌드: esbuild(React JSX) + Tailwind v4 compile API. 결과는 assets/ 에 저장.
-import * as esbuild from '/opt/npm-tools/node_modules/esbuild/lib/main.js';
-import { compile } from '/opt/npm-tools/node_modules/tailwindcss/dist/lib.mjs';
-import fs from 'fs'; import path from 'path';
+// 의존성: 저장소의 node_modules(npm install) → 없으면 NODE_MODULES 환경변수 → /opt/npm-tools
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const NM = process.env.NODE_MODULES || '/opt/npm-tools/node_modules';
+const NM = [path.join(root, 'node_modules'), process.env.NODE_MODULES, '/opt/npm-tools/node_modules']
+  .find(d => d && fs.existsSync(path.join(d, 'esbuild')));
+if (!NM) throw new Error('esbuild를 찾지 못했어요. 먼저 npm install 하세요.');
+const esbuild = await import(pathToFileURL(path.join(NM, 'esbuild/lib/main.js')).href);
+const { compile } = await import(pathToFileURL(path.join(NM, 'tailwindcss/dist/lib.mjs')).href);
 await esbuild.build({
   entryPoints: [path.join(root, 'src/main.jsx')], bundle: true, minify: true, format: 'iife', target: 'es2020',
   jsx: 'automatic', nodePaths: [NM], outfile: path.join(root, 'assets/app.js'),

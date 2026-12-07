@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
-import { Ref, ProfileCard, DiagnosisCard } from './me.jsx';
+import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
+import { NewNotices, NoticeBox, MarketBox, StaleNote } from './live.jsx';
+import { BackupCard } from './backup.jsx';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo } from './ui.jsx';
 
 // ---------- 상세 ----------
@@ -15,10 +17,12 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <div className="min-w-0 flex-1"><h2 className="text-xl font-bold tracking-tight">{c.name}</h2><p className={cx('inline-block rounded text-[13px] text-slate-500', a('loc') && 'asm px-1')}>{c.area} · {c.sub} · {c.type}</p></div>
         <button onClick={onFav} className={fav ? 'text-amber-400' : 'text-slate-200'} aria-label="관심"><Icon.star className="size-7" /></button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /></div>
+      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><StaleNote c={c} /></div>
+      <NoticeBox c={c} />
       <KeyInfo c={c} r={r} big />
       <DiagnosisCard c={c} r={r} />
       {r.hasPrice && <MonthlyBox c={c} r={r} />}
+      <MarketBox c={c} />
       {r.hasPrice && <MoneyFlow c={c} r={r} />}
       {r.hasPrice && <RatioTable c={c} r={r} />}
 
@@ -111,7 +115,7 @@ export function MoneyFlow({ c, r }) {
 }
 
 // ---------- 홈 ----------
-export function Home({ R, S, fav, cardProps, go }) {
+export function Home({ R, S, fav, cardProps, go, open }) {
   const live = COMPLEXES.filter(c => !R[c.id].excluded);
   const upcoming = live.filter(c => daysUntil(c.apply) >= 0 && c.pan !== '후순위').sort((a, b) => a.apply.localeCompare(b.apply));
   const next = upcoming[0];
@@ -135,6 +139,8 @@ export function Home({ R, S, fav, cardProps, go }) {
         {[['가능', feas, 'text-green-600'], ['패스', pass, 'text-red-500'], ['관심 ★', fav.size, 'text-amber-500']].map(([k, v, c]) =>
           <Card key={k} className="!p-3 text-center"><div className={cx('text-2xl font-extrabold', c)}>{v}</div><div className="text-[12px] text-slate-500">{k}</div></Card>)}
       </div>
+
+      <NewNotices open={open} />
 
       <Section title="지금 순위 TOP 3" right={<button onClick={() => go('list')} className="text-[13px] font-semibold text-brand-600">전체 보기</button>}>
         {top.length ? <div className="space-y-2.5">{top.map(c => <ComplexCard key={c.id} {...cardProps(c)} />)}</div> :
@@ -284,6 +290,9 @@ export function Money({ R, S, setS, open }) {
   return (
     <div>
       <ProfileCard />
+      <ScoreCard />
+      <KidScenario R={R} />
+      <BackupCard />
       <Card className="mt-3">
         <h2 className="text-[15px] font-bold">내 조건 <span className="text-[12px] font-normal text-slate-500">· 이 기기에만 저장</span></h2>
         <Num k="saved" label="지금 모아둔 돈" step={100} unit="만원" />

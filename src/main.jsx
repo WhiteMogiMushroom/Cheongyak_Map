@@ -7,6 +7,8 @@ import { MapView } from './map.jsx';
 import { Icon, Sheet, cx } from './ui.jsx';
 import { RouteCtx, useRouteState } from './commute.jsx';
 import { MeCtx, useMeState, PlanPage } from './me.jsx';
+import { LiveCtx, useLiveState } from './live.jsx';
+import { applyShareHash } from './backup.jsx';
 
 import { ls } from './route.js';
 const TABS = [['home', '홈', Icon.home], ['map', '지도', Icon.map], ['list', '목록', Icon.list], ['plan', '계획', Icon.flag], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won]];
@@ -23,6 +25,7 @@ function App() {
   const [selId, setSelId] = useState(null);
   const RS = useRouteState();
   const ME = useMeState();
+  const LIVE = useLiveState();
   const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache]);
 
   const setS = v => { setS0(v); ls.set('settings', v); };
@@ -38,14 +41,14 @@ function App() {
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }, []);
 
   return (
-    <RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}>
+    <RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}><LiveCtx.Provider value={LIVE}>
     <div className="mx-auto min-h-full max-w-xl">
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur">
         <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
         <span className="text-[11.5px] text-slate-400">{TABS.find(t => t[0] === tab)[1]}</span>
       </header>
       <main className="px-4 pb-28 pt-4">
-        <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} /></div>
+        <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} open={setOpenId} /></div>
         <div className={tab === 'map' ? '' : 'hidden'}><MapView R={R} selId={selId} setSelId={setSelId} detailProps={detailProps} active={tab === 'map'} /></div>
         <div className={tab === 'list' ? '' : 'hidden'}><List R={R} fav={fav} cardProps={cardProps} cmp={cmp} toggleCmp={toggleCmp} /></div>
         <div className={tab === 'plan' ? '' : 'hidden'}><PlanPage R={R} open={setOpenId} /></div>
@@ -61,7 +64,8 @@ function App() {
       <Sheet open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
       <Sheet open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} /></Sheet>
     </div>
-    </MeCtx.Provider></RouteCtx.Provider>
+    </LiveCtx.Provider></MeCtx.Provider></RouteCtx.Provider>
   );
 }
+applyShareHash();
 createRoot(document.getElementById('root')).render(<App />);
