@@ -132,3 +132,23 @@ export function areaOf(c) {
 }
 export const areaText = c => { const x = areaOf(c); return `${x.ex}㎡ (${Math.round(x.exPy)}평)`; };
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${Math.round(x.sup)}㎡ (${Math.round(x.supPy)}평)`; };
+
+// 방 구성. 단지 값(c.rooms = { beds, baths })이 없으면 전용면적으로 흔한 구성을 추정.
+export function roomsOf(c) {
+  const s = c.size || 0, asm = !c.rooms;
+  const beds = c.rooms?.beds ?? (s < 26 ? 0 : s < 36 ? 1 : s < 55 ? 2 : 3);
+  const baths = c.rooms?.baths ?? (s >= 55 ? 2 : 1);
+  const text = `${beds ? '주방·거실' : '원룸(주방 일체)'}${beds ? `, 방 ${beds}` : ''}, 화장실 ${baths}`;
+  return { beds, baths, text, asm };
+}
+// 배치도 예시용 방별 면적(㎡). 합계 = 전용면적.
+export function planRooms(c) {
+  const { beds, baths } = roomsOf(c), s = c.size || 40;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const bedA = i => Math.round(i === 0 ? clamp(s * 0.22, 7, 13) : clamp(s * 0.15, 6, 9));
+  const top = [...Array(beds)].map((_, i) => ({ k: 'bed', n: i === 0 ? '안방' : `방${i + 1}`, a: bedA(i) })).concat({ k: 'bath', n: '화장실', a: 4 });
+  const bottom = [...(baths > 1 ? [{ k: 'bath', n: '화장실2', a: 3.5 }] : []), { k: 'entry', n: '현관', a: 2.5 }];
+  const used = [...top, ...bottom].reduce((t, x) => t + x.a, 0);
+  bottom.unshift({ k: 'live', n: beds ? '거실·주방' : '방·주방', a: Math.max(8, Math.round((s - used) * 10) / 10) });
+  return { top, bottom };
+}

@@ -29,11 +29,11 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <CommuteSection c={c} r={r} />
 
       <div className="mt-5 space-y-1.5 rounded-2xl bg-slate-50 p-3.5 text-[13px] leading-relaxed text-slate-600">
-        <p><b className="text-slate-800">일정(추정)</b> 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
+        <p><b className="text-slate-800">{c.liveFrom ? '일정(공고)' : '일정(추정)'}</b> <span className={cx('rounded px-1', !c.liveFrom && 'asm')}>공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</span></p>
         {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[12px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[12.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
         <AreaLine c={c} />
         {tenureOf(c) && <p><b className="text-slate-800">최장 거주(추정)</b> <span className="asm rounded px-1">{tenureText(tenureOf(c))}</span> · {tenureOf(c).note}{tenureOf(c).refs.length > 0 && <Ref refs={tenureOf(c).refs} />}</p>}
-        <p><b className="text-slate-800">다음 공고</b> {c.next}</p>
+        <p><b className="text-slate-800">다음 공고</b> <span className={cx('rounded px-1', !c.liveFrom && /추정|사례|미정|예정/.test(c.next || '') && 'asm')}>{c.next}</span></p>
         <p><b className="text-slate-800">발전 가능성</b> {c.dev}</p>
         <p><b className="text-slate-800">메모</b> {c.memo}</p>
         <p><b className="text-slate-800">가격 출처</b> <span className={cx('rounded px-1', ['가정', 'SH 평균', '단지 범위', '공고 정리값'].includes(c.priceSrc) && 'asm')}>{c.priceSrc}</span></p>

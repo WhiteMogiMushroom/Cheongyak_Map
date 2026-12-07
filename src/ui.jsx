@@ -1,6 +1,7 @@
 import { VerdictChip } from './me.jsx';
 import { useEffect } from 'react';
-import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText } from './calc.js';
+import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
+import { PhotoRow } from './plan.jsx';
 import { LINES, BUS } from './data.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -41,33 +42,50 @@ export function FeasChips({ r }) {
   return r.feasible ? <Chip tone="green">가능</Chip> : <><Chip tone="red">패스</Chip><Chip tone="amber">{won(r.savedNeeded)} 모으면 가능</Chip></>;
 }
 
-// 핵심 정보: 면적 → 계약금 → 대출 비율 기준 입주 때 금액 → 월 주거비(월세+이자) → 공고·입주 날짜
+// 핵심 정보: 위치·방 구조 → 면적·방 구성 / 계약금 → 보증금(계약금·대출·잔액) → 월 주거비 → 공고·입주 날짜
 export function KeyInfo({ c, r, big }) {
   const a = k => c.assumed?.[k];
   const pa = a('price');
+  const rm = roomsOf(c);
   const Box = ({ k, v, sub, tone, asm, className }) => (
     <div className={cx('rounded-xl px-3.5 py-3', tone || 'bg-slate-50', asm && 'asm', className)}>
       <div className={cx('text-[11.5px]', tone ? 'font-bold text-brand-600' : 'text-slate-500')}>{k}</div>
       <div className={cx('mt-0.5 font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{v}</div>
       {sub && <div className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{sub}</div>}
     </div>);
-  if (!r.hasPrice) return <div className="mt-3 grid grid-cols-2 gap-1.5"><Box k="전용 면적" v={areaText(c)} sub={`공급 ${supplyText(c)}`} asm={a('size')} /><Box k="가격" v="해당 없음" sub={c.memo} /></div>;
+  const areaSub = <>공급 {supplyText(c)}<span className={cx('mt-0.5 block font-semibold text-slate-700', rm.asm && 'asm -mx-1 rounded px-1')}>{rm.text}{rm.asm ? ' (추정)' : ''}</span></>;
+  const areaBox = <Box k="전용 면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={areaSub} asm={a('size')} />;
+  const live = !!c.liveFrom;
+  const when = (
+    <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[12.5px]', live ? 'bg-emerald-50' : 'asm')}>
+      <span className="text-slate-500">공고</span><b>{ym(noticeOf(c))}</b><span className="text-slate-400">(접수 {md(c.apply)})</span>
+      <span className="mx-1 h-3 w-px bg-slate-300" />
+      <span className="text-slate-500">입주</span><b>{ym(c.movein)}</b>
+      <span className={cx('ml-auto text-[11px] font-bold', live ? 'text-emerald-700' : 'text-amber-700')}>{live ? '공고 확정' : '추정 · 공고 전'}</span>
+    </div>);
+  if (!r.hasPrice) return <div className="mt-3 space-y-1.5">{big && <PhotoRow c={c} />}<div className="grid grid-cols-2 gap-1.5">{areaBox}<Box k="가격" v="해당 없음" sub={c.memo} /></div>{when}</div>;
+  const Row = ({ k, v, sub, strong }) => (
+    <div className="flex items-baseline gap-2 border-t border-slate-200 py-1.5 first:border-t-0">
+      <span className="text-[12.5px] text-slate-600">{k}{sub && <span className="block text-[11px] text-slate-400">{sub}</span>}</span>
+      <b className={cx('ml-auto tracking-tight', strong ? 'text-[16px] text-brand-600' : 'text-[15px]')}>{v}</b>
+    </div>);
   return (
     <div className="mt-3 space-y-1.5">
+      {big && <PhotoRow c={c} />}
       <div className="grid grid-cols-[0.8fr_1.2fr] gap-1.5">
-        <Box k="전용 면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={`공급 ${supplyText(c)}`} asm={a('size')} />
+        {areaBox}
         <Box k={`① 계약금 · ${ym(c.contract)}`} v={won(r.contractCash)} sub={`보증금의 ${Math.round(r.depRatio * 100)}% · 현금`} tone="bg-brand-50 ring-2 ring-brand-500" asm={pa || c.depAsm} />
       </div>
-      <div className="grid grid-cols-2 gap-1.5">
-        <Box k={`② 입주 때 (대출 ${Math.round(r.loanRatio * 100)}%)`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={(r.balanceCash > 0 ? `잔금 중 대출 외 ${won(r.balanceCash)}` : `잔금 ${won(r.balance)} 전부 대출`) + (r.furn > 0 ? ` + 가구 ${won(r.furn)}` : '')} asm={pa} />
-        <Box k="월 주거비 (이자 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)}만 + 이자 ${fmt1(r.interest)}만`} asm={pa} />
+      <div className={cx('rounded-xl bg-slate-50 px-3.5 py-3', (pa || c.depAsm) && 'asm')}>
+        <div className="flex items-baseline"><span className="text-[11.5px] text-slate-500">보증금</span><b className={cx('ml-auto font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{won(c.dep)}</b></div>
+        <div className="mt-1">
+          <Row k="① 계약금" sub={`계약 때 · 현금 ${Math.round(r.depRatio * 100)}%`} v={won(r.contractCash)} />
+          <Row k="② 최대 대출 가능" sub={`입주 때 · 보증금의 ${Math.round(r.loanRatio * 100)}% · 한도 ${won(r.loanLimit ?? r.loanAmt)}`} v={won(r.loanAmt)} />
+          <Row k="③ 잔액 (내 현금)" sub={r.furn > 0 ? `입주 때 · 가구·이사 ${won(r.furn)} 별도` : '입주 때 · 잔금 중 대출 외'} v={r.balanceCash > 0 ? won(r.balanceCash) : '0원'} strong />
+        </div>
       </div>
-      <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[12.5px]">
-        <span className="text-slate-500">공고</span><b>{ym(noticeOf(c))}</b><span className="text-slate-400">(접수 {md(c.apply)})</span>
-        <span className="mx-1 h-3 w-px bg-slate-300" />
-        <span className="text-slate-500">입주</span><b>{ym(c.movein)}</b>
-        <span className="ml-auto text-[11px] text-slate-400">추정</span>
-      </div>
+      <Box k="월 주거비 (이자 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)}만 + 이자 ${fmt1(r.interest)}만`} asm={pa} />
+      {when}
     </div>
   );
 }
