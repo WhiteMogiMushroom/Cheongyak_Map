@@ -26,7 +26,14 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020605",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -41,7 +48,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021172",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "SH",
@@ -72,6 +86,34 @@
    "rel": false
   },
   {
+   "src": "SH",
+   "id": "SH-314549",
+   "title": "홈페이지 일부 서비스 지연 및 중단 가능 안내",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-07",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314549",
+   "seen": "2026-12-07",
+   "match": [],
+   "rel": false
+  },
+  {
+   "src": "SH",
+   "id": "SH-314511",
+   "title": "2026년 일반주택형 미리내집(공공한옥) 잔여세대 입주자 모집공고(2026. 8. 24.) 예비 1차 당첨자 발표",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-07",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314511",
+   "seen": "2026-12-07",
+   "match": [],
+   "rel": false
+  },
+  {
    "src": "LH",
    "id": "LH-2015122300021161",
    "title": "하남풍산3단지 국민임대 예비입주자 모집",
@@ -84,7 +126,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021161",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "07"
+   }
   },
   {
    "src": "SH",
@@ -183,7 +232,17 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": true,
+   "codes": {
+    "PAN_ID": "2015122300021145",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   },
+   "supplyErr": "HTTP 403",
+   "detailErr": "HTTP 403",
+   "enrichedAt": "2026-12-07"
   },
   {
    "src": "LH",
@@ -198,7 +257,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021149",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -213,7 +279,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021146",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -228,7 +301,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021137",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "42"
+   }
   },
   {
    "src": "LH",
@@ -243,7 +323,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021124",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "07"
+   }
   },
   {
    "src": "LH",
@@ -258,7 +345,14 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021131",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -273,7 +367,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021130",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -288,7 +389,14 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": true,
+   "codes": {
+    "PAN_ID": "2015122300021098",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -303,7 +411,14 @@
    "total": 5,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021109",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "09"
+   }
   },
   {
    "src": "LH",
@@ -318,7 +433,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021119",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -333,7 +455,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021108",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -348,7 +477,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061209",
+    "SPL_INF_TP_CD": "064",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "40"
+   }
   },
   {
    "src": "LH",
@@ -363,7 +499,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061212",
+    "SPL_INF_TP_CD": "060",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "08"
+   }
   },
   {
    "src": "LH",
@@ -378,7 +521,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061210",
+    "SPL_INF_TP_CD": "060",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "08"
+   }
   },
   {
    "src": "LH",
@@ -393,7 +543,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021058",
+    "SPL_INF_TP_CD": "064",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "40"
+   }
   },
   {
    "src": "LH",
@@ -408,7 +565,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021068",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "09"
+   }
   },
   {
    "src": "LH",
@@ -423,7 +587,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021062",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "42"
+   }
   },
   {
    "src": "LH",
@@ -438,7 +609,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021050",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "09"
+   }
   },
   {
    "src": "LH",
@@ -453,7 +631,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061206",
+    "SPL_INF_TP_CD": "060",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "08"
+   }
   },
   {
    "src": "LH",
@@ -468,7 +653,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061204",
+    "SPL_INF_TP_CD": "390",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "39"
+   }
   },
   {
    "src": "LH",
@@ -483,7 +675,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061201",
+    "SPL_INF_TP_CD": "060",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "08"
+   }
   },
   {
    "src": "LH",
@@ -498,7 +697,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020973",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "07"
+   }
   },
   {
    "src": "LH",
@@ -513,7 +719,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020996",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "07"
+   }
   },
   {
    "src": "LH",
@@ -528,7 +741,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300021004",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -543,7 +763,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061192",
+    "SPL_INF_TP_CD": "390",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "39"
+   }
   },
   {
    "src": "LH",
@@ -558,7 +785,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": true
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061199",
+    "SPL_INF_TP_CD": "390",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "39"
+   }
   },
   {
    "src": "LH",
@@ -573,7 +807,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020896",
+    "SPL_INF_TP_CD": "062",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "09"
+   }
   },
   {
    "src": "LH",
@@ -588,7 +829,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061189",
+    "SPL_INF_TP_CD": "390",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "39"
+   }
   },
   {
    "src": "LH",
@@ -603,7 +851,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061197",
+    "SPL_INF_TP_CD": "390",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "39"
+   }
   },
   {
    "src": "LH",
@@ -618,7 +873,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020960",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -633,7 +895,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020958",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "10"
+   }
   },
   {
    "src": "LH",
@@ -648,7 +917,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020936",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "42"
+   }
   },
   {
    "src": "LH",
@@ -663,7 +939,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061165",
+    "SPL_INF_TP_CD": "390",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "39"
+   }
   },
   {
    "src": "LH",
@@ -678,7 +961,14 @@
    "total": 23,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "0000061190",
+    "SPL_INF_TP_CD": "060",
+    "CCR_CNNT_SYS_DS_CD": "02",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "08"
+   }
   },
   {
    "src": "LH",
@@ -693,7 +983,14 @@
    "total": 10,
    "seen": "2026-12-07",
    "match": [],
-   "rel": false
+   "rel": false,
+   "codes": {
+    "PAN_ID": "2015122300020886",
+    "SPL_INF_TP_CD": "063",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "39",
+    "AIS_TP_CD": "42"
+   }
   }
  ]
 }
