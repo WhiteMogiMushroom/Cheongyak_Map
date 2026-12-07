@@ -1,17 +1,35 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'fs';
 import { COMPLEXES } from '../src/data.js';
-import { parseLH, parseSH, matchComplexes, merge, alertsFor } from '../scripts/fetch-notices.mjs';
+import { parseLH, parseSH, matchComplexes, merge, alertsFor, lhUrl, relevant } from '../scripts/fetch-notices.mjs';
 import { parseRent, summarize, monthlyOf, CONV } from '../scripts/fetch-market.mjs';
 import { umdOf, ymd } from '../scripts/lib.mjs';
 const fx = f => fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
 
-test('LH 응답 파싱 (dsList, 대문자 키, 날짜 형식 섞임)', () => {
+test('LH 응답 파싱 (활용가이드 예제 형식)', () => {
   const xs = parseLH(JSON.parse(fx('lh.json')));
-  assert.equal(xs.length, 3);
-  assert.equal(xs[0].date, '2026-12-01'); assert.equal(xs[2].date, '2026-11-20');
-  assert.match(xs[0].url, /^https:\/\/apply\.lh\.or\.kr/);
-  assert.equal(parseLH({ items: [{ pan_id: '1', pan_nm: 'x', pan_dt: '2026-01-02' }] })[0].date, '2026-01-02');
+  assert.equal(xs.length, 5);
+  assert.equal(xs[0].id, 'LH-2015122300019901');
+  assert.equal(xs[0].date, '2026-12-01'); assert.equal(xs[0].close, '2026-12-15');
+  assert.match(xs[0].url, /^https:\/\/apply\.lh\.or\.kr/);            // 앞 공백 제거
+  assert.equal(xs[3].title, '[신혼희망타운(행복예비)]서울대방 행복주택 예비 입주자 모집'); // 줄바꿈 정리
+  assert.equal(parseLH({ items: [{ pan_id: '1', pan_nm: 'x', pan_dt: '20260102' }] })[0].date, '2026-01-02');
+});
+test('LH 오류 응답·요청 주소', () => {
+  assert.throws(() => parseLH([{ resHeader: [{ SS_CODE: 'N', RS_MSG: 'SERVICE KEY IS NOT REGISTERED' }] }]), /LH 오류 N/);
+  const u = new URL(lhUrl('a+b/c==', '06', '11', 2, new Date('2026-12-07T00:00:00Z')));
+  assert.equal(u.searchParams.get('serviceKey'), 'a+b/c==');
+  assert.equal(u.searchParams.get('PAN_ST_DT'), '20261008');      // 필수: 60일 전
+  assert.equal(u.searchParams.get('PAN_ED_DT'), '20261207');
+  assert.equal(u.searchParams.get('PAGE'), '2'); assert.equal(u.searchParams.get('CNP_CD'), '11');
+  assert.equal(new URL(lhUrl('x', '39', null, 1)).searchParams.get('CNP_CD'), null);
+  assert.equal(new URL(lhUrl('ab%2Bc%3D', '06', '11', 1)).searchParams.get('serviceKey'), 'ab+c=');   // 이미 인코딩된 키는 그대로
+});
+test('LH 알림 대상: 서울·고양 관련만', () => {
+  const xs = parseLH(JSON.parse(fx('lh.json')));
+  assert.deepEqual(xs.map(relevant), [true, false, false, true, false]);   // 창릉, 영구임대(관련 유형 아님), 남양주, 서울대방, 광주
+  const ids = n => matchComplexes(n, COMPLEXES).map(m => m.id);
+  assert.deepEqual(ids(xs[3]), ['daebang']);
 });
 test('SH 게시판 파싱 (href·onclick 둘 다)', () => {
   const xs = parseSH(fx('sh.html'));

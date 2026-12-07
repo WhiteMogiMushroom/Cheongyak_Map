@@ -26,30 +26,48 @@ function findList(j) {
   }
   return null;
 }
+// 활용가이드(2026.7): resHeader.SS_CODE 'Y' = 정상, 날짜 PAN_NT_ST_DT 'YYYY.MM.DD', DTL_URL 앞에 공백이 올 수 있음
+export function lhHeader(j) {
+  const find = o => Array.isArray(o) ? o.map(find).find(Boolean) : o && typeof o === 'object' ? (Array.isArray(o.resHeader) ? o.resHeader[0] : Object.values(o).map(find).find(Boolean)) : null;
+  return find(j) || null;
+}
 export function parseLH(j) {
+  const h = lhHeader(j);
+  if (h && h.SS_CODE && h.SS_CODE !== 'Y') throw new Error(`LH 오류 ${h.SS_CODE} ${h.RS_MSG || ''}`.trim());
   const list = findList(j) || [];
   return list.map(o => {
-    const x = Object.fromEntries(Object.entries(o).map(([k, v]) => [k.toLowerCase(), v]));
+    const x = Object.fromEntries(Object.entries(o).map(([k, v]) => [k.toLowerCase(), typeof v === 'string' ? v.trim() : v]));
     return {
-      src: 'LH', id: 'LH-' + (x.pan_id || x.pan_nm), title: (x.pan_nm || '').trim(),
+      src: 'LH', id: 'LH-' + (x.pan_id || x.pan_nm), title: (x.pan_nm || '').replace(/\s+/g, ' ').trim(),
       kind: x.ais_tp_cd_nm || x.upp_ais_tp_nm || '', region: x.cnp_cd_nm || '', status: x.pan_ss || '',
-      date: ymd(x.pan_nt_st_dt || x.pan_dt), close: ymd(x.clsg_dt), url: x.dtl_url || x.detail_url || LH_LIST,
+      date: ymd(x.pan_nt_st_dt || x.pan_dt), close: ymd(x.clsg_dt), url: x.dtl_url || x.dtl_url_mob || x.detail_url || LH_LIST,
+      total: +x.all_cnt || null,
     };
   }).filter(x => x.title);
+}
+const yyyymmdd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+// 조회 조합: 임대주택(06)은 서울(11)·경기(41), 신혼희망타운(39)은 지역이 "전국"으로 오는 경우가 있어 지역 없이
+export const LH_QUERIES = [['06', '11'], ['06', '41'], ['39', null]];
+export function lhUrl(key, upp, cnp, page, now = new Date()) {
+  const k = key.includes('%') ? key : encodeURIComponent(key);
+  const st = new Date(now.getTime() - 60 * 864e5); // 게시일 기간은 필수. 최근 60일
+  return `${LH_API}?serviceKey=${k}&PG_SZ=100&PAGE=${page}&PAN_ST_DT=${yyyymmdd(st)}&PAN_ED_DT=${yyyymmdd(now)}&UPP_AIS_TP_CD=${upp}${cnp ? `&CNP_CD=${cnp}` : ''}`;
 }
 async function fetchLH() {
   const key = process.env.LH_API_KEY;
   if (FIX) return parseLH(JSON.parse(fs.readFileSync(path.join(FIX, 'lh.json'), 'utf8')));
   if (!key) throw new Error('LH_API_KEY 없음 (건너뜀)');
-  const k = key.includes('%') ? key : encodeURIComponent(key);
   const out = [];
-  for (const cnp of ['11', '41']) { // 11 서울, 41 경기
-    const u = `${LH_API}?serviceKey=${k}&PG_SZ=100&PAGE=1&UPP_AIS_TP_CD=06&CNP_CD=${cnp}`;
-    const t = await (await get(u)).text();
-    let j; try { j = JSON.parse(t); } catch { throw new Error('LH 응답이 JSON이 아님: ' + t.slice(0, 120).replace(/\s+/g, ' ')); }
-    out.push(...parseLH(j));
+  for (const [upp, cnp] of LH_QUERIES) {
+    for (let page = 1; page <= 5; page++) {
+      const t = await (await get(lhUrl(key, upp, cnp, page))).text();
+      let j; try { j = JSON.parse(t); } catch { throw new Error('LH 응답이 JSON이 아님: ' + t.slice(0, 160).replace(/\s+/g, ' ')); }
+      const xs = parseLH(j); out.push(...xs);
+      console.log(`  LH ${upp}/${cnp || '전체'} p${page}: ${xs.length}건 (전체 ${xs[0]?.total ?? 0})`);
+      if (xs.length < 100 || page * 100 >= (xs[0]?.total || 0)) break;
+    }
   }
-  return out;
+  return [...new Map(out.map(x => [x.id, x])).values()];
 }
 
 // ---------- SH ----------
@@ -95,7 +113,8 @@ export function matchComplexes(n, complexes) {
   }
   return hits;
 }
-export const relevant = n => REL.test(n.title) || REL.test(n.kind || '');
+const NEAR = /서울|고양|창릉|덕양|행신|삼송|지축|향동|덕은/;
+export const relevant = n => (REL.test(n.title) || REL.test(n.kind || '')) && (n.src === 'SH' || /서울/.test(n.region || '') || NEAR.test(n.title));
 
 // ---------- 합치기 ----------
 export function merge(prev, fresh, now, complexes) {
