@@ -42,6 +42,7 @@ export function summarizeSupply(lists) {
     const dep = num(pick(r, /임대보증금|보증금|LS_GMY/i)), rent = num(pick(r, /월임대료|임대료|MM_RFE/i));
     units.push({
       name: pick(r, /단지명|블록|지구명|SBD_LGO_NM|LCC_NT_NM/i) || null, type: type || null, area,
+      supply: num(pick(r, /공급면적|SPL_AR|SPL_XCU_AR/i)),
       count: num(pick(r, /세대수|공급호수|호수|HSH_CNT/i)),
       dep: dep != null ? Math.round(dep / 1e4) : null, rent: rent != null ? Math.round(rent / 1e3) / 10 : null,
     });

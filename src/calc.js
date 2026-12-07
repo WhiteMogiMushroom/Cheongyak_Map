@@ -121,3 +121,14 @@ export function tenureOf(c) {
   return null;
 }
 export const tenureText = x => !x ? '-' : x.kid > x.base ? `${x.base}년 (자녀 ${x.kid}년)` : `${x.base}년`;
+
+// 면적·평수. 공급면적 = 전용 + 주거공용(계단·복도). 단지별 값(c.supply)이 없으면 아파트 평균 전용률 75%로 추정.
+export const PY = 3.3058;
+export const SUPPLY_RATIO = 1 / 0.75;
+export const py = m2 => Math.round(m2 / PY * 10) / 10;
+export function areaOf(c) {
+  const ex = c.size, supAsm = !c.supply, sup = c.supply || Math.round(ex * SUPPLY_RATIO * 10) / 10;
+  return { ex, exPy: py(ex), sup, supPy: py(sup), supAsm };
+}
+export const areaText = c => { const x = areaOf(c); return `${x.ex}㎡ (${Math.round(x.exPy)}평)`; };
+export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${Math.round(x.sup)}㎡ (${Math.round(x.supPy)}평)`; };

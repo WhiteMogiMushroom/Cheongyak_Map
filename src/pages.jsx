@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
-import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText } from './calc.js';
+import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
@@ -31,6 +31,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <div className="mt-5 space-y-1.5 rounded-2xl bg-slate-50 p-3.5 text-[13px] leading-relaxed text-slate-600">
         <p><b className="text-slate-800">일정(추정)</b> 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
         {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[12px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[12.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
+        <AreaLine c={c} />
         {tenureOf(c) && <p><b className="text-slate-800">최장 거주(추정)</b> <span className="asm rounded px-1">{tenureText(tenureOf(c))}</span> · {tenureOf(c).note}{tenureOf(c).refs.length > 0 && <Ref refs={tenureOf(c).refs} />}</p>}
         <p><b className="text-slate-800">다음 공고</b> {c.next}</p>
         <p><b className="text-slate-800">발전 가능성</b> {c.dev}</p>
@@ -45,6 +46,13 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       </div>
     </div>
   );
+}
+
+// 면적: 전용·공급을 ㎡와 평으로
+function AreaLine({ c }) {
+  const x = areaOf(c);
+  return <p><b className="text-slate-800">면적</b> 전용 {x.ex}㎡ = {x.exPy}평 · 공급 <span className={cx('rounded px-1', x.supAsm && 'asm')}>{x.supAsm ? '약 ' : ''}{Math.round(x.sup)}㎡ = {x.supAsm ? '약 ' : ''}{Math.round(x.supPy)}평</span>
+    <span className="block text-[12px] text-slate-500">전용 = 집 안 실제 공간, 공급 = 전용 + 계단·복도. "몇 평 아파트"는 보통 공급 기준이에요.{x.supAsm ? ' 공급면적은 전용률 75%로 추정한 값이라 단지마다 ±2평 달라요. 공고문 "주택형별 면적"으로 확인하세요.' : ''}</span></p>;
 }
 
 // 대출 비율별 필요 현금 비교
@@ -207,7 +215,7 @@ export function Compare({ ids, R }) {
   const { places } = useRoute();
   const cs = ids.map(id => COMPLEXES.find(c => c.id === id));
   const rows = [
-    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => c.size + '㎡', 'size'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
+    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => areaText(c), 'size'], ['공급', c => supplyText(c), 'supply'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
     ...places.map(p => [p.name, c => (R[c.id].times[p.id] ?? '-') + '분' + (R[c.id].timeSrc[p.id] === 'est' ? ' (추정)' : ''), 'time']), ['기준', c => R[c.id].critText],
     ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만', 'price'],
     ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (가구 포함)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
@@ -217,7 +225,7 @@ export function Compare({ ids, R }) {
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead><tr><th className="w-20" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom font-bold leading-tight">{c.name}</th>)}</tr></thead>
-        <tbody>{rows.map(([k, f, a]) => <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-slate-500">{k}</td>{cs.map(c => <td key={c.id} className={cx('px-1.5 py-2 font-semibold', a && (a === 'tenure' ? tenureOf(c) : c.assumed?.[a]) && 'asm')}>{String(f(c))}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map(([k, f, a]) => <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-slate-500">{k}</td>{cs.map(c => <td key={c.id} className={cx('px-1.5 py-2 font-semibold', a && (a === 'tenure' ? tenureOf(c) : a === 'supply' ? areaOf(c).supAsm : c.assumed?.[a]) && 'asm')}>{String(f(c))}</td>)}</tr>)}</tbody>
       </table>
       <div className="mt-3"><AsmLegend /></div>
     </div>
@@ -338,7 +346,7 @@ export function Money({ R, S, setS, open }) {
         <div className="space-y-3">{live.map(c => { const r = R[c.id], a = c.assumed?.price;
           const M = ({ k, v, sub, hi }) => <div className={cx('rounded-xl px-3 py-2.5', hi ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-slate-50', a && 'asm')}><div className={cx('text-[11px]', hi ? 'font-bold text-brand-600' : 'text-slate-500')}>{k}</div><div className="mt-0.5 text-[15px] font-extrabold tracking-tight">{v}</div>{sub && <div className="text-[11px] text-slate-500">{sub}</div>}</div>;
           return <Card key={c.id} className="cursor-pointer" onClick={() => open(c.id)}>
-            <div className="flex items-center gap-2"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 flex-1 truncate text-[15px]">{c.name}</b><span className="text-[12.5px] text-slate-500">{c.size}㎡</span></div>
+            <div className="flex items-center gap-2"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 flex-1 truncate text-[15px]">{c.name}</b><span className="text-[12.5px] text-slate-500">{c.size}㎡ · {Math.round(c.size / 3.3058)}평</span></div>
             <div className="mt-3 grid grid-cols-3 gap-1.5">
               <M k="① 계약금" v={won(r.contractCash)} sub={ym(c.contract)} hi />
               <M k={`② 입주 때`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={ym(c.movein)} />

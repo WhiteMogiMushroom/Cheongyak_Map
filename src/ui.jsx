@@ -1,6 +1,6 @@
 import { VerdictChip } from './me.jsx';
 import { useEffect } from 'react';
-import { PAN, won, fmt, fmt1, ym, md, noticeOf } from './calc.js';
+import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText } from './calc.js';
 import { LINES, BUS } from './data.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -51,11 +51,11 @@ export function KeyInfo({ c, r, big }) {
       <div className={cx('mt-0.5 font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{v}</div>
       {sub && <div className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{sub}</div>}
     </div>);
-  if (!r.hasPrice) return <div className="mt-3 grid grid-cols-2 gap-1.5"><Box k="전용 면적" v={`${c.size}㎡`} asm={a('size')} /><Box k="가격" v="해당 없음" sub={c.memo} /></div>;
+  if (!r.hasPrice) return <div className="mt-3 grid grid-cols-2 gap-1.5"><Box k="전용 면적" v={areaText(c)} sub={`공급 ${supplyText(c)}`} asm={a('size')} /><Box k="가격" v="해당 없음" sub={c.memo} /></div>;
   return (
     <div className="mt-3 space-y-1.5">
       <div className="grid grid-cols-[0.8fr_1.2fr] gap-1.5">
-        <Box k="전용 면적" v={`${c.size}㎡`} sub={`약 ${Math.round(c.size / 3.3058)}평`} asm={a('size')} />
+        <Box k="전용 면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={`공급 ${supplyText(c)}`} asm={a('size')} />
         <Box k={`① 계약금 · ${ym(c.contract)}`} v={won(r.contractCash)} sub={`보증금의 ${Math.round(r.depRatio * 100)}% · 현금`} tone="bg-brand-50 ring-2 ring-brand-500" asm={pa || c.depAsm} />
       </div>
       <div className="grid grid-cols-2 gap-1.5">

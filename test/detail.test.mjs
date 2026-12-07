@@ -10,9 +10,9 @@ const fx = f => fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'ut
 
 // 공급정보 응답: 필드 코드 + 한글 이름 표(dsList01Nm)
 const SPL = [{ dsSch: [{ PAN_ID: '1' }] }, { resHeader: [{ SS_CODE: 'Y' }],
-  dsList01: [{ SBD_LGO_NM: '서울대방', HTY_NM: '36A', DDO_AR: '36.95', HSH_CNT: '20', LS_GMY: '135,200,000', MM_RFE: '541,000' },
+  dsList01: [{ SBD_LGO_NM: '서울대방', HTY_NM: '36A', DDO_AR: '36.95', SPL_AR: '50.12', HSH_CNT: '20', LS_GMY: '135,200,000', MM_RFE: '541,000' },
              { SBD_LGO_NM: '서울대방', HTY_NM: '46A', DDO_AR: '46.8', HSH_CNT: '12', LS_GMY: '공고문 참조', MM_RFE: '공고문 참조' }],
-  dsList01Nm: [{ SBD_LGO_NM: '단지명', HTY_NM: '주택형', DDO_AR: '전용면적', HSH_CNT: '세대수', LS_GMY: '임대보증금', MM_RFE: '월임대료' }] }];
+  dsList01Nm: [{ SBD_LGO_NM: '단지명', HTY_NM: '주택형', DDO_AR: '전용면적', SPL_AR: '공급면적', HSH_CNT: '세대수', LS_GMY: '임대보증금', MM_RFE: '월임대료' }] }];
 const DTL = [{ resHeader: [{ SS_CODE: 'Y' }],
   dsSbd: [{ LCC_NT_NM: '서울대방 신혼희망타운', LCT: '서울특별시 영등포구 신길동 1280', MVIN: '2027.03' }],
   dsSbdNm: [{ LCC_NT_NM: '단지명', LCT: '소재지', MVIN: '입주예정월' }],
@@ -21,7 +21,7 @@ const DTL = [{ resHeader: [{ SS_CODE: 'Y' }],
 
 test('공급정보: 한글 이름으로 읽고 원 → 만원', () => {
   const u = summarizeSupply(parseLabeled(SPL));
-  assert.deepEqual(u[0], { name: '서울대방', type: '36A', area: 36.95, count: 20, dep: 13520, rent: 54.1 });
+  assert.deepEqual(u[0], { name: '서울대방', type: '36A', area: 36.95, supply: 50.12, count: 20, dep: 13520, rent: 54.1 });
   assert.equal(u[1].dep, null); assert.equal(u[1].rent, null);           // "공고문 참조"
   assert.throws(() => parseLabeled([{ resHeader: [{ SS_CODE: 'N' }] }]), /LH 오류 N/);
 });
@@ -88,12 +88,12 @@ test('구독 캘린더(.ics): 일정·마감 알림·줄 접기', () => {
 test('공고 실제값을 단지에 반영 (이름으로 이어진 단지만)', () => {
   const list = COMPLEXES.map(c => ({ ...c, assumed: { ...c.assumed } }));
   const n = { items: [
-    { id: 'LH-9', title: '서울대방', url: 'u', date: '2026-11-25', match: [{ id: 'daebang', how: 'name' }], supply: [{ area: 36.95, dep: 13520, rent: 54.1 }, { area: 46.8, dep: 16000, rent: 64 }], detail: { apply: ['2026-12-08', '2026-12-10'] } },
+    { id: 'LH-9', title: '서울대방', url: 'u', date: '2026-11-25', match: [{ id: 'daebang', how: 'name' }], supply: [{ area: 36.95, dep: 13520, rent: 54.1 }, { area: 46.8, supply: 63.4, dep: 16000, rent: 64 }], detail: { apply: ['2026-12-08', '2026-12-10'] } },
     { id: 'SH-1', title: 'x', match: [{ id: 'hyochang', how: 'program' }], supply: [{ area: 39, dep: 1, rent: 1 }] },
   ] };
   assert.equal(applyLive(n, list), 1);
   const d = list.find(c => c.id === 'daebang'), h = list.find(c => c.id === 'hyochang');
-  assert.equal(d.dep, 16000); assert.equal(d.size, 47); assert.equal(d.assumed.price, false);   // 46㎡에 가까운 주택형
+  assert.equal(d.dep, 16000); assert.equal(d.size, 47); assert.equal(d.supply, 63.4); assert.equal(d.assumed.price, false);   // 46㎡에 가까운 주택형
   assert.equal(d.apply, '2026-12-08'); assert.equal(d.priceSrc, '공고 실제값 (자동)');
   assert.equal(h.dep, 11400);                                                                     // 유형만 같은 공고는 안 바꿈
 });
@@ -107,4 +107,14 @@ test('최장 거주기간: 유형별', async () => {
   assert.equal(tenureText(by('maeip2')), '10년 (자녀 14년)');
   assert.equal(tenureText(by('tonghap')), '30년');
   assert.equal(by('cr_s2'), null);                                  // 분양
+});
+
+test('면적: 평 환산, 공급면적 추정/실제', async () => {
+  const { areaOf, supplyText, areaText } = await import('../src/calc.js');
+  assert.equal(areaText({ size: 39 }), '39㎡ (12평)');
+  assert.equal(areaText({ size: 44 }), '44㎡ (13평)');
+  const e = areaOf({ size: 39 });
+  assert.equal(e.supAsm, true); assert.equal(Math.round(e.sup), 52); assert.equal(supplyText({ size: 39 }), '약 52㎡ (16평)');
+  const r = areaOf({ size: 46, supply: 63.4 });
+  assert.equal(r.supAsm, false); assert.equal(supplyText({ size: 46, supply: 63.4 }), '63㎡ (19평)');
 });

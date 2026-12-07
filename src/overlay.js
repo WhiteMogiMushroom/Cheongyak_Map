@@ -13,7 +13,7 @@ export function applyLive(n, list = COMPLEXES) {
       const u = units.sort((a, b) => Math.abs((a.area || c.size) - c.size) - Math.abs((b.area || c.size) - c.size))[0];
       let hit = false;
       if (u && c.dep != null) {
-        c.dep = u.dep; c.rent = u.rent; if (u.area) c.size = Math.round(u.area);
+        c.dep = u.dep; c.rent = u.rent; if (u.area) c.size = Math.round(u.area); if (u.supply) c.supply = Math.round(u.supply * 10) / 10;
         c.assumed = { ...c.assumed, price: false, size: false }; c.depAsm = false;
         c.priceSrc = '공고 실제값 (자동)'; hit = true;
       }
