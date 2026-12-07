@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
-import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS } from './calc.js';
+import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
@@ -31,6 +31,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <div className="mt-5 space-y-1.5 rounded-2xl bg-slate-50 p-3.5 text-[13px] leading-relaxed text-slate-600">
         <p><b className="text-slate-800">일정(추정)</b> 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
         {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[12px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[12.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
+        {tenureOf(c) && <p><b className="text-slate-800">최장 거주(추정)</b> <span className="asm rounded px-1">{tenureText(tenureOf(c))}</span> · {tenureOf(c).note}{tenureOf(c).refs.length > 0 && <Ref refs={tenureOf(c).refs} />}</p>}
         <p><b className="text-slate-800">다음 공고</b> {c.next}</p>
         <p><b className="text-slate-800">발전 가능성</b> {c.dev}</p>
         <p><b className="text-slate-800">메모</b> {c.memo}</p>
@@ -210,13 +211,13 @@ export function Compare({ ids, R }) {
     ...places.map(p => [p.name, c => (R[c.id].times[p.id] ?? '-') + '분' + (R[c.id].timeSrc[p.id] === 'est' ? ' (추정)' : ''), 'time']), ['기준', c => R[c.id].critText],
     ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만', 'price'],
     ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (가구 포함)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
-    ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
+    ['최장 거주(추정)', c => tenureText(tenureOf(c)), 'tenure'], ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
   ];
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead><tr><th className="w-20" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom font-bold leading-tight">{c.name}</th>)}</tr></thead>
-        <tbody>{rows.map(([k, f, a]) => <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-slate-500">{k}</td>{cs.map(c => <td key={c.id} className={cx('px-1.5 py-2 font-semibold', a && c.assumed?.[a] && 'asm')}>{String(f(c))}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map(([k, f, a]) => <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-slate-500">{k}</td>{cs.map(c => <td key={c.id} className={cx('px-1.5 py-2 font-semibold', a && (a === 'tenure' ? tenureOf(c) : c.assumed?.[a]) && 'asm')}>{String(f(c))}</td>)}</tr>)}</tbody>
       </table>
       <div className="mt-3"><AsmLegend /></div>
     </div>

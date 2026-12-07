@@ -97,3 +97,14 @@ test('공고 실제값을 단지에 반영 (이름으로 이어진 단지만)', 
   assert.equal(d.apply, '2026-12-08'); assert.equal(d.priceSrc, '공고 실제값 (자동)');
   assert.equal(h.dep, 11400);                                                                     // 유형만 같은 공고는 안 바꿈
 });
+
+test('최장 거주기간: 유형별', async () => {
+  const { tenureOf, tenureText } = await import('../src/calc.js');
+  const { COMPLEXES } = await import('../src/data.js');
+  const by = id => tenureOf(COMPLEXES.find(c => c.id === id));
+  assert.equal(tenureText(by('yongsancp')), '10년 (자녀 14년)');   // SH 행복주택 (용산)
+  assert.equal(tenureText(by('mirinae')), '10년 (자녀 20년)');
+  assert.equal(tenureText(by('maeip2')), '10년 (자녀 14년)');
+  assert.equal(tenureText(by('tonghap')), '30년');
+  assert.equal(by('cr_s2'), null);                                  // 분양
+});
