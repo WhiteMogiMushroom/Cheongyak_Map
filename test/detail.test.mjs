@@ -118,3 +118,17 @@ test('면적: 평 환산, 공급면적 추정/실제', async () => {
   const r = areaOf({ size: 46, supply: 63.4 });
   assert.equal(r.supAsm, false); assert.equal(supplyText({ size: 46, supply: 63.4 }), '63㎡ (19평)');
 });
+
+test('방 구성: 면적으로 추정, 단지 값 우선, 배치도 면적 합 = 전용', async () => {
+  const { roomsOf, planRooms } = await import('../src/calc.js');
+  assert.equal(roomsOf({ size: 39 }).text, '주방·거실, 방 2, 화장실 1');
+  assert.equal(roomsOf({ size: 39 }).asm, true);
+  assert.equal(roomsOf({ size: 59 }).text, '주방·거실, 방 3, 화장실 2');
+  assert.equal(roomsOf({ size: 20 }).text, '원룸(주방 일체), 화장실 1');
+  const r = roomsOf({ size: 39, rooms: { beds: 1, baths: 1 } });
+  assert.equal(r.beds, 1); assert.equal(r.asm, false);
+  for (const s of [20, 36, 44, 59]) {
+    const p = planRooms({ size: s }), tot = [...p.top, ...p.bottom].reduce((t, x) => t + x.a, 0);
+    assert.ok(Math.abs(tot - s) < 1, `${s}㎡ → ${tot}`);
+  }
+});

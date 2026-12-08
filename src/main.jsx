@@ -11,7 +11,7 @@ import { LiveCtx, useLiveState } from './live.jsx';
 import { applyShareHash } from './backup.jsx';
 
 import { ls } from './route.js';
-const TABS = [['home', '홈', Icon.home], ['map', '지도', Icon.map], ['list', '목록', Icon.list], ['plan', '계획', Icon.flag], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won]];
+const TABS = [['home', '홈', Icon.home], ['list', '목록', Icon.list], ['map', '지도', Icon.map], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won], ['plan', '계획', Icon.flag]];
 
 function App() {
   const init = (location.hash || '').slice(1);
@@ -45,7 +45,7 @@ function App() {
     <div className="mx-auto min-h-full max-w-xl">
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur">
         <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
-        <span className="text-[11.5px] text-slate-400">{TABS.find(t => t[0] === tab)[1]}</span>
+        <span className="text-[12.5px] text-slate-500">{TABS.find(t => t[0] === tab)[1]}</span>
       </header>
       <main className="px-4 pb-28 pt-4">
         <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} open={setOpenId} /></div>
@@ -58,7 +58,7 @@ function App() {
       {tab === 'list' && cmp.size >= 2 && <button onClick={() => setCmpOpen(true)} className="fixed bottom-24 right-4 z-40 rounded-full bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-600/30">{cmp.size}곳 비교하기</button>}
       <nav className="safe-b fixed inset-x-0 bottom-0 z-[700] border-t border-slate-200/70 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-xl">{TABS.map(([k, label, I]) =>
-          <button key={k} onClick={() => go(k)} className={cx('flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', tab === k ? 'text-brand-600' : 'text-slate-400')}>
+          <button key={k} onClick={() => go(k)} className={cx('flex flex-1 flex-col items-center justify-center gap-1 text-[12px] font-semibold transition', tab === k ? 'text-brand-600' : 'text-slate-500')}>
             <span className={cx('flex h-8 w-12 items-center justify-center rounded-full transition', tab === k && 'bg-brand-50')}><I className="size-[22px]" /></span>{label}</button>)}</div>
       </nav>
       <Sheet open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>

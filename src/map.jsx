@@ -4,7 +4,8 @@ import { useRoute } from './commute.jsx';
 import { routeKey, membersOf } from './route.js';
 import { PAN, crit } from './calc.js';
 import { Detail } from './pages.jsx';
-import { Icon, cx } from './ui.jsx';
+import { Icon, cx, PanBadge, ComplexCard, Ico } from './ui.jsx';
+import { ICONS } from './icons.js';
 
 export function MapView({ R, selId, setSelId, detailProps, active }) {
   const box = useRef(null), map = useRef(null), mk = useRef(null), rt = useRef(null), dl = useRef(null);
@@ -27,7 +28,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
   useEffect(() => {
     if (!map.current) return;
     dl.current.clearLayers();
-    places.forEach((d, i) => membersOf(d).forEach(m => L.marker([m.lat, m.lng], { icon: L.divIcon({ className: '', html: `<div class="dest">${d.main ? '★' : i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
+    places.forEach((d, i) => membersOf(d).forEach(m => L.marker([m.lat, m.lng], { icon: L.divIcon({ className: '', html: `<div class="dest">${d.main ? `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" style="color:#fbbf24">${ICONS.star}</svg>` : i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
       .bindTooltip(m.name, { permanent: true, direction: 'right', className: 'lbl', offset: [12, 0] }).addTo(dl.current)));
   }, [places, L]);
   useEffect(() => { if (active && map.current) setTimeout(() => map.current.invalidateSize(), 60); }, [active]);
@@ -95,24 +96,33 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
   useEffect(() => { const f = e => setRsel(e.detail || {}); addEventListener('cy-route', f); return () => removeEventListener('cy-route', f); }, []);
 
   const sel = COMPLEXES.find(x => x.id === selId);
+  const [full, setFull] = useState(false);
+  useEffect(() => setFull(false), [selId]);
   return (
     <div className="relative -mx-4 -mt-4 h-[calc(100dvh-57px-68px)]">
-      {!L && <div className="p-6 text-sm text-slate-500">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
+      {!L && <div className="p-6 text-sm text-slate-600">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
       <div ref={box} className="h-full w-full" />
-      <button onClick={() => setLegend(v => !v)} className="absolute left-3 top-3 z-[500] rounded-xl bg-white/95 px-3 py-2 text-[12px] font-bold shadow ring-1 ring-slate-200">범례 {legend ? '▲' : '▼'}</button>
-      {legend && <div className="absolute left-3 top-12 z-[500] w-52 rounded-2xl bg-white/95 p-3 text-[12px] shadow-lg ring-1 ring-slate-200">
+      <button onClick={() => setLegend(v => !v)} className="absolute left-3 top-3 z-[500] rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold shadow ring-1 ring-slate-200">범례 <Ico n={legend ? 'chevUp' : 'chevDown'} /></button>
+      {legend && <div className="absolute left-3 top-12 z-[500] w-52 rounded-2xl bg-white/95 p-3 text-[13px] shadow-lg ring-1 ring-slate-200">
         <div className="mb-1 font-bold">판정</div>
-        {['◎', '○', '△', '후순위'].map(p => <div key={p} className="flex items-center gap-2 py-0.5"><span className="size-3 rounded-full" style={{ background: PAN[p].color }} />{p} {PAN[p].label}</div>)}
-        <div className="flex items-center gap-2 py-0.5 text-slate-500"><span className="size-3 rounded-full bg-slate-300 opacity-50" />흐림 = 패스</div>
+        <div className="flex flex-wrap gap-1">{['◎', '○', '△', '후순위'].map(p => <PanBadge key={p} pan={p} size="sm" />)}</div>
+        <div className="flex items-center gap-2 py-0.5 text-slate-600"><span className="size-3 rounded-full bg-slate-300 opacity-50" />흐림 = 패스</div>
         <div className="mb-1 mt-2 font-bold">경로</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dotted border-slate-500" />도보</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dashed" style={{ borderColor: '#3D5BAB' }} />버스 (간선·지선·광역 색)</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[5px]" style={{ borderColor: '#996CAC' }} />지하철 (노선 색)</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[4px] border-dashed border-slate-400" />개통 예정 노선</div>
-        <div className="mt-2 text-slate-500">점선 원 = 평형별 역 도보 기준</div>
+        <div className="mt-2 text-slate-600">점선 원 = 평형별 역 도보 기준</div>
       </div>}
-      {sel && <div className="anim-up absolute inset-x-0 bottom-0 z-[600] max-h-[58%] overflow-y-auto rounded-t-3xl bg-white px-4 pb-6 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,.15)]">
-        <div className="sticky top-0 -mx-4 flex justify-between bg-white px-4 pb-1 pt-1"><div className="mx-auto h-1.5 w-10 rounded-full bg-slate-200" /><button onClick={() => setSelId(null)} className="absolute right-3 top-0 rounded-full bg-slate-100 p-1 text-slate-500" aria-label="닫기"><Icon.close className="size-4" /></button></div>
+      {sel && !full && <div className="anim-up absolute inset-x-3 bottom-3 z-[600]">
+        <div className="relative">
+          <ComplexCard c={sel} r={R[sel.id]} fav={detailProps(sel).fav} onFav={detailProps(sel).onFav} onOpen={() => setFull(true)} />
+          <button onClick={() => setSelId(null)} className="absolute -top-2 -right-1 rounded-full bg-slate-800 p-1 text-white shadow" aria-label="닫기"><Icon.close className="size-4" /></button>
+          <button onClick={() => setFull(true)} className="mt-1.5 w-full rounded-xl bg-brand-600 py-2.5 text-[14px] font-bold text-white shadow-lg">자세히 보기 · 경로</button>
+        </div>
+      </div>}
+      {sel && full && <div className="anim-up absolute inset-x-0 bottom-0 z-[600] max-h-[70%] overflow-y-auto rounded-t-3xl bg-white px-4 pb-6 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,.15)]">
+        <div className="sticky top-0 z-10 -mx-4 flex justify-between bg-white px-4 pb-1 pt-1"><button onClick={() => setFull(false)} className="rounded-full bg-slate-100 px-2.5 py-1 text-[14px] font-bold text-slate-600"><Ico n="chevDown" /> 접기</button><div className="mx-auto h-1.5 w-10 rounded-full bg-slate-200" /><button onClick={() => setSelId(null)} className="rounded-full bg-slate-100 p-1 text-slate-600" aria-label="닫기"><Icon.close className="size-4" /></button></div>
         <Detail key={sel.id} c={sel} r={R[sel.id]} inMap {...detailProps(sel)} />
       </div>}
     </div>

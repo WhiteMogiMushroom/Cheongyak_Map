@@ -5,8 +5,8 @@ export const PAN_ORDER = { '◎': 1, '○': 2, '△': 3, '후순위': 4, '참고
 export const PAN = {
   '◎': { label: '최우선', color: '#16a34a', soft: 'bg-green-50 text-green-700' },
   '○': { label: '지원', color: '#2563eb', soft: 'bg-blue-50 text-blue-700' },
-  '△': { label: '조건부', color: '#f59e0b', soft: 'bg-amber-50 text-amber-700' },
-  '후순위': { label: '후순위', color: '#9ca3af', soft: 'bg-slate-100 text-slate-600' },
+  '△': { label: '조건부', color: '#d97706', soft: 'bg-amber-50 text-amber-700' },
+  '후순위': { label: '후순위', color: '#6b7280', soft: 'bg-slate-100 text-slate-600' },
   '참고': { label: '참고', color: '#64748b', soft: 'bg-slate-100 text-slate-600' },
   '✕': { label: '제외', color: '#475569', soft: 'bg-slate-200 text-slate-600' },
 };
@@ -132,3 +132,23 @@ export function areaOf(c) {
 }
 export const areaText = c => { const x = areaOf(c); return `${x.ex}㎡ (${Math.round(x.exPy)}평)`; };
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${Math.round(x.sup)}㎡ (${Math.round(x.supPy)}평)`; };
+
+// 방 구성. 단지 값(c.rooms = { beds, baths })이 없으면 전용면적으로 흔한 구성을 추정.
+export function roomsOf(c) {
+  const s = c.size || 0, asm = !c.rooms;
+  const beds = c.rooms?.beds ?? (s < 26 ? 0 : s < 36 ? 1 : s < 55 ? 2 : 3);
+  const baths = c.rooms?.baths ?? (s >= 55 ? 2 : 1);
+  const text = `${beds ? '주방·거실' : '원룸(주방 일체)'}${beds ? `, 방 ${beds}` : ''}, 화장실 ${baths}`;
+  return { beds, baths, text, asm };
+}
+// 배치도 예시용 방별 면적(㎡). 합계 = 전용면적.
+export function planRooms(c) {
+  const { beds, baths } = roomsOf(c), s = c.size || 40;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const bedA = i => Math.round(i === 0 ? clamp(s * 0.22, 7, 13) : clamp(s * 0.15, 6, 9));
+  const top = [...Array(beds)].map((_, i) => ({ k: 'bed', n: i === 0 ? '안방' : `방${i + 1}`, a: bedA(i) })).concat({ k: 'bath', n: '화장실', a: 4 });
+  const bottom = [...(baths > 1 ? [{ k: 'bath', n: '화장실2', a: 3.5 }] : []), { k: 'entry', n: '현관', a: 2.5 }];
+  const used = [...top, ...bottom].reduce((t, x) => t + x.a, 0);
+  bottom.unshift({ k: 'live', n: beds ? '거실·주방' : '방·주방', a: Math.max(8, Math.round((s - used) * 10) / 10) });
+  return { top, bottom };
+}

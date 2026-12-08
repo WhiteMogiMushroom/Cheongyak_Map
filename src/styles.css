@@ -17,7 +17,7 @@
 
 html, body, #root { height: 100%; }
 body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-color: transparent; }
-.asm { background: var(--color-asm) !important; outline: 1.5px dashed var(--color-asm-line); outline-offset: -1.5px; }
+.asm { background: #fff8d6 !important; box-shadow: inset 0 0 0 1px #f3dc7a; }   /* 추정값: 연한 노랑 (점선 대신) */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -30,3 +30,40 @@ body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-col
 .dest { display:flex; align-items:center; justify-content:center; width: 26px; height: 26px; border-radius: 9px; background: #111827; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 @keyframes up { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-up { animation: up .22s ease-out; }
+
+/* ---------- 다크 모드: 기기(브라우저) 설정을 따라 자동 전환 ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-slate-50: #1b2638;         /* 카드 안 상자 */
+    --color-slate-100: #0b1120;        /* 화면 바탕 */
+    --color-slate-200: #2a3548;        /* 테두리 */
+    --color-slate-300: #3a465b;
+    --color-slate-400: #64748b;
+    --color-slate-500: #94a3b8;
+    --color-slate-600: #a9b6c8;
+    --color-slate-700: #cbd5e1;
+    --color-slate-800: #e2e8f0;
+    --color-slate-900: #f1f5f9;
+    --color-brand-50: #142338;
+    --color-brand-100: #1c3150;
+    --color-brand-500: #4a87c4;
+    --color-brand-600: #2f6aa6;
+    --color-brand-700: #8bbbe6;
+    --color-green-50: #0f2a1c; --color-green-500: #22c55e; --color-green-600: #34d058; --color-green-700: #4ade80;
+    --color-emerald-50: #0f2a22; --color-emerald-700: #34d399; --color-emerald-800: #6ee7b7;
+    --color-amber-50: #2a2110; --color-amber-700: #fbbf24; --color-amber-800: #fcd34d;
+    --color-red-50: #2c1418; --color-red-500: #f87171; --color-red-600: #f87171;
+    --color-blue-50: #13233f; --color-blue-700: #93c5fd;
+    --color-asm: #4a3d0f; --color-asm-line: #8a7220;
+  }
+  /* 흰 바탕만 어둡게 (흰 글씨 text-white 는 그대로) */
+  .bg-white { background-color: #151e2e !important; }
+  [class*='bg-white/'] { background-color: rgb(21 30 46 / .92) !important; }
+  .asm { background: #3a3110 !important; box-shadow: inset 0 0 0 1px #6b5a17; }
+  .leaflet-tile, .osm-tile { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+  .leaflet-container { background: #0b1120; }
+  :root { --icon-hole: #151e2e; }
+  .leaflet-tooltip.lbl, .leaflet-tooltip { background: #1b2638; color: #e2e8f0; }
+  .pin, .dest { box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+}
