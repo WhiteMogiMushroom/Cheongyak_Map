@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
-import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText } from './calc.js';
+import { PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
@@ -170,7 +170,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
       <Section title="보는 법">
         <Card className="space-y-2 text-[13px] leading-relaxed text-slate-600">
           <AsmLegend />
-          <p>판정 <PanBadge pan="◎" size="sm" /> 최우선 <PanBadge pan="○" size="sm" /> 지원 <PanBadge pan="△" size="sm" /> 조건부 <PanBadge pan="후순위" size="sm" /> 창릉(철도 개통 확인 후)</p>
+          <p className="flex flex-wrap items-center gap-1">판정 <PanBadge pan="◎" size="sm" /> <PanBadge pan="○" size="sm" /> <PanBadge pan="△" size="sm" /> <PanBadge pan="후순위" size="sm" /> (후순위 = 창릉, 철도 개통 확인 후)</p>
           <p>위치 기준(★ 기준 직장): 36㎡ 역 도보 8분·40분 / 44㎡ 12분·50분 / 55㎡ 16분·60분. 직장은 자금 탭에서 검색해 바꿀 수 있어요.</p>
           <p>순위는 판정 → 기준 충족 → 월 주거비 순이에요. 월 추가 저축이 상한을 넘으면 <b className="text-red-500">패스</b>로 순위에서 빠져요.</p>
           <p>일정·시간·좌표는 추정이에요. 입력한 금액과 메모는 이 기기에만 저장돼요.</p>
@@ -214,20 +214,40 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
 export function Compare({ ids, R }) {
   const { places } = useRoute();
   const cs = ids.map(id => COMPLEXES.find(c => c.id === id));
-  const rows = [
-    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['전용', c => areaText(c), 'size'], ['공급', c => supplyText(c), 'supply'], ['역까지', c => `${c.walkMode || '도보'} ${c.walk}분`, 'walk'],
-    ...places.map(p => [p.name, c => (R[c.id].times[p.id] ?? '-') + '분' + (R[c.id].timeSrc[p.id] === 'est' ? ' (추정)' : ''), 'time']), ['기준', c => R[c.id].critText],
-    ['보증금', c => won(c.dep), 'price'], ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만', 'price'], ['월 주거비', c => fmt1(R[c.id].monthly) + '만', 'price'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만', 'price'],
-    ['필요 현금 합계', c => won(R[c.id].cashTotal), 'price'], ['계약금 (계약 때)', c => won(R[c.id].contractCash), 'price'], ['대출 (입주 때)', c => won(R[c.id].loanAmt), 'price'], ['입주 때 현금 (가구 포함)', c => won(R[c.id].moveinCash), 'price'], ['월 추가 저축', c => fmt(R[c.id].need) + '만', 'price'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
-    ['최장 거주(추정)', c => tenureText(tenureOf(c)), 'tenure'], ['청약', c => c.apply], ['계약', c => ym(c.contract)], ['입주', c => ym(c.movein)], ['가격 출처', c => c.priceSrc],
+  const live = c => !!c.liveFrom;
+  // [이름, 값, 추정 여부, 비교용 숫자(작을수록 좋음)]
+  const core = [
+    ['위치', c => `${c.area.replace(/^서울 (?!\()/, '')} · ${c.st ? c.st + '역 ' : ''}${c.walk}분`, c => c.assumed?.loc, c => c.walk],
+    ...places.map(p => [p.name + '까지', c => (R[c.id].times[p.id] ?? '-') + '분', c => R[c.id].timeSrc[p.id] === 'est', c => R[c.id].times[p.id]]),
+    ['면적', c => areaText(c), c => c.assumed?.size, c => -c.size],
+    ['방 구성', c => roomsOf(c).text, c => roomsOf(c).asm],
+    ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
+    ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],
+    ['월 주거비', c => R[c.id].hasPrice ? fmt1(R[c.id].monthly) + '만' : '-', c => c.assumed?.price, c => R[c.id].hasPrice ? R[c.id].monthly : null],
   ];
+  const more = [
+    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['기준', c => R[c.id].critText], ['공급', c => supplyText(c), c => areaOf(c).supAsm],
+    ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만'],
+    ['필요 현금 합계', c => won(R[c.id].cashTotal)], ['계약금 (계약 때)', c => won(R[c.id].contractCash)], ['대출 (입주 때)', c => won(R[c.id].loanAmt)], ['잔액 (입주 때 현금)', c => won(R[c.id].moveinCash)],
+    ['월 추가 저축', c => fmt(R[c.id].need) + '만'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
+    ['최장 거주', c => tenureText(tenureOf(c)), c => !!tenureOf(c)], ['청약', c => c.apply, c => !live(c)], ['계약', c => ym(c.contract), c => !live(c)], ['가격 출처', c => c.priceSrc],
+  ];
+  const best = f => { if (!f || cs.length < 2) return null; const v = cs.map(c => f(c)).filter(x => x != null && !isNaN(x)); return v.length > 1 && new Set(v).size > 1 ? Math.min(...v) : null; };
+  const Rows = ({ rows }) => rows.map(([k, f, asm, num]) => { const b = best(num); return (
+    <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-[13px] text-slate-500">{k}</td>
+      {cs.map(c => { const top = b != null && num(c) === b; return <td key={c.id} className={cx('px-1.5 py-2 text-[14px] font-semibold', asm?.(c) && 'asm', top && 'text-emerald-700')}>{top && '👍 '}{String(f(c))}</td>; })}</tr>); });
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[13px]">
-        <thead><tr><th className="w-20" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom font-bold leading-tight">{c.name}</th>)}</tr></thead>
-        <tbody>{rows.map(([k, f, a]) => <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-slate-500">{k}</td>{cs.map(c => <td key={c.id} className={cx('px-1.5 py-2 font-semibold', a && (a === 'tenure' ? tenureOf(c) : a === 'supply' ? areaOf(c).supAsm : c.assumed?.[a]) && 'asm')}>{String(f(c))}</td>)}</tr>)}</tbody>
+      <table className="w-full">
+        <thead><tr><th className="w-20" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom text-[14px] font-bold leading-tight">{c.name}</th>)}</tr></thead>
+        <tbody>
+          <tr><td colSpan={cs.length + 1} className="pb-1 text-[12px] font-bold text-brand-600">1차 선정 · 핵심</td></tr>
+          <Rows rows={core} />
+          <tr><td colSpan={cs.length + 1} className="pb-1 pt-4 text-[12px] font-bold text-slate-500">2차 선정 · 자세히</td></tr>
+          <Rows rows={more} />
+        </tbody>
       </table>
-      <div className="mt-3"><AsmLegend /></div>
+      <p className="mt-3 text-[12.5px] text-slate-500">👍 = 이 줄에서 가장 좋은 값 · 노란 칸 = 추정</p>
     </div>
   );
 }

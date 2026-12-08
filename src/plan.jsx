@@ -4,7 +4,7 @@ import { Sheet, cx } from './ui.jsx';
 
 // 직접 그린 예시 배치도 (실제 평면도 아님). 방 넓이 비율만 맞춘 도식.
 const FILL = { bed: '#dbeafe', live: '#fef3c7', bath: '#ccfbf1', entry: '#e2e8f0' };
-export function PlanSVG({ c, small }) {
+export function PlanSVG({ c, small, mini }) {
   const { top, bottom } = planRooms(c);
   const W = 300, H = 200, sum = r => r.reduce((t, x) => t + x.a, 0);
   const tA = sum(top), bA = sum(bottom), hTop = H * tA / (tA + bA);
@@ -13,9 +13,9 @@ export function PlanSVG({ c, small }) {
   return (
     <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} className="h-full w-full" role="img" aria-label="예시 배치도">
       {cells.map((r, i) => <g key={i}>
-        <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={FILL[r.k]} stroke="#334155" strokeWidth={small ? 3 : 2} />
-        {(!small || r.w > 40) && <text x={r.x + r.w / 2} y={r.y + r.h / 2 - (small ? 0 : 4)} textAnchor="middle" dominantBaseline="middle" fontSize={small ? 20 : r.w < 55 ? 11 : 14} fontWeight="700" fill="#1e293b">{r.n}</text>}
-        {!small && <text x={r.x + r.w / 2} y={r.y + r.h / 2 + 13} textAnchor="middle" fontSize="11" fill="#475569">약 {Math.round(r.a)}㎡</text>}
+        <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={FILL[r.k]} stroke="#334155" strokeWidth={mini ? 5 : small ? 3 : 2} />
+        {!mini && (!small || r.w > 40) && <text x={r.x + r.w / 2} y={r.y + r.h / 2 - (small ? 0 : 4)} textAnchor="middle" dominantBaseline="middle" fontSize={small ? 20 : r.w < 55 ? 11 : 14} fontWeight="700" fill="#1e293b">{r.n}</text>}
+        {!small && !mini && <text x={r.x + r.w / 2} y={r.y + r.h / 2 + 13} textAnchor="middle" fontSize="11" fill="#475569">약 {Math.round(r.a)}㎡</text>}
       </g>)}
     </svg>
   );

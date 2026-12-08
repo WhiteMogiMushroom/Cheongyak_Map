@@ -1,7 +1,6 @@
-import { VerdictChip } from './me.jsx';
 import { useEffect } from 'react';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
-import { PhotoRow } from './plan.jsx';
+import { PhotoRow, PlanSVG } from './plan.jsx';
 import { LINES, BUS } from './data.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -22,8 +21,8 @@ export const Icon = {
 };
 
 export function PanBadge({ pan, size = 'md' }) {
-  const p = PAN[pan];
-  return <span className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white', size === 'sm' ? 'h-5 min-w-5 px-1.5 text-[11px]' : 'h-6 min-w-6 px-2 text-xs')} style={{ background: p.color }}>{pan}</span>;
+  const p = PAN[pan], word = p.label !== pan;
+  return <span className={cx('inline-flex shrink-0 items-center justify-center gap-0.5 rounded-full font-bold text-white', size === 'sm' ? 'h-5 min-w-5 px-1.5 text-[11.5px]' : 'h-6 min-w-6 px-2 text-xs')} style={{ background: p.color }}>{word ? <>{pan}<span className="font-semibold">{p.label}</span></> : pan}</span>;
 }
 export function Chip({ tone = 'gray', children, className }) {
   const t = { gray: 'bg-slate-100 text-slate-600', green: 'bg-green-50 text-green-700', red: 'bg-red-50 text-red-600', amber: 'bg-amber-50 text-amber-700', blue: 'bg-blue-50 text-blue-700', yellow: 'bg-asm text-amber-800' }[tone];
@@ -90,29 +89,46 @@ export function KeyInfo({ c, r, big }) {
   );
 }
 
+// 목록 카드 = 1차 선정용: 위치 · 도면 · 면적 · 총 보증금 · 입주 시기 · 월 주거비. 나머지는 눌러서 상세(2차)에서.
 export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
   const a = k => c.assumed?.[k];
+  const rm = roomsOf(c), live = !!c.liveFrom, pa = a('price') || c.depAsm;
+  const Stat = ({ k, v, sub, asm }) => (
+    <div className="min-w-0">
+      <div className="flex items-center gap-1 text-[12px] text-slate-500">{k}{asm && <Est />}</div>
+      <div className="truncate text-[16px] font-extrabold tracking-tight">{v}</div>
+      {sub && <div className="truncate text-[12px] text-slate-500">{sub}</div>}
+    </div>);
   return (
     <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-70')} onClick={onOpen}>
-      <div className="flex items-start gap-3">
-        {compare !== undefined && <input type="checkbox" checked={compare} onClick={e => e.stopPropagation()} onChange={onCompare} className="mt-1.5 size-5 accent-brand-600" aria-label="비교에 추가" />}
-        <div className="flex w-7 shrink-0 flex-col items-center pt-0.5">{r.rank ? <><span className="text-lg font-extrabold leading-none text-brand-600">{r.rank}</span><span className="mt-0.5 text-[10px] text-slate-400">순위</span></> : <span className="mt-1 text-[10.5px] font-bold leading-tight text-slate-400">{c.pan === '후순위' ? '후순위' : r.excluded ? '제외' : '패스'}</span>}</div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5"><PanBadge pan={c.pan} size="sm" /><h3 className="truncate text-[15.5px] font-bold tracking-tight">{c.name}</h3></div>
-          <p className={cx('mt-0.5 inline-block rounded text-[12.5px] text-slate-500', a('loc') && 'asm px-1')}>{c.area} · {c.sub}</p>
-        </div>
-        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
+      <div className="flex items-center gap-2">
+        {compare !== undefined && <input type="checkbox" checked={compare} onClick={e => e.stopPropagation()} onChange={onCompare} className="size-5 shrink-0 accent-brand-600" aria-label="비교에 추가" />}
+        {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[11.5px] font-bold text-slate-400">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
+        <PanBadge pan={c.pan} size="sm" />
+        <h3 className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{c.name}</h3>
+        {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">공고 확정</span>}
+        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 shrink-0 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
-      <KeyInfo c={c} r={r} />
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <VerdictChip c={c} r={r} /><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} />
-        <span className={cx('rounded text-[11.5px] text-slate-500', (a('walk') || a('time') || r.mainSrc === 'est') && 'asm px-1')}>{c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`} · {r.mainName?.replace(/역$/, '')} {r.mainTime ?? '-'}분{r.mainSrc === 'est' ? '(추정)' : ''}</span>
-        {r.hasPrice && <span className="ml-auto text-[11.5px] text-slate-500">월 추가 저축 <b className="text-slate-700">{fmt(r.need)}만</b></span>}
+      <p className="mt-1 truncate text-[13px] text-slate-600">
+        📍 {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}
+        {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
+      </p>
+      <div className="mt-2.5 flex gap-3">
+        <div className={cx('h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200')} aria-hidden="true"><PlanSVG c={c} mini /></div>
+        <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
+          <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.beds ? `방 ${rm.beds} · 화장실 ${rm.baths}` : `원룸 · 화장실 ${rm.baths}`} asm={a('size') || rm.asm} />
+          <Stat k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
+          <Stat k="입주 시기" v={ym(c.movein)} asm={!live} />
+          <Stat k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)}` : null} asm={r.hasPrice && pa} />
+        </div>
       </div>
     </Card>
   );
 }
+
+// 추정값 표시: 작은 "추정" 꼬리표 (배경 전체를 칠하지 않음)
+export const Est = () => <span className="rounded bg-asm px-1 text-[10.5px] font-bold leading-[15px] text-amber-800 ring-1 ring-asm-line/60">추정</span>;
 
 export function Leg({ l }) {
   if (l[0] === 'W') return <Row color="#9ca3af" dashed="dotted" icon={<Icon.walk className="size-4" />} tag="도보" title={`${l[2]}${l[2].endsWith(')') ? '' : '역'}까지 걷기`} min={l[1]} />;
