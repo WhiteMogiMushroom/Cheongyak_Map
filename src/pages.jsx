@@ -144,6 +144,8 @@ export function Home({ R, S, fav, cardProps, go, open }) {
   const t1 = top[0] || near[0];
   return (
     <div>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-6">
+      <div className="lg:sticky lg:top-6">
       <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-500 p-5 text-white shadow-lg shadow-brand-600/20">
         {next ? <>
           <div className="text-[14px] text-white/75">다음 청약 (추정)</div>
@@ -159,6 +161,8 @@ export function Home({ R, S, fav, cardProps, go, open }) {
 
       <NewNotices open={open} />
 
+      </div>
+      <div className="lg:[&>*:first-child]:mt-0">
       <Section title="지금 순위 TOP 3" right={<button onClick={() => go('list')} className="text-[14px] font-semibold text-brand-600">전체 보기</button>}>
         {top.length ? <div className="space-y-2.5">{top.map(c => <ComplexCard key={c.id} {...cardProps(c)} />)}</div> :
           <Card className="text-[14.5px] leading-relaxed text-slate-600">지금 조건(모아둔 돈 <b>{won(S.saved)}</b>, 월 추가 저축 상한 <b>{S.cap}만 원</b>)으로는 서울 후보가 모두 <b className="text-red-500">패스</b>예요. <button onClick={() => go('money')} className="font-bold text-brand-600">자금 탭</button>에서 모아둔 돈을 넣으면 다시 계산돼요.</Card>}
@@ -175,6 +179,8 @@ export function Home({ R, S, fav, cardProps, go, open }) {
 
       <CandidateList />
 
+      </div>
+      </div>
       <details className="mt-6 rounded-2xl bg-white ring-1 ring-slate-200/70"><summary className="cursor-pointer px-4 py-3 text-[15px] font-bold">보는 법</summary>
         <Card className="!ring-0 !shadow-none !pt-0 space-y-2 text-[14px] leading-relaxed text-slate-600">
           <AsmLegend />
@@ -201,7 +207,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   }, [F, R, fav]);
   return (
     <div>
-      <div className="sticky top-[57px] z-20 -mx-4 space-y-1.5 bg-slate-100/95 px-4 pb-2 pt-1 backdrop-blur">
+      <div className="sticky top-[57px] z-20 -mx-4 space-y-1.5 bg-slate-100/95 px-4 pb-2 pt-1 backdrop-blur lg:top-0 lg:-mx-8 lg:px-8 lg:pt-3">
         <Seg items={['전체', '◎', '○', '△', '후순위', '✕']} label={v => v === '전체' ? v : <span className="inline-flex items-center gap-1"><svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PAN_ICON[v] }} />{PAN[v].label}</span>} value={F.pan} onChange={v => set('pan', v)} />
         <Seg items={['전체', '36~43㎡', '44~54㎡', '55㎡ 이상', '공공임대']} value={F.group} onChange={v => set('group', v)} />
         <div className="flex items-center gap-1.5">
@@ -213,7 +219,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
         </div>
         <div className="flex justify-between px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span><AsmLegend /></div>
       </div>
-      <div className="mt-1 space-y-2.5">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
+      <div className="mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
         {!list.length && <p className="py-10 text-center text-sm text-slate-600">조건에 맞는 후보가 없어요.</p>}</div>
     </div>
   );
@@ -228,7 +234,7 @@ export function Compare({ ids, R }) {
     ['위치', c => `${c.area.replace(/^서울 (?!\()/, '')} · ${c.st ? c.st + '역 ' : ''}${c.walk}분`, c => c.assumed?.loc, c => c.walk],
     ...places.map(p => [p.name + '까지', c => (R[c.id].times[p.id] ?? '-') + '분', c => R[c.id].timeSrc[p.id] === 'est', c => R[c.id].times[p.id]]),
     ['면적', c => areaText(c), c => c.assumed?.size, c => -c.size],
-    ['방 구성', c => roomsOf(c).text, c => roomsOf(c).asm],
+    ['방 구성', c => roomsOf(c).text, () => false],
     ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
     ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],
     ['월 주거비', c => R[c.id].hasPrice ? fmt1(R[c.id].monthly) + '만' : '-', c => c.assumed?.price, c => R[c.id].hasPrice ? R[c.id].monthly : null],

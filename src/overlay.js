@@ -17,6 +17,12 @@ export function applyLive(n, list = COMPLEXES) {
         c.assumed = { ...c.assumed, price: false, size: false }; c.depAsm = false;
         c.priceSrc = '공고 실제값 (자동)'; hit = true;
       }
+      // 공고 페이지의 실제 평면도: 단지 면적에 가장 가까운 주택형 (이미 확인된 평면도가 없을 때만)
+      const pl = (x.plans || []).map(p => ({ ...p, n: parseFloat(p.type) })).filter(p => p.img && !isNaN(p.n));
+      if (pl.length && !c.planImg) {
+        const p = pl.sort((a, b) => Math.abs(a.n - c.size) - Math.abs(b.n - c.size))[0];
+        c.planImg = p.img; c.planType = p.type.replace(/형.*$/, ''); c.plans = [{ label: `LH 공고 평면도 · ${p.type}`, url: x.url }, ...(c.plans || [])];
+      }
       const a = x.detail?.apply?.[0];
       if (a && a <= c.contract) { c.apply = a; if (x.date && x.date <= a) c.notice = x.date; hit = true; }
       if (x.detail?.contract && x.detail.contract >= c.apply && x.detail.contract <= c.movein) { c.contract = x.detail.contract; hit = true; }

@@ -1,26 +1,17 @@
 import { useState } from 'react';
-import { roomsOf, planRooms, areaOf } from './calc.js';
-import { Sheet, cx, Ico } from './ui.jsx';
+import { roomsOf, areaOf } from './calc.js';
+import { Sheet, Ico } from './ui.jsx';
 
-// 직접 그린 예시 배치도 (실제 평면도 아님). 방 넓이 비율만 맞춘 도식.
-const FILL = { bed: '#dbeafe', live: '#fef3c7', bath: '#ccfbf1', entry: '#e2e8f0' };
-export function PlanSVG({ c, small, mini }) {
-  const { top, bottom } = planRooms(c);
-  const W = 300, H = 200, sum = r => r.reduce((t, x) => t + x.a, 0);
-  const tA = sum(top), bA = sum(bottom), hTop = H * tA / (tA + bA);
-  const row = (rs, y, h) => { let x = 0; const tot = sum(rs); return rs.map(r => { const w = W * r.a / tot, el = { ...r, x, y, w, h }; x += w; return el; }); };
-  const cells = [...row(top, 0, hTop), ...row(bottom, hTop, H - hTop)];
+// 실제 평면도만 보여 줌. c.planImg = 평면도 이미지 주소, c.plans = [{ label, url }] 출처 링크. 없으면 '도면 확인 전'.
+const cleanName = c => c.name.replace(/\s*\(.*?\)/g, '');
+export const planSearch = c => `https://search.naver.com/search.naver?where=image&query=${encodeURIComponent(`${cleanName(c)} ${c.size}㎡ 평면도`)}`;
+export function PlanThumb({ c, mini }) {
+  if (c.planImg) return <img src={c.planImg} alt={`${c.name} ${c.size}㎡ 평면도`} loading="lazy" referrerPolicy="no-referrer" className="plan-img h-full w-full object-contain" />;
   return (
-    <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} className="h-full w-full" role="img" aria-label="예시 배치도">
-      {cells.map((r, i) => <g key={i}>
-        <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={FILL[r.k]} stroke="#334155" strokeWidth={mini ? 5 : small ? 3 : 2} />
-        {!mini && (!small || r.w > 40) && <text x={r.x + r.w / 2} y={r.y + r.h / 2 - (small ? 0 : 4)} textAnchor="middle" dominantBaseline="middle" fontSize={small ? 20 : r.w < 55 ? 11 : 14} fontWeight="700" fill="#1e293b">{r.n}</text>}
-        {!small && !mini && <text x={r.x + r.w / 2} y={r.y + r.h / 2 + 13} textAnchor="middle" fontSize="11" fill="#475569">약 {Math.round(r.a)}㎡</text>}
-      </g>)}
-    </svg>
-  );
+    <div className="grid h-full w-full place-items-center rounded-md bg-slate-50 text-center text-slate-500">
+      <span className={mini ? 'text-[11px] font-bold leading-tight' : 'text-[13px] font-bold'}>도면<br />확인 전</span>
+    </div>);
 }
-
 // OpenStreetMap 타일 3×3을 이어 붙인 위치 미리보기 (가운데 = 단지)
 function LocTile({ c }) {
   const z = 16, n = 2 ** z, la = c.lat * Math.PI / 180;
@@ -38,29 +29,31 @@ function LocTile({ c }) {
   );
 }
 
-// 상세 위쪽: 위치 + 방 구조 (누르면 크게)
+// 상세 위쪽: 위치 + 실제 평면도 (누르면 크게)
 export function PhotoRow({ c }) {
   const [open, setOpen] = useState(false);
-  const rm = roomsOf(c), ar = areaOf(c);
-  const q = encodeURIComponent(`${c.name.replace(/\s*\(.*?\)/g, '')} ${c.size}㎡ 평면도`);
+  const rm = roomsOf(c), ar = areaOf(c), has = !!c.planImg;
   return (
     <>
-      <div className="mt-3 grid h-32 grid-cols-2 gap-1.5">
+      <div className="mt-3 grid h-32 grid-cols-2 gap-1.5 lg:h-44">
         {c.lat ? <LocTile c={c} /> : <div className="grid place-items-center rounded-xl bg-slate-100 text-[13px] text-slate-500">위치 미정</div>}
-        <button onClick={() => setOpen(true)} className={cx('relative overflow-hidden rounded-xl p-2 ring-1 ring-slate-200', rm.asm ? 'asm' : 'bg-white')} aria-label="방 구조 크게 보기">
-          <PlanSVG c={c} small />
-          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">방 구조{rm.asm ? ' (예시)' : ''} · 크게</span>
+        <button onClick={() => setOpen(true)} className="relative overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-slate-200" aria-label="평면도 크게 보기">
+          <PlanThumb c={c} />
+          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">{has ? '평면도 · 크게' : `평면도 찾기${c.plans?.length ? ` · 출처 ${c.plans.length}` : ''}`}</span>
         </button>
       </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title={`방 구조 · ${c.size}㎡ (${Math.round(ar.exPy)}평)`}>
-        <div className={cx('rounded-2xl p-3 ring-1 ring-slate-200', rm.asm && 'asm')}><PlanSVG c={c} /></div>
-        <p className="mt-3 text-[14px] font-bold">{rm.text}</p>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">
-          {rm.asm ? '이 단지의 실제 평면도가 아니라, 전용면적으로 흔한 방 구성을 추정해 그린 예시예요. 방 크기 비율만 대략 맞췄어요.' : '방 개수는 확인된 값이고, 그림은 넓이 비율만 맞춘 도식이에요.'} 실제 구조는 공고문의 주택형별 평면도로 확인하세요.
-        </p>
+      <Sheet open={open} onClose={() => setOpen(false)} title={`평면도 · ${c.planType ? c.planType + '형 · ' : ''}${ar.ex}㎡ (${Math.round(ar.exPy)}평)`} wide>
+        {has
+          ? <a href={c.planImg} target="_blank" rel="noopener" className="block rounded-2xl bg-white p-2 ring-1 ring-slate-200"><img src={c.planImg} alt={`${c.name} ${c.size}㎡ 평면도`} referrerPolicy="no-referrer" className="plan-img mx-auto max-h-[60vh] w-full object-contain" /></a>
+          : <div className="rounded-2xl bg-slate-50 p-4 text-[14px] leading-relaxed text-slate-600">이 주택형의 실제 평면도 이미지를 아직 못 찾았어요. 아래 출처에서 확인할 수 있어요. 예상으로 그린 그림은 넣지 않았어요.</div>}
+        <p className="mt-3 text-[15px] font-bold">{rm.text}</p>
+        {has && <p className="mt-1 text-[13.5px] text-slate-600">공급 {ar.sup}㎡ (전용 + 주거공용). 그림을 누르면 원본 크기로 열려요. 동·호에 따라 좌우 반전될 수 있어요.</p>}
+        {c.plans?.length > 0 && <div className="mt-3 space-y-1.5">
+          {c.plans.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[14px] font-bold ring-1 ring-slate-200"><span className="min-w-0 flex-1 truncate">{p.label}</span><Ico n="external" /></a>)}
+        </div>}
         <div className="mt-3 flex flex-wrap gap-1.5 text-[14px] font-bold">
           {c.planUrl && <a href={c.planUrl} target="_blank" rel="noopener" className="rounded-xl bg-brand-600 px-3 py-2 text-white">공고문 평면도 <Ico n="external" /></a>}
-          <a href={`https://search.naver.com/search.naver?where=image&query=${q}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">실제 평면도 찾아보기 <Ico n="external" /></a>
+          <a href={planSearch(c)} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">평면도 이미지 검색 <Ico n="external" /></a>
           {c.lat && <a href={`https://map.kakao.com/link/roadview/${c.lat},${c.lng}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">로드뷰 <Ico n="external" /></a>}
         </div>
       </Sheet>
