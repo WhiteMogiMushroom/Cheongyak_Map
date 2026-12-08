@@ -30,10 +30,10 @@ function LocTile({ c }) {
   return (
     <a href={`https://map.kakao.com/link/roadview/${c.lat},${c.lng}`} target="_blank" rel="noopener" className="relative block h-full overflow-hidden rounded-xl bg-slate-100" aria-label="로드뷰로 실제 모습 보기">
       {tiles.map(([x, y]) => <img key={`${x}-${y}`} src={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} alt="" loading="lazy" draggable="false"
-        className="absolute max-w-none" style={{ width: 256, height: 256, left: `calc(50% + ${Math.round((x - fx) * 256)}px)`, top: `calc(50% + ${Math.round((y - fy) * 256)}px)` }} />)}
+        className="osm-tile absolute max-w-none" style={{ width: 256, height: 256, left: `calc(50% + ${Math.round((x - fx) * 256)}px)`, top: `calc(50% + ${Math.round((y - fy) * 256)}px)` }} />)}
       <span className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600 ring-4 ring-white" />
-      <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-bold">위치 · 로드뷰 ↗</span>
-      <span className="absolute bottom-0 right-0 bg-white/80 px-1 text-[9px] text-slate-500">© OpenStreetMap</span>
+      <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">위치 · 로드뷰 ↗</span>
+      <span className="absolute bottom-0 right-0 bg-white/80 px-1 text-[10px] text-slate-600">© OpenStreetMap</span>
     </a>
   );
 }
@@ -46,19 +46,19 @@ export function PhotoRow({ c }) {
   return (
     <>
       <div className="mt-3 grid h-32 grid-cols-2 gap-1.5">
-        {c.lat ? <LocTile c={c} /> : <div className="grid place-items-center rounded-xl bg-slate-100 text-[12px] text-slate-400">위치 미정</div>}
+        {c.lat ? <LocTile c={c} /> : <div className="grid place-items-center rounded-xl bg-slate-100 text-[13px] text-slate-500">위치 미정</div>}
         <button onClick={() => setOpen(true)} className={cx('relative overflow-hidden rounded-xl p-2 ring-1 ring-slate-200', rm.asm ? 'asm' : 'bg-white')} aria-label="방 구조 크게 보기">
           <PlanSVG c={c} small />
-          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-bold">방 구조{rm.asm ? ' (예시)' : ''} · 크게</span>
+          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">방 구조{rm.asm ? ' (예시)' : ''} · 크게</span>
         </button>
       </div>
       <Sheet open={open} onClose={() => setOpen(false)} title={`방 구조 · ${c.size}㎡ (${Math.round(ar.exPy)}평)`}>
         <div className={cx('rounded-2xl p-3 ring-1 ring-slate-200', rm.asm && 'asm')}><PlanSVG c={c} /></div>
         <p className="mt-3 text-[14px] font-bold">{rm.text}</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
+        <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">
           {rm.asm ? '이 단지의 실제 평면도가 아니라, 전용면적으로 흔한 방 구성을 추정해 그린 예시예요. 방 크기 비율만 대략 맞췄어요.' : '방 개수는 확인된 값이고, 그림은 넓이 비율만 맞춘 도식이에요.'} 실제 구조는 공고문의 주택형별 평면도로 확인하세요.
         </p>
-        <div className="mt-3 flex flex-wrap gap-1.5 text-[13px] font-bold">
+        <div className="mt-3 flex flex-wrap gap-1.5 text-[14px] font-bold">
           {c.planUrl && <a href={c.planUrl} target="_blank" rel="noopener" className="rounded-xl bg-brand-600 px-3 py-2 text-white">공고문 평면도 ↗</a>}
           <a href={`https://search.naver.com/search.naver?where=image&query=${q}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">실제 평면도 찾아보기 ↗</a>
           {c.lat && <a href={`https://map.kakao.com/link/roadview/${c.lat},${c.lng}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">로드뷰 ↗</a>}

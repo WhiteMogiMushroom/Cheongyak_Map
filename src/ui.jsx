@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
 import { PhotoRow, PlanSVG } from './plan.jsx';
+import { PAN_ICON } from './panicons.js';
 import { LINES, BUS } from './data.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -20,16 +21,18 @@ export const Icon = {
   train: p => <svg viewBox="0 0 24 24" {...p}><rect x="5.5" y="3" width="13" height="14" rx="3.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M5.5 10h13M8 21l2-4M16 21l-2-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
 };
 
+// 판정 배지: 아이콘 + 짧은 글자 (Figma "청약맵 판정 배지"와 같은 모양)
 export function PanBadge({ pan, size = 'md' }) {
-  const p = PAN[pan], word = p.label !== pan;
-  return <span className={cx('inline-flex shrink-0 items-center justify-center gap-0.5 rounded-full font-bold text-white', size === 'sm' ? 'h-5 min-w-5 px-1.5 text-[11.5px]' : 'h-6 min-w-6 px-2 text-xs')} style={{ background: p.color }}>{word ? <>{pan}<span className="font-semibold">{p.label}</span></> : pan}</span>;
+  const p = PAN[pan];
+  return <span className={cx('inline-flex shrink-0 items-center gap-1 rounded-full font-bold text-white', size === 'sm' ? 'h-6 pl-1.5 pr-2 text-[13.5px]' : 'h-7 pl-2 pr-2.5 text-[14.5px]')} style={{ background: p.color }}>
+    <svg viewBox="0 0 16 16" className={size === 'sm' ? 'size-3.5' : 'size-4'} aria-hidden="true" dangerouslySetInnerHTML={{ __html: PAN_ICON[pan] }} />{p.label}</span>;
 }
 export function Chip({ tone = 'gray', children, className }) {
   const t = { gray: 'bg-slate-100 text-slate-600', green: 'bg-green-50 text-green-700', red: 'bg-red-50 text-red-600', amber: 'bg-amber-50 text-amber-700', blue: 'bg-blue-50 text-blue-700', yellow: 'bg-asm text-amber-800' }[tone];
-  return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold', t, className)}>{children}</span>;
+  return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-[12.5px] font-semibold', t, className)}>{children}</span>;
 }
 export function Stat({ k, v, asm, className }) {
-  return <div className={cx('rounded-xl bg-slate-50 px-3 py-2', asm && 'asm', className)}><div className="text-[11px] text-slate-500">{k}</div><div className="mt-0.5 text-[15px] font-bold tracking-tight">{v}</div></div>;
+  return <div className={cx('rounded-xl bg-slate-50 px-3 py-2', asm && 'asm', className)}><div className="text-[12px] text-slate-600">{k}</div><div className="mt-0.5 text-[15px] font-bold tracking-tight">{v}</div></div>;
 }
 export const Section = ({ title, right, children }) => (
   <section className="mt-6"><div className="mb-2.5 flex items-end justify-between px-1"><h2 className="text-[17px] font-bold tracking-tight">{title}</h2>{right}</div>{children}</section>
@@ -47,25 +50,25 @@ export function KeyInfo({ c, r, big }) {
   const pa = a('price');
   const rm = roomsOf(c);
   const Box = ({ k, v, sub, tone, asm, className }) => (
-    <div className={cx('rounded-xl px-3.5 py-3', tone || 'bg-slate-50', asm && 'asm', className)}>
-      <div className={cx('text-[11.5px]', tone ? 'font-bold text-brand-600' : 'text-slate-500')}>{k}</div>
+    <div className={cx('rounded-xl px-3.5 py-3', tone || 'bg-slate-50', className)}>
+      <div className={cx('flex items-center gap-1 text-[12.5px]', tone ? 'font-bold text-brand-600' : 'text-slate-600')}>{k}{asm && <Est />}</div>
       <div className={cx('mt-0.5 font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{v}</div>
-      {sub && <div className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{sub}</div>}
+      {sub && <div className="mt-0.5 text-[12.5px] leading-snug text-slate-600">{sub}</div>}
     </div>);
-  const areaSub = <>공급 {supplyText(c)}<span className={cx('mt-0.5 block font-semibold text-slate-700', rm.asm && 'asm -mx-1 rounded px-1')}>{rm.text}{rm.asm ? ' (추정)' : ''}</span></>;
+  const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}{rm.asm && <> <Est /></>}</span></>;
   const areaBox = <Box k="전용 면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={areaSub} asm={a('size')} />;
   const live = !!c.liveFrom;
   const when = (
-    <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[12.5px]', live ? 'bg-emerald-50' : 'asm')}>
-      <span className="text-slate-500">공고</span><b>{ym(noticeOf(c))}</b><span className="text-slate-400">(접수 {md(c.apply)})</span>
+    <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[13.5px]', live ? 'bg-emerald-50' : 'bg-slate-50')}>
+      <span className="text-slate-600">공고</span><b>{ym(noticeOf(c))}</b><span className="text-slate-500">(접수 {md(c.apply)})</span>
       <span className="mx-1 h-3 w-px bg-slate-300" />
-      <span className="text-slate-500">입주</span><b>{ym(c.movein)}</b>
-      <span className={cx('ml-auto text-[11px] font-bold', live ? 'text-emerald-700' : 'text-amber-700')}>{live ? '공고 확정' : '추정 · 공고 전'}</span>
+      <span className="text-slate-600">입주</span><b>{ym(c.movein)}</b>
+      <span className="ml-auto">{live ? <span className="text-[12px] font-bold text-emerald-700">공고 확정</span> : <Est />}</span>
     </div>);
   if (!r.hasPrice) return <div className="mt-3 space-y-1.5">{big && <PhotoRow c={c} />}<div className="grid grid-cols-2 gap-1.5">{areaBox}<Box k="가격" v="해당 없음" sub={c.memo} /></div>{when}</div>;
   const Row = ({ k, v, sub, strong }) => (
     <div className="flex items-baseline gap-2 border-t border-slate-200 py-1.5 first:border-t-0">
-      <span className="text-[12.5px] text-slate-600">{k}{sub && <span className="block text-[11px] text-slate-400">{sub}</span>}</span>
+      <span className="text-[13.5px] text-slate-600">{k}{sub && <span className="block text-[12px] text-slate-500">{sub}</span>}</span>
       <b className={cx('ml-auto tracking-tight', strong ? 'text-[16px] text-brand-600' : 'text-[15px]')}>{v}</b>
     </div>);
   return (
@@ -75,8 +78,8 @@ export function KeyInfo({ c, r, big }) {
         {areaBox}
         <Box k={`① 계약금 · ${ym(c.contract)}`} v={won(r.contractCash)} sub={`보증금의 ${Math.round(r.depRatio * 100)}% · 현금`} tone="bg-brand-50 ring-2 ring-brand-500" asm={pa || c.depAsm} />
       </div>
-      <div className={cx('rounded-xl bg-slate-50 px-3.5 py-3', (pa || c.depAsm) && 'asm')}>
-        <div className="flex items-baseline"><span className="text-[11.5px] text-slate-500">보증금</span><b className={cx('ml-auto font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{won(c.dep)}</b></div>
+      <div className="rounded-xl bg-slate-50 px-3.5 py-3">
+        <div className="flex items-baseline"><span className="flex items-center gap-1 text-[12.5px] text-slate-600">보증금{(pa || c.depAsm) && <Est />}</span><b className={cx('ml-auto font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{won(c.dep)}</b></div>
         <div className="mt-1">
           <Row k="① 계약금" sub={`계약 때 · 현금 ${Math.round(r.depRatio * 100)}%`} v={won(r.contractCash)} />
           <Row k="② 최대 대출 가능" sub={`입주 때 · 보증금의 ${Math.round(r.loanRatio * 100)}% · 한도 ${won(r.loanLimit ?? r.loanAmt)}`} v={won(r.loanAmt)} />
@@ -94,23 +97,23 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
   const a = k => c.assumed?.[k];
   const rm = roomsOf(c), live = !!c.liveFrom, pa = a('price') || c.depAsm;
-  const Stat = ({ k, v, sub, asm }) => (
+  const Stat = ({ k, v, sub, asm, hi }) => (
     <div className="min-w-0">
-      <div className="flex items-center gap-1 text-[12px] text-slate-500">{k}{asm && <Est />}</div>
-      <div className="truncate text-[16px] font-extrabold tracking-tight">{v}</div>
-      {sub && <div className="truncate text-[12px] text-slate-500">{sub}</div>}
+      <div className="flex items-center gap-1 text-[13px] text-slate-600">{k}{asm && <Est />}</div>
+      <div className={cx('truncate font-extrabold tracking-tight', hi ? 'text-[18px] text-brand-600' : 'text-[16px]')}>{v}</div>
+      {sub && <div className="truncate text-[13px] text-slate-600">{sub}</div>}
     </div>);
   return (
     <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-70')} onClick={onOpen}>
       <div className="flex items-center gap-2">
         {compare !== undefined && <input type="checkbox" checked={compare} onClick={e => e.stopPropagation()} onChange={onCompare} className="size-5 shrink-0 accent-brand-600" aria-label="비교에 추가" />}
-        {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[11.5px] font-bold text-slate-400">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
+        {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[12.5px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
         <PanBadge pan={c.pan} size="sm" />
         <h3 className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{c.name}</h3>
-        {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">공고 확정</span>}
+        {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}
         <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 shrink-0 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
-      <p className="mt-1 truncate text-[13px] text-slate-600">
+      <p className="mt-1 truncate text-[14px] text-slate-600">
         📍 {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}
         {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
       </p>
@@ -118,9 +121,9 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         <div className={cx('h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200')} aria-hidden="true"><PlanSVG c={c} mini /></div>
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
           <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.beds ? `방 ${rm.beds} · 화장실 ${rm.baths}` : `원룸 · 화장실 ${rm.baths}`} asm={a('size') || rm.asm} />
-          <Stat k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
+          <Stat hi k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
           <Stat k="입주 시기" v={ym(c.movein)} asm={!live} />
-          <Stat k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)}` : null} asm={r.hasPrice && pa} />
+          <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)}` : null} asm={r.hasPrice && pa} />
         </div>
       </div>
     </Card>
@@ -128,7 +131,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
 }
 
 // 추정값 표시: 작은 "추정" 꼬리표 (배경 전체를 칠하지 않음)
-export const Est = () => <span className="rounded bg-asm px-1 text-[10.5px] font-bold leading-[15px] text-amber-800 ring-1 ring-asm-line/60">추정</span>;
+export const Est = () => <span className="rounded bg-asm px-1 text-[11.5px] font-bold leading-[15px] text-amber-800 ring-1 ring-asm-line/60">추정</span>;
 
 export function Leg({ l }) {
   if (l[0] === 'W') return <Row color="#9ca3af" dashed="dotted" icon={<Icon.walk className="size-4" />} tag="도보" title={`${l[2]}${l[2].endsWith(')') ? '' : '역'}까지 걷기`} min={l[1]} />;
@@ -141,8 +144,8 @@ function Row({ color, dashed, icon, tag, title, sub, min }) {
     <li className="relative flex items-center gap-3 py-2 pl-7">
       <span className="absolute left-[11px] top-0 h-full" style={{ borderLeft: `4px ${dashed || 'solid'} ${color}` }} />
       <span className="absolute left-0 flex size-[26px] items-center justify-center rounded-full text-white ring-2 ring-white" style={{ background: color }}>{icon}</span>
-      <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white" style={{ background: color }}>{tag}</span>
-      <span className="min-w-0 flex-1 text-[13.5px]">{title}{sub && <span className="ml-1 text-[11.5px] text-slate-400">{sub}</span>}</span>
+      <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[12px] font-bold text-white" style={{ background: color }}>{tag}</span>
+      <span className="min-w-0 flex-1 text-[14.5px]">{title}{sub && <span className="ml-1 text-[12.5px] text-slate-500">{sub}</span>}</span>
       <span className="text-sm font-bold">{min}분</span>
     </li>
   );
@@ -155,18 +158,18 @@ export function Sheet({ open, onClose, children, title }) {
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40" onClick={onClose}>
       <div className="anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3" onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
-        <div className="mb-1 flex items-center justify-between">{title ? <h2 className="text-lg font-bold">{title}</h2> : <span />}<button onClick={onClose} className="rounded-full bg-slate-100 p-1.5 text-slate-500" aria-label="닫기"><Icon.close className="size-5" /></button></div>
+        <div className="mb-1 flex items-center justify-between">{title ? <h2 className="text-lg font-bold">{title}</h2> : <span />}<button onClick={onClose} className="rounded-full bg-slate-100 p-1.5 text-slate-600" aria-label="닫기"><Icon.close className="size-5" /></button></div>
         {children}
       </div>
     </div>
   );
 }
 
-export const Seg = ({ items, value, onChange }) => (
+export const Seg = ({ items, value, onChange, label = v => v }) => (
   <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-    {items.map(v => <button key={v} onClick={() => onChange(v)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1 transition', value === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{v}</button>)}
+    {items.map(v => <button key={v} onClick={() => onChange(v)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1 transition', value === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{label(v)}</button>)}
   </div>
 );
 
-export const AsmLegend = () => <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"><span className="asm inline-block size-3.5 rounded" />노란색 = 가정·평균값</span>;
+export const AsmLegend = () => <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-600"><Est /> = 공고로 확인 안 된 값</span>;
 export { ym };

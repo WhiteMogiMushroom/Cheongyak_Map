@@ -36,17 +36,17 @@ export function BackupCard() {
     try { if (navigator.share) await navigator.share({ title: '청약맵 내 정보', url }); else { await navigator.clipboard.writeText(url); say('링크를 복사했어요'); } }
     catch (e) { if (e?.name !== 'AbortError') { prompt('이 링크를 복사해 보내세요', url); } }
   };
-  const B = ({ onClick, children, primary }) => <button type="button" onClick={onClick} className={cx('flex-1 rounded-xl py-2.5 text-[13px] font-bold', primary ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-slate-200')}>{children}</button>;
+  const B = ({ onClick, children, primary }) => <button type="button" onClick={onClick} className={cx('flex-1 rounded-xl py-2.5 text-[14px] font-bold', primary ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-slate-200')}>{children}</button>;
   return (
     <Card className="mt-3">
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">백업 · 배우자와 공유</h2>{msg && <span className="text-[12px] font-semibold text-green-600">{msg}</span>}</div>
-      <p className="mt-1 text-[12px] leading-relaxed text-slate-500">입력한 값은 이 브라우저에만 있어서, 브라우저 데이터를 지우거나 폰을 바꾸면 사라져요.</p>
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">백업 · 배우자와 공유</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
+      <p className="mt-1 text-[13px] leading-relaxed text-slate-600">입력한 값은 이 브라우저에만 있어서, 브라우저 데이터를 지우거나 폰을 바꾸면 사라져요.</p>
       <div className="mt-2.5 flex gap-1.5">
         <B onClick={download}>파일로 백업</B>
-        <label className="flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-white py-2.5 text-[13px] font-bold ring-1 ring-slate-200">복원<input type="file" accept="application/json,.json" onChange={upload} className="hidden" /></label>
+        <label className="flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-white py-2.5 text-[14px] font-bold ring-1 ring-slate-200">복원<input type="file" accept="application/json,.json" onChange={upload} className="hidden" /></label>
         <B onClick={share} primary>공유 링크</B>
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-slate-400">공유 링크에는 내 정보·계획·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공유 링크에는 내 정보·계획·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
     </Card>
   );
 }

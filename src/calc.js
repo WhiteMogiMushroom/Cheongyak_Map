@@ -5,8 +5,8 @@ export const PAN_ORDER = { '◎': 1, '○': 2, '△': 3, '후순위': 4, '참고
 export const PAN = {
   '◎': { label: '최우선', color: '#16a34a', soft: 'bg-green-50 text-green-700' },
   '○': { label: '지원', color: '#2563eb', soft: 'bg-blue-50 text-blue-700' },
-  '△': { label: '조건부', color: '#f59e0b', soft: 'bg-amber-50 text-amber-700' },
-  '후순위': { label: '후순위', color: '#9ca3af', soft: 'bg-slate-100 text-slate-600' },
+  '△': { label: '조건부', color: '#d97706', soft: 'bg-amber-50 text-amber-700' },
+  '후순위': { label: '후순위', color: '#6b7280', soft: 'bg-slate-100 text-slate-600' },
   '참고': { label: '참고', color: '#64748b', soft: 'bg-slate-100 text-slate-600' },
   '✕': { label: '제외', color: '#475569', soft: 'bg-slate-200 text-slate-600' },
 };

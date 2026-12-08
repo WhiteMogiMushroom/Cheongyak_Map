@@ -34,7 +34,7 @@ export function marketCompare(c, m) {
   return { s, own, diff: s.monthly - own, pct: (s.monthly - own) / s.monthly };
 }
 
-const SrcBadge = ({ src }) => <span className={cx('shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-bold', src === 'LH' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700')}>{src}</span>;
+const SrcBadge = ({ src }) => <span className={cx('shrink-0 rounded px-1.5 py-0.5 text-[11.5px] font-bold', src === 'LH' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700')}>{src}</span>;
 
 // ---------- 홈: 새 공고 ----------
 export function NewNotices({ open }) {
@@ -44,7 +44,7 @@ export function NewNotices({ open }) {
   const src = n.sources || {};
   const status = ['LH', 'SH'].map(k => `${k} ${src[k]?.ok ? '✓' : src[k] ? '✕' : '-'}`).join(' · ');
   return (
-    <Section title="새 공고" right={<span className="text-[11.5px] text-slate-400">자동 확인 {n.updated || '-'} · {status}</span>}>
+    <Section title="새 공고" right={<span className="text-[12.5px] text-slate-500">자동 확인 {n.updated || '-'} · {status}</span>}>
       <Card className="!p-0">
         {list.length ? <ul className="divide-y divide-slate-100">{list.map(x => {
           const cs = (x.match || []).map(m => COMPLEXES.find(c => c.id === m.id)).filter(Boolean);
@@ -52,17 +52,17 @@ export function NewNotices({ open }) {
           return <li key={x.id} className="px-4 py-3">
             <a href={x.url} target="_blank" rel="noopener" className="flex items-start gap-2">
               <SrcBadge src={x.src} />
-              <span className="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug">{x.title}{fresh && <span className="ml-1 rounded bg-red-500 px-1 text-[10px] font-bold text-white">N</span>}</span>
-              <span className="shrink-0 text-[11.5px] text-slate-400">{x.date?.slice(5).replace('-', '.')}</span>
+              <span className="min-w-0 flex-1 text-[14.5px] font-semibold leading-snug">{x.title}{fresh && <span className="ml-1 rounded bg-red-500 px-1 text-[10px] font-bold text-white">N</span>}</span>
+              <span className="shrink-0 text-[12.5px] text-slate-500">{x.date?.slice(5).replace('-', '.')}</span>
             </a>
-            {(x.close || cs.length > 0) && <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-8 text-[11.5px]">
-              {x.close && <span className={cx('rounded-full px-2 py-0.5 font-semibold', daysUntil(x.close) >= 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-400')}>{daysUntil(x.close) >= 0 ? `마감 D-${daysUntil(x.close)}` : '마감'}</span>}
+            {(x.close || cs.length > 0) && <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-8 text-[12.5px]">
+              {x.close && <span className={cx('rounded-full px-2 py-0.5 font-semibold', daysUntil(x.close) >= 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500')}>{daysUntil(x.close) >= 0 ? `마감 D-${daysUntil(x.close)}` : '마감'}</span>}
               {cs.slice(0, 4).map(c => <button key={c.id} onClick={() => open(c.id)} className="rounded-full bg-brand-50 px-2 py-0.5 font-semibold text-brand-700">{c.name}</button>)}
-              {cs.length > 4 && <span className="text-slate-400">외 {cs.length - 4}곳</span>}
+              {cs.length > 4 && <span className="text-slate-500">외 {cs.length - 4}곳</span>}
             </div>}
           </li>;
-        })}</ul> : <p className="px-4 py-3 text-[13px] text-slate-500">{n.updated ? '최근 45일 동안 관련 공고가 없어요.' : '자동 확인이 아직 한 번도 돌지 않았어요. 저장소의 update-data 작업이 처음 실행되면 채워져요.'}</p>}
-        <p className="border-t border-slate-100 px-4 py-2 text-[11px] leading-relaxed text-slate-400">LH 공고 API와 SH 공고 게시판을 매일 아침 확인해요. 단지 연결은 제목 기준이라, 정기 공고에 그 단지가 들어 있는지는 공고문에서 확인하세요.</p>
+        })}</ul> : <p className="px-4 py-3 text-[14px] text-slate-600">{n.updated ? '최근 45일 동안 관련 공고가 없어요.' : '자동 확인이 아직 한 번도 돌지 않았어요. 저장소의 update-data 작업이 처음 실행되면 채워져요.'}</p>}
+        <p className="border-t border-slate-100 px-4 py-2 text-[12px] leading-relaxed text-slate-500">LH 공고 API와 SH 공고 게시판을 매일 아침 확인해요. 단지 연결은 제목 기준이라, 정기 공고에 그 단지가 들어 있는지는 공고문에서 확인하세요.</p>
       </Card>
     </Section>
   );
@@ -78,12 +78,12 @@ export function NoticeBox({ c }) {
       <b className="text-[14px] text-emerald-900">📢 실제 공고가 올라왔어요</b>
       <ul className="mt-1.5 space-y-1.5">{list.slice(0, 4).map(x => {
         const how = x.match.find(m => m.id === c.id)?.how;
-        return <li key={x.id}><a href={x.url} target="_blank" rel="noopener" className="block text-[13px] leading-snug text-emerald-900 underline-offset-2 hover:underline">
+        return <li key={x.id}><a href={x.url} target="_blank" rel="noopener" className="block text-[14px] leading-snug text-emerald-900 underline-offset-2 hover:underline">
           <SrcBadge src={x.src} /> {x.title} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> ↗</a>
-          {how === 'program' && <span className="mt-0.5 block text-[11.5px] text-emerald-800/70">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
+          {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800/70">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
           <NoticeFacts x={x} /></li>;
       })}</ul>
-      <p className="mt-1.5 text-[11.5px] text-emerald-800/70">{c.liveFrom ? '이 공고의 임대조건·일정을 아래 계산에 자동으로 넣었어요. 그래도 최종 값은 공고문으로 확인하세요.' : '공고가 나오면 아래 추정 일정·가격 대신 공고문 값을 믿으세요.'}</p>
+      <p className="mt-1.5 text-[12.5px] text-emerald-800/70">{c.liveFrom ? '이 공고의 임대조건·일정을 아래 계산에 자동으로 넣었어요. 그래도 최종 값은 공고문으로 확인하세요.' : '공고가 나오면 아래 추정 일정·가격 대신 공고문 값을 믿으세요.'}</p>
     </div>
   );
 }
@@ -98,15 +98,15 @@ export function MarketBox({ c }) {
     <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
       <div className="flex items-baseline justify-between"><b className="text-[14px]">주변 전월세 시세와 비교</b><span className={cx('text-[15px] font-extrabold', cheaper ? 'text-green-600' : 'text-red-500')}>{cheaper ? `${pct}% 저렴` : `${pct}% 비쌈`}</span></div>
       <div className="mt-2 grid grid-cols-2 gap-1.5 text-center">
-        <div className="rounded-xl bg-white py-2 ring-1 ring-slate-200"><div className="text-[11px] text-slate-500">이 단지 (월 환산)</div><div className={cx('text-[16px] font-extrabold', c.assumed?.price && 'asm mx-auto w-fit rounded px-1')}>{fmt1(x.own)}만</div></div>
-        <div className="rounded-xl bg-white py-2 ring-1 ring-slate-200"><div className="text-[11px] text-slate-500">주변 중간값 ({x.s.n}건)</div><div className="text-[16px] font-extrabold">{fmt1(x.s.monthly)}만</div></div>
+        <div className="rounded-xl bg-white py-2 ring-1 ring-slate-200"><div className="text-[12px] text-slate-600">이 단지 (월 환산)</div><div className={cx('text-[16px] font-extrabold', c.assumed?.price && 'asm mx-auto w-fit rounded px-1')}>{fmt1(x.own)}만</div></div>
+        <div className="rounded-xl bg-white py-2 ring-1 ring-slate-200"><div className="text-[12px] text-slate-600">주변 중간값 ({x.s.n}건)</div><div className="text-[16px] font-extrabold">{fmt1(x.s.monthly)}만</div></div>
       </div>
-      <div className="mt-2 space-y-0.5 text-[12px] text-slate-600">
+      <div className="mt-2 space-y-0.5 text-[13px] text-slate-600">
         {x.s.jeonse && <p>전세 중간값 <b>{won(x.s.jeonse.dep)}</b> ({x.s.jeonse.n}건)</p>}
         {x.s.wolse && <p>월세 중간값 <b>{won(x.s.wolse.dep)} / {fmt1(x.s.wolse.rent)}만</b> ({x.s.wolse.n}건)</p>}
-        <p className="text-slate-500">{x.s.scope}{x.s.newOnly ? ' · 갱신 계약 제외' : ''} · {x.s.apts.join(', ')}</p>
+        <p className="text-slate-600">{x.s.scope}{x.s.newOnly ? ' · 갱신 계약 제외' : ''} · {x.s.apts.join(', ')}</p>
       </div>
-      <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500"><span className="asm rounded px-1">월 환산 = 월세 + 보증금 × {m.conv}% ÷ 12</span> 국토부 실거래가 {m.months} 계약 · {m.updated} 갱신. 주변 아파트는 대부분 더 크고 오래 살 수 있어 단순 비교는 참고만 하세요.</p>
+      <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-600"><span className="asm rounded px-1">월 환산 = 월세 + 보증금 × {m.conv}% ÷ 12</span> 국토부 실거래가 {m.months} 계약 · {m.updated} 갱신. 주변 아파트는 대부분 더 크고 오래 살 수 있어 단순 비교는 참고만 하세요.</p>
     </div>
   );
 }
@@ -116,8 +116,8 @@ export function StaleNote({ c }) {
   const d = ago(c.checked);
   if (!c.checked) return null;
   return d > STALE_DAYS
-    ? <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11.5px] font-semibold text-red-600">확인 {d}일 지남 · 다시 확인</span>
-    : <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11.5px] font-semibold text-slate-500">값 확인 {c.checked}</span>;
+    ? <span className="rounded-full bg-red-50 px-2 py-0.5 text-[12.5px] font-semibold text-red-600">확인 {d}일 지남 · 다시 확인</span>
+    : <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[12.5px] font-semibold text-slate-600">값 확인 {c.checked}</span>;
 }
 
 // 공고에 붙은 주택형·일정 요약 (LH 공급·상세정보 API)
@@ -125,12 +125,12 @@ export function NoticeFacts({ x }) {
   const units = (x.supply || []).filter(u => u.type || u.area);
   const d = x.detail;
   if (!units.length && !d?.sched?.length) return null;
-  return <div className="mt-1.5 rounded-lg bg-white/70 p-2 text-[11.5px] text-slate-700 ring-1 ring-emerald-100">
+  return <div className="mt-1.5 rounded-lg bg-white/70 p-2 text-[12.5px] text-slate-700 ring-1 ring-emerald-100">
     {d?.apply && <p>접수 <b>{d.apply[0]} ~ {d.apply[1]}</b>{d.win && <> · 발표 {d.win}</>}{d.contract && <> · 계약 {d.contract}</>}</p>}
     {units.length > 0 && <table className="mt-1 w-full"><tbody>{units.slice(0, 6).map((u, i) => <tr key={i} className="border-t border-emerald-50">
       <td className="py-0.5 pr-1">{u.name ? `${u.name} ` : ''}{u.type}</td><td className="text-right">{u.area ? `${u.area}㎡` : ''}</td><td className="text-right">{u.count ? `${u.count}세대` : ''}</td>
       <td className="text-right font-semibold">{u.dep != null ? `${won(u.dep)} / ${fmt1(u.rent)}만` : '공고문 참조'}</td></tr>)}</tbody></table>}
-    {units.length > 6 && <p className="text-slate-400">외 {units.length - 6}개 주택형</p>}
+    {units.length > 6 && <p className="text-slate-500">외 {units.length - 6}개 주택형</p>}
   </div>;
 }
 
@@ -142,24 +142,24 @@ export function CandidateList() {
   const list = (cd?.items || []).filter(x => !x.notice?.close || daysUntil(x.notice.close) >= -7);
   if (!list.length) return null;
   return (
-    <Section title="새 후보 제안" right={<span className="text-[11.5px] text-slate-400">목록에 없는 단지 공고</span>}>
+    <Section title="새 후보 제안" right={<span className="text-[12.5px] text-slate-500">목록에 없는 단지 공고</span>}>
       <Card className="!p-0"><ul className="divide-y divide-slate-100">{list.slice(0, 8).map(x => {
         const min = x.lat != null && main ? estimateMin([x.lat, x.lng], [main.lat, main.lng]) : null;
         const q = encodeURIComponent(x.geoAddr || `${x.name} ${x.kind || ''}`);
         return <li key={x.key} className="px-4 py-3">
           <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1"><div className="text-[14px] font-bold">{x.name} <span className="text-[12px] font-normal text-slate-500">{x.kind}</span></div>
-              <a href={x.notice.url} target="_blank" rel="noopener" className="block truncate text-[12px] text-brand-600">{x.notice.title} ↗</a></div>
-            <div className="shrink-0 text-right">{min != null ? <><div className="text-[11px] text-slate-500">{main.name}까지</div><div className="asm rounded px-1 text-[15px] font-extrabold">약 {min}분</div></> : <span className="text-[11.5px] text-slate-400">위치 모름</span>}</div>
+            <div className="min-w-0 flex-1"><div className="text-[14px] font-bold">{x.name} <span className="text-[13px] font-normal text-slate-600">{x.kind}</span></div>
+              <a href={x.notice.url} target="_blank" rel="noopener" className="block truncate text-[13px] text-brand-600">{x.notice.title} ↗</a></div>
+            <div className="shrink-0 text-right">{min != null ? <><div className="text-[12px] text-slate-600">{main.name}까지</div><div className="asm rounded px-1 text-[15px] font-extrabold">약 {min}분</div></> : <span className="text-[12.5px] text-slate-500">위치 모름</span>}</div>
           </div>
-          <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11.5px]">
-            {x.notice.close && <span className={cx('rounded-full px-2 py-0.5 font-semibold', daysUntil(x.notice.close) >= 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-400')}>{daysUntil(x.notice.close) >= 0 ? `마감 D-${daysUntil(x.notice.close)}` : '마감'}</span>}
+          <div className="mt-1.5 flex flex-wrap gap-1.5 text-[12.5px]">
+            {x.notice.close && <span className={cx('rounded-full px-2 py-0.5 font-semibold', daysUntil(x.notice.close) >= 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500')}>{daysUntil(x.notice.close) >= 0 ? `마감 D-${daysUntil(x.notice.close)}` : '마감'}</span>}
             <a href={`https://map.kakao.com/?q=${q}`} target="_blank" rel="noopener" className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">카카오맵</a>
-            {x.lat != null && <span className="text-slate-400">좌표: {x.geoAddr || x.q}</span>}
+            {x.lat != null && <span className="text-slate-500">좌표: {x.geoAddr || x.q}</span>}
           </div>
         </li>;
       })}</ul>
-      <p className="border-t border-slate-100 px-4 py-2 text-[11px] leading-relaxed text-slate-400">공고 제목·상세정보에서 단지 이름을 뽑고 OpenStreetMap으로 위치를 찾았어요. 시간은 직선거리 기준 추정이에요. 괜찮은 곳이면 src/data.js에 단지로 추가하세요.</p></Card>
+      <p className="border-t border-slate-100 px-4 py-2 text-[12px] leading-relaxed text-slate-500">공고 제목·상세정보에서 단지 이름을 뽑고 OpenStreetMap으로 위치를 찾았어요. 시간은 직선거리 기준 추정이에요. 괜찮은 곳이면 src/data.js에 단지로 추가하세요.</p></Card>
     </Section>
   );
 }
@@ -172,13 +172,13 @@ export function CalendarSubscribe() {
   const copy = () => navigator.clipboard?.writeText(base).then(() => { setMsg('복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', base));
   return (
     <Card className="mb-3">
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">📅 실제 공고 일정 구독</h2>{msg && <span className="text-[12px] font-semibold text-green-600">{msg}</span>}</div>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">관련 공고의 공고일·접수·발표·계약·마감이 휴대폰 캘린더에 자동으로 들어와요. 매일 아침 갱신되고, 마감 3일 전에 알림이 떠요.</p>
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">📅 실제 공고 일정 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">관련 공고의 공고일·접수·발표·계약·마감이 휴대폰 캘린더에 자동으로 들어와요. 매일 아침 갱신되고, 마감 3일 전에 알림이 떠요.</p>
       <div className="mt-2.5 flex gap-1.5">
-        <a href={webcal} className="flex-1 rounded-xl bg-brand-600 py-2.5 text-center text-[13px] font-bold text-white">캘린더에 구독</a>
-        <button type="button" onClick={copy} className="flex-1 rounded-xl bg-white py-2.5 text-[13px] font-bold ring-1 ring-slate-200">주소 복사</button>
+        <a href={webcal} className="flex-1 rounded-xl bg-brand-600 py-2.5 text-center text-[14px] font-bold text-white">캘린더에 구독</a>
+        <button type="button" onClick={copy} className="flex-1 rounded-xl bg-white py-2.5 text-[14px] font-bold ring-1 ring-slate-200">주소 복사</button>
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-slate-400">아이폰은 "캘린더에 구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요. 아래 달력의 추정 일정과는 별개예요.</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "캘린더에 구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요. 아래 달력의 추정 일정과는 별개예요.</p>
     </Card>
   );
 }
