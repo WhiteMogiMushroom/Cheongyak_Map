@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
-import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
+import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip } from './me.jsx';
+import { RecordCard } from './record.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { PAN_ICON } from './panicons.js';
-import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico } from './ui.jsx';
+import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks } from './ui.jsx';
 
 // ---------- 상세 ----------
 const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['info', '일정·정보']];
@@ -20,14 +21,16 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <div className="min-w-0 flex-1"><h2 className="text-xl font-bold tracking-tight">{c.name}</h2><p className="text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p></div>
         <button onClick={onFav} className={fav ? 'text-amber-400' : 'text-slate-200'} aria-label="관심"><Icon.star className="size-7" /></button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><StaleNote c={c} /></div>
+      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} /></div>
       <div className="sticky -top-3 z-10 -mx-5 mt-3 flex gap-1 border-b border-slate-200 bg-white px-5 pb-2 pt-2">
         {DTABS.map(([k, t]) => <button key={k} onClick={() => setTab(k)} className={cx('flex-1 rounded-full py-2 text-[14px] font-bold transition', tab === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600')}>{t}</button>)}
       </div>
       {tab === 'sum' && <>
         <NoticeBox c={c} />
         <KeyInfo c={c} r={r} big />
+        <QuickLinks c={c} />
         <DiagnosisCard c={c} r={r} />
+        <RecordCard c={c} />
       </>}
       {tab === 'money' && (r.hasPrice ? <>
         <MonthlyBox c={c} r={r} />
@@ -44,7 +47,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <p><b className="text-slate-900">다음 공고</b> {!c.liveFrom && /추정|사례|미정|예정/.test(c.next || '') && <Est />} {c.next}</p>
         <p><b className="text-slate-900">발전 가능성</b> {c.dev}</p>
         <p><b className="text-slate-900">메모</b> {c.memo}</p>
-        <p><b className="text-slate-900">가격 출처</b> {['가정', 'SH 평균', '단지 범위', '공고 정리값'].includes(c.priceSrc) && <Est />} {c.priceSrc}</p>
+        <p><b className="text-slate-900">가격 출처</b> {['가정', 'SH 평균', '단지 범위', '공고 정리값'].includes(c.priceSrc) && <Est />} {c.priceUrl ? <a href={c.priceUrl} target="_blank" rel="noopener" className="text-brand-600 underline-offset-2 hover:underline">{c.priceSrc} <Ico n="external" /></a> : c.priceSrc}</p>
         {c.refs?.length > 0 && <Ref refs={c.refs} />}
       </div>}
       <textarea value={memo || ''} onChange={e => setMemo(e.target.value)} placeholder="내 메모 (이 기기에만 저장)" className="mt-3 min-h-20 w-full rounded-2xl border-0 bg-white p-3 text-sm ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 focus:outline-none" />

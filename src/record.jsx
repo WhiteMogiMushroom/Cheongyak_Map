@@ -1,0 +1,98 @@
+// 내 청약 기록: 단지별로 언제 신청했고 결과가 어떻게 됐는지 (이 기기 localStorage 'cy_log', 백업·공유에 포함)
+import { useState } from 'react';
+import { COMPLEXES } from './data.js';
+import { useMe } from './me.jsx';
+import { Card, Icon, cx } from './ui.jsx';
+
+export const STAGES = [
+  ['applied', '신청함', 'bg-brand-600 text-white ring-brand-600'],
+  ['docs', '서류 제출', 'bg-brand-600 text-white ring-brand-600'],
+  ['win', '당첨', 'bg-green-500 text-white ring-green-500'],
+  ['reserve', '예비', 'bg-amber-500 text-white ring-amber-500'],
+  ['lose', '낙첨', 'bg-slate-700 text-white ring-slate-700'],
+  ['cancel', '포기·취소', 'bg-slate-400 text-white ring-slate-400'],
+];
+const ST = Object.fromEntries(STAGES.map(([k, t, c]) => [k, { t, c }]));
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+// 계획 탭의 결과(대기·당첨·예비·낙첨)와 맞춘다: 가장 최근 기록 기준
+export const planResultOf = stage => ({ win: 'win', reserve: 'reserve', lose: 'lose' })[stage] || 'wait';
+export function newEntry(cid, at = today()) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cid, at, round: '', stage: 'applied', waitNo: 0, note: '' }; }
+export function summarize(log) {
+  const n = k => log.filter(x => x.stage === k).length;
+  return { total: log.length, win: n('win'), reserve: n('reserve'), lose: n('lose'), open: log.filter(x => x.stage === 'applied' || x.stage === 'docs').length };
+}
+
+function useLogOps() {
+  const { log, setLog, plan, setPlan, setExtra } = useMe();
+  const sync = (e, list) => {
+    // 이 단지의 가장 최근 기록으로 계획 결과·예비번호를 맞춘다
+    const last = list.filter(x => x.cid === e.cid).sort((a, b) => b.at.localeCompare(a.at))[0];
+    if (last && plan.some(p => p.cid === e.cid)) setPlan(plan.map(p => p.cid === e.cid ? { ...p, result: planResultOf(last.stage) } : p));
+    if (last?.stage === 'reserve' && last.waitNo > 0) setExtra(e.cid, { waitNo: last.waitNo });
+  };
+  return {
+    log,
+    add: cid => { const e = newEntry(cid); const n = [e, ...log]; setLog(n); return e; },
+    upd: (id, v) => { const n = log.map(x => x.id === id ? { ...x, ...v } : x); setLog(n); sync(n.find(x => x.id === id), n); },
+    del: id => { if (confirm('이 기록을 지울까요?')) setLog(log.filter(x => x.id !== id)); },
+  };
+}
+
+function Entry({ e, ops, showName, open }) {
+  const c = COMPLEXES.find(x => x.id === e.cid);
+  const inp = 'rounded-lg bg-slate-50 px-2.5 py-2 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500';
+  return (
+    <li className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
+      <div className="flex items-center gap-2">
+        {showName ? <button onClick={() => open?.(e.cid)} className="min-w-0 flex-1 truncate text-left text-[14.5px] font-bold">{c?.name || e.cid}</button> : <span className="flex-1 text-[13.5px] font-semibold text-slate-600">신청 기록</span>}
+        <span className={cx('rounded-full px-2 py-0.5 text-[12.5px] font-bold', ST[e.stage]?.c)}>{ST[e.stage]?.t}{e.stage === 'reserve' && e.waitNo > 0 ? ` ${e.waitNo}번` : ''}</span>
+        <button onClick={() => ops.del(e.id)} aria-label="기록 지우기" className="-m-1 p-1 text-slate-300 hover:text-slate-500"><Icon.close className="size-4" /></button>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <label className="block"><span className="text-[12px] text-slate-500">신청일</span><input type="date" value={e.at} onChange={x => ops.upd(e.id, { at: x.target.value })} className={cx(inp, 'mt-0.5 w-full')} /></label>
+        <label className="block"><span className="text-[12px] text-slate-500">공고 회차</span><input value={e.round} placeholder="예: 2026년 2차" onChange={x => ops.upd(e.id, { round: x.target.value })} className={cx(inp, 'mt-0.5 w-full')} /></label>
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">{STAGES.map(([k, t, cls]) =>
+        <button key={k} type="button" onClick={() => ops.upd(e.id, { stage: k })} className={cx('rounded-lg py-1.5 text-[13px] font-semibold ring-1', e.stage === k ? cls : 'bg-white text-slate-600 ring-slate-200')}>{t}</button>)}</div>
+      {e.stage === 'reserve' && <label className="mt-2 flex items-center gap-2"><span className="text-[13px] text-slate-600">예비번호</span><input type="number" inputMode="numeric" min={0} value={e.waitNo || ''} placeholder="0" onChange={x => ops.upd(e.id, { waitNo: Math.max(0, +x.target.value || 0) })} className={cx(inp, 'w-24')} /><span className="text-[13px] text-slate-500">번</span></label>}
+      <input value={e.note} placeholder="메모 (접수번호, 서류 마감일 등)" onChange={x => ops.upd(e.id, { note: x.target.value })} className={cx(inp, 'mt-2 w-full')} />
+    </li>);
+}
+
+// 단지 상세: 이 단지 기록
+export function RecordCard({ c }) {
+  const ops = useLogOps();
+  const mine = ops.log.filter(x => x.cid === c.id).sort((a, b) => b.at.localeCompare(a.at));
+  return (
+    <div className="mt-4 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
+      <div className="flex items-center justify-between"><h3 className="text-[15px] font-bold">내 청약 기록</h3><button onClick={() => ops.add(c.id)} className="rounded-full bg-brand-600 px-3 py-1.5 text-[13px] font-bold text-white">+ 신청 기록</button></div>
+      {mine.length ? <ul className="mt-2.5 space-y-2">{mine.map(e => <Entry key={e.id} e={e} ops={ops} />)}</ul>
+        : <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">신청하면 기록해 두세요. 결과(당첨·예비·낙첨)를 고르면 계획 탭의 결과와 예비번호도 같이 바뀌어요.</p>}
+    </div>);
+}
+
+// 계획 탭: 전체 기록
+export function RecordList({ open }) {
+  const ops = useLogOps();
+  const [pick, setPick] = useState('');
+  const s = summarize(ops.log);
+  const list = [...ops.log].sort((a, b) => b.at.localeCompare(a.at));
+  return (
+    <Card className="mt-6">
+      <div className="flex items-baseline justify-between"><h2 className="text-[16px] font-bold">내 청약 기록</h2><span className="text-[12.5px] text-slate-500">이 기기에만 저장 · 백업에 포함</span></div>
+      {s.total > 0 && <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-center">
+        {[['신청', s.total, 'text-slate-800'], ['결과 대기', s.open, 'text-brand-600'], ['당첨', s.win, 'text-green-600'], ['예비', s.reserve, 'text-amber-600']].map(([k, v, cls]) =>
+          <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[12px] text-slate-600">{k}</div><div className={cx('text-[18px] font-extrabold', cls)}>{v}</div></div>)}
+      </div>}
+      <div className="mt-3 flex gap-1.5">
+        <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+          <option value="">신청한 단지 고르기…</option>
+          {COMPLEXES.filter(c => c.pan !== '참고').map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <button disabled={!pick} onClick={() => { ops.add(pick); setPick(''); }} className="rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white disabled:opacity-40">기록</button>
+      </div>
+      {list.length ? <ul className="mt-3 space-y-2">{list.map(e => <Entry key={e.id} e={e} ops={ops} showName open={open} />)}</ul>
+        : <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600">아직 기록이 없어요. 신청할 때마다 남겨 두면 몇 번 넣었는지, 예비번호가 몇 번인지 한눈에 볼 수 있어요.</p>}
+    </Card>);
+}

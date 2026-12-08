@@ -11,7 +11,7 @@ export function applyShareHash() {
   if (!h.startsWith('#import=')) return;
   try {
     const o = dec(h.slice(8));
-    const what = Object.keys(o).map(k => ({ profile: '내 정보', plan: '계획', extra: '공고 메모', fav: '관심 ★', memo: '메모', settings: '자금 조건', places2: '직장' }[k] || k)).join(', ');
+    const what = Object.keys(o).map(k => ({ profile: '내 정보', plan: '계획', extra: '공고 메모', fav: '관심 ★', memo: '메모', settings: '자금 조건', places2: '직장', log: '청약 기록' }[k] || k)).join(', ');
     if (confirm(`공유받은 정보(${what})로 이 기기의 값을 덮어쓸까요?`)) restore(o);
   } catch { alert('공유 링크가 깨졌어요. 다시 받아 주세요.'); }
   history.replaceState(null, '', location.pathname + location.search + '#home');
@@ -46,7 +46,7 @@ export function BackupCard() {
         <label className="flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-white py-2.5 text-[14px] font-bold ring-1 ring-slate-200">복원<input type="file" accept="application/json,.json" onChange={upload} className="hidden" /></label>
         <B onClick={share} primary>공유 링크</B>
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공유 링크에는 내 정보·계획·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공유 링크에는 내 정보·계획·청약 기록·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
     </Card>
   );
 }
