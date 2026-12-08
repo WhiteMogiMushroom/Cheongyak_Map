@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { COMPLEXES } from './data.js';
 import { routeTotal, timeOne } from './calc.js';
 import { ls, DEFAULT_PLACES, geocode, odsayRoutes, routeKey, estimateMin, membersOf } from './route.js';
-import { Card, Leg, Icon, cx } from './ui.jsx';
+import { Card, Leg, Icon, cx, Ico } from './ui.jsx';
 
 export const RouteCtx = createContext(null);
 export const useRoute = () => useContext(RouteCtx);
@@ -134,7 +134,7 @@ export function CommuteSection({ c, r }) {
       <div className={cx('mt-2 grid gap-1.5', places.length === 1 ? 'grid-cols-1' : places.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
         {places.map(x => { const on = x.id === p.id, src = r.timeSrc[x.id], v = r.via?.[x.id]; return (
           <button key={x.id} onClick={() => { setPid(x.id); setMid(null); setOi(0); setFuture(false); }} className={cx('rounded-xl px-2.5 py-2 text-left ring-1 transition', on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-slate-200')}>
-            <div className={cx('truncate text-[12px]', on ? 'text-white/80' : 'text-slate-600')}>{x.main && '★ '}{x.name}</div>
+            <div className={cx('truncate text-[12px]', on ? 'text-white/80' : 'text-slate-600')}>{x.main && <Ico n="star" className="mr-0.5 text-amber-400" />}{x.name}</div>
             <div className="text-base font-bold"><span className={cx('rounded', src === 'est' && !on && 'asm px-1')}>{r.times[x.id] ?? '-'}분</span>{src === 'est' && <span className="ml-1 text-[11.5px] font-medium opacity-70">추정</span>}</div>
             {x.members && v && <div className={cx('truncate text-[12px]', on ? 'text-white/80' : 'text-slate-600')}>→ {v.name}</div>}</button>); })}
       </div>
@@ -142,8 +142,8 @@ export function CommuteSection({ c, r }) {
         <span className="text-slate-600">역별</span>
         {mem.map(x => { const t = timeOne(c, x, cache), on = x.id === m.id, best = x.id === r.via?.[p.id]?.id; return (
           <button key={x.id} onClick={() => { setMid(x.id); setOi(0); setFuture(false); }} className={cx('rounded-full px-2.5 py-1 font-semibold ring-1', on ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200')}>
-            {x.name.replace('역', '')} {t.min ?? '-'}분{t.src === 'est' ? '(추정)' : ''}{best && ' ✓'}</button>); })}
-        <span className="text-[12px] text-slate-500">✓ 가장 빠름</span>
+            {x.name.replace('역', '')} {t.min ?? '-'}분{t.src === 'est' ? '(추정)' : ''}{best && <Ico n="check" className="ml-0.5" />}</button>); })}
+        <span className="text-[12px] text-slate-500"><Ico n="check" /> 가장 빠름</span>
       </div>}
 
       {opts?.length > 0 && !isFut && <>

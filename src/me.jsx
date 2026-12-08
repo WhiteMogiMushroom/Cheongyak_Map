@@ -3,10 +3,10 @@ import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
 import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff } from './elig.js';
-import { Card, Icon, cx } from './ui.jsx';
+import { Card, Icon, cx, Ico } from './ui.jsx';
 
 export const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.filter(Boolean).map(([t, u]) =>
-  <a key={u + t} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-600">{t} ↗</a>)}</span>;
+  <a key={u + t} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-600">{t} <Ico n="external" className="size-3" /></a>)}</span>;
 
 // ---------- 상태 (모두 이 기기 localStorage) ----------
 export const MeCtx = createContext(null);
@@ -112,7 +112,7 @@ export function KidScenario() {
   const t = ok => ok === true ? '가능' : ok === false ? '미달' : '미정';
   return (
     <Card className="mt-3">
-      <button type="button" onClick={() => setOn(!on)} className="flex w-full items-center justify-between text-left"><h2 className="text-[15px] font-bold">👶 아이가 생기면?</h2><span className="text-[13.5px] font-semibold text-brand-600">{on ? '접기' : '비교해 보기'}</span></button>
+      <button type="button" onClick={() => setOn(!on)} className="flex w-full items-center justify-between text-left"><h2 className="text-[15px] font-bold"><Ico n="baby" className="text-brand-600" /> 아이가 생기면?</h2><span className="text-[13.5px] font-semibold text-brand-600">{on ? '접기' : '비교해 보기'}</span></button>
       {on && d && <div className="mt-2 space-y-2 text-[14px]">
         <p className="text-slate-600">지금 정보에서 자녀 {P.kids || 0}명 → {d.P2.kids}명(신생아)으로 바꿔 계산했어요.</p>
         <div className="grid grid-cols-2 gap-1.5">
@@ -165,7 +165,7 @@ export function DiagnosisCard({ c, r }) {
           {v.ch.refs && <Ref refs={v.ch.refs} />}
           {v.ch.rows?.length > 0 && <details className="mt-1.5"><summary className="cursor-pointer text-[12.5px] font-semibold text-slate-600">근거 경쟁률 {v.ch.rows.length}건 보기</summary>
             <table className="mt-1 w-full text-[12.5px]"><tbody>{v.ch.rows.slice(0, 12).map((x, i) => <tr key={i} className="border-t border-slate-200"><td className="py-0.5 pr-1 text-slate-500">{x.round.replace('-', '년 ')}차</td><td className="py-0.5 pr-1">{x.name}</td><td className="py-0.5 pr-1 text-right text-slate-600">{x.size}㎡{x.wait ? ' 예비' : ''}</td><td className="py-0.5 text-right font-semibold">{x.ratio}:1</td></tr>)}</tbody></table></details>}
-          <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[12.5px] leading-relaxed text-amber-900">🎲 행복주택은 우선공급은 순위·가점, 떨어지면 일반공급 <b>추첨</b>으로 넘어가서 결국 운이 커요. 이 숫자는 "지난번에 몇 명이 몰렸나"를 보여주는 참고값일 뿐이니, 자격만 되면 일단 넣어보는 게 답이에요. 경쟁률엔 예비입주자 모집도 섞여 있어서 "당첨 또는 예비번호" 확률에 가까워요.</p>
+          <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[12.5px] leading-relaxed text-amber-900"><Ico n="dice" /> 행복주택은 우선공급은 순위·가점, 떨어지면 일반공급 <b>추첨</b>으로 넘어가서 결국 운이 커요. 이 숫자는 "지난번에 몇 명이 몰렸나"를 보여주는 참고값일 뿐이니, 자격만 되면 일단 넣어보는 게 답이에요. 경쟁률엔 예비입주자 모집도 섞여 있어서 "당첨 또는 예비번호" 확률에 가까워요.</p>
         </div>
         <details className="mt-3 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[14px] font-semibold text-slate-600">공고를 보고 정보 더 넣기 {ex.ratio || ex.units || ex.waitNo ? '· 입력됨' : ''}</summary>
@@ -264,7 +264,7 @@ export function PlanPage({ R, open }) {
                 {x.r.hasPrice && <span className="text-[12.5px] text-slate-600">계약금 {won(x.r.contractCash)} · 입주 때 {won(x.r.moveinCash)}</span>}
               </div>
               {x.state === 'blocked' && <p className="mt-2 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[13.5px] text-slate-600">앞 단계({sc.housedBy.c.name}) 당첨으로 신청하지 않아요. 계속 보려면 그 단계의 "당첨 후"를 "계속 신청"으로 바꾸세요.</p>}
-              {x.warns.map((w, j) => <p key={j} className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13.5px] text-amber-900">⚠ {w.t}{w.refs && <Ref refs={w.refs} />}</p>)}
+              {x.warns.map((w, j) => <p key={j} className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13.5px] text-amber-900"><Ico n="warning" /> {w.t}{w.refs && <Ref refs={w.refs} />}</p>)}
               <div className="mt-3 flex gap-1">{RES.map(([k, t]) =>
                 <button key={k} onClick={() => upd(x.cid, { result: k })} className={cx('flex-1 rounded-lg py-1.5 text-[13.5px] font-semibold ring-1', x.result === k ? (k === 'win' ? 'bg-green-500 text-white ring-green-500' : k === 'lose' ? 'bg-slate-700 text-white ring-slate-700' : 'bg-brand-600 text-white ring-brand-600') : 'bg-white text-slate-600 ring-slate-200')}>{t}</button>)}</div>
               {!blocked && <div className="mt-3 grid gap-1.5 text-[13.5px]">

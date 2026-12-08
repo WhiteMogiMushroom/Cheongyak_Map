@@ -2,24 +2,16 @@ import { useEffect } from 'react';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
 import { PhotoRow, PlanSVG } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
+import { ICONS } from './icons.js';
 import { LINES, BUS } from './data.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
 
-export const Icon = {
-  home: p => <svg viewBox="0 0 24 24" {...p}><path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>,
-  map: p => <svg viewBox="0 0 24 24" {...p}><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="9.5" r="2.5" fill="currentColor" /></svg>,
-  list: p => <svg viewBox="0 0 24 24" {...p}><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="4.5" cy="6" r="1.5" fill="currentColor" /><circle cx="4.5" cy="12" r="1.5" fill="currentColor" /><circle cx="4.5" cy="18" r="1.5" fill="currentColor" /></svg>,
-  cal: p => <svg viewBox="0 0 24 24" {...p}><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
-  won: p => <svg viewBox="0 0 24 24" {...p}><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7.5 9.5 9.3 15l2.7-5 2.7 5 1.8-5.5M7 12h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>,
-  star: p => <svg viewBox="0 0 24 24" {...p}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" /></svg>,
-  flag: p => <svg viewBox="0 0 24 24" {...p}><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>,
-  close: p => <svg viewBox="0 0 24 24" {...p}><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>,
-  chev: p => <svg viewBox="0 0 24 24" {...p}><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  walk: p => <svg viewBox="0 0 24 24" {...p}><circle cx="13" cy="4.5" r="2" fill="currentColor" /><path d="m10 21 2-6 3 3v3M9 11l2-3 3 1 2 3h3M11 8l-1.5 6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  bus: p => <svg viewBox="0 0 24 24" {...p}><rect x="5" y="3.5" width="14" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M5 11h14M8 18.5V21M16 18.5V21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="8.5" cy="14.8" r="1.2" fill="currentColor" /><circle cx="15.5" cy="14.8" r="1.2" fill="currentColor" /></svg>,
-  train: p => <svg viewBox="0 0 24 24" {...p}><rect x="5.5" y="3" width="13" height="14" rx="3.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M5.5 10h13M8 21l2-4M16 21l-2-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
-};
+// 아이콘: Figma에서 만든 SVG (src/icons.js)
+const mk = k => p => <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...p} dangerouslySetInnerHTML={{ __html: ICONS[k] }} />;
+export const Icon = Object.fromEntries(Object.keys(ICONS).map(k => [k, mk(k)]));
+// 글자 사이에 넣는 아이콘 (글자 크기에 맞춤)
+export const Ico = ({ n, className }) => { const I = Icon[n]; return <I className={cx('inline-block size-[1.15em] shrink-0 align-[-0.2em]', className)} />; };
 
 // 판정 배지: 아이콘 + 짧은 글자 (Figma "청약맵 판정 배지"와 같은 모양)
 export function PanBadge({ pan, size = 'md' }) {
@@ -114,7 +106,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 shrink-0 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
       <p className="mt-1 truncate text-[14px] text-slate-600">
-        📍 {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}
+        <Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}
         {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
       </p>
       <div className="mt-2.5 flex gap-3">

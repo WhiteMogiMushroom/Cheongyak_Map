@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { roomsOf, planRooms, areaOf } from './calc.js';
-import { Sheet, cx } from './ui.jsx';
+import { Sheet, cx, Ico } from './ui.jsx';
 
 // 직접 그린 예시 배치도 (실제 평면도 아님). 방 넓이 비율만 맞춘 도식.
 const FILL = { bed: '#dbeafe', live: '#fef3c7', bath: '#ccfbf1', entry: '#e2e8f0' };
@@ -32,7 +32,7 @@ function LocTile({ c }) {
       {tiles.map(([x, y]) => <img key={`${x}-${y}`} src={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} alt="" loading="lazy" draggable="false"
         className="osm-tile absolute max-w-none" style={{ width: 256, height: 256, left: `calc(50% + ${Math.round((x - fx) * 256)}px)`, top: `calc(50% + ${Math.round((y - fy) * 256)}px)` }} />)}
       <span className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600 ring-4 ring-white" />
-      <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">위치 · 로드뷰 ↗</span>
+      <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">위치 · 로드뷰 <Ico n="external" /></span>
       <span className="absolute bottom-0 right-0 bg-white/80 px-1 text-[10px] text-slate-600">© OpenStreetMap</span>
     </a>
   );
@@ -59,9 +59,9 @@ export function PhotoRow({ c }) {
           {rm.asm ? '이 단지의 실제 평면도가 아니라, 전용면적으로 흔한 방 구성을 추정해 그린 예시예요. 방 크기 비율만 대략 맞췄어요.' : '방 개수는 확인된 값이고, 그림은 넓이 비율만 맞춘 도식이에요.'} 실제 구조는 공고문의 주택형별 평면도로 확인하세요.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5 text-[14px] font-bold">
-          {c.planUrl && <a href={c.planUrl} target="_blank" rel="noopener" className="rounded-xl bg-brand-600 px-3 py-2 text-white">공고문 평면도 ↗</a>}
-          <a href={`https://search.naver.com/search.naver?where=image&query=${q}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">실제 평면도 찾아보기 ↗</a>
-          {c.lat && <a href={`https://map.kakao.com/link/roadview/${c.lat},${c.lng}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">로드뷰 ↗</a>}
+          {c.planUrl && <a href={c.planUrl} target="_blank" rel="noopener" className="rounded-xl bg-brand-600 px-3 py-2 text-white">공고문 평면도 <Ico n="external" /></a>}
+          <a href={`https://search.naver.com/search.naver?where=image&query=${q}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">실제 평면도 찾아보기 <Ico n="external" /></a>
+          {c.lat && <a href={`https://map.kakao.com/link/roadview/${c.lat},${c.lng}`} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">로드뷰 <Ico n="external" /></a>}
         </div>
       </Sheet>
     </>

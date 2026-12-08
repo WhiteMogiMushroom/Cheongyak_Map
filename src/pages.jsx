@@ -5,7 +5,8 @@ import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario } from './me.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
-import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est } from './ui.jsx';
+import { PAN_ICON } from './panicons.js';
+import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico } from './ui.jsx';
 
 // ---------- 상세 ----------
 const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['info', '일정·정보']];
@@ -74,7 +75,7 @@ export function RatioTable({ c, r }) {
         <thead><tr className="text-slate-600"><th className="py-1 text-left font-medium">대출</th><th className="text-right font-medium">대출액</th><th className="text-right font-medium">필요 현금</th><th className="text-right font-medium">월 비용</th></tr></thead>
         <tbody>{rows.map(x => { const on = Math.round(x.ratio * 100) === cur; return (
           <tr key={x.ratio} className={cx('border-t border-slate-200', on && 'font-bold text-brand-600')}>
-            <td className="py-1.5">{Math.round(x.ratio * 100)}%{on && ' ✓'}</td>
+            <td className="py-1.5">{Math.round(x.ratio * 100)}%{on && <Ico n="check" className="ml-0.5" />}</td>
             <td className={cx('text-right', pa && 'asm')}>{won(x.loanAmt)}</td>
             <td className={cx('text-right', pa && 'asm')}>{won(x.cashTotal)}</td>
             <td className={cx('text-right', pa && 'asm')}>{fmt1(x.monthly)}만</td></tr>); })}</tbody>
@@ -152,8 +153,8 @@ export function Home({ R, S, fav, cardProps, go, open }) {
         </> : <div className="text-xl font-bold">예정된 청약이 없어요</div>}
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2">
-        {[['가능', feas, 'text-green-600'], ['패스', pass, 'text-red-500'], ['관심 ★', fav.size, 'text-amber-500']].map(([k, v, c]) =>
-          <Card key={k} className="!p-3 text-center"><div className={cx('text-2xl font-extrabold', c)}>{v}</div><div className="text-[13px] text-slate-600">{k}</div></Card>)}
+        {[['가능', feas, 'text-green-600'], ['패스', pass, 'text-red-500'], [<span key="f">관심 <Ico n="star" className="text-amber-400" /></span>, fav.size, 'text-amber-500']].map(([k, v, c], i) =>
+          <Card key={i} className="!p-3 text-center"><div className={cx('text-2xl font-extrabold', c)}>{v}</div><div className="text-[13px] text-slate-600">{k}</div></Card>)}
       </div>
 
       <NewNotices open={open} />
@@ -178,7 +179,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
         <Card className="!ring-0 !shadow-none !pt-0 space-y-2 text-[14px] leading-relaxed text-slate-600">
           <AsmLegend />
           <p className="flex flex-wrap items-center gap-1">판정 <PanBadge pan="◎" size="sm" /> <PanBadge pan="○" size="sm" /> <PanBadge pan="△" size="sm" /> <PanBadge pan="후순위" size="sm" /> (후순위 = 창릉, 철도 개통 확인 후)</p>
-          <p>위치 기준(★ 기준 직장): 36㎡ 역 도보 8분·40분 / 44㎡ 12분·50분 / 55㎡ 16분·60분. 직장은 자금 탭에서 검색해 바꿀 수 있어요.</p>
+          <p>위치 기준(<Ico n="star" className="text-amber-400" /> 기준 직장): 36㎡ 역 도보 8분·40분 / 44㎡ 12분·50분 / 55㎡ 16분·60분. 직장은 자금 탭에서 검색해 바꿀 수 있어요.</p>
           <p>순위는 판정 → 기준 충족 → 월 주거비 순이에요. 월 추가 저축이 상한을 넘으면 <b className="text-red-500">패스</b>로 순위에서 빠져요.</p>
           <p>일정·시간·좌표는 추정이에요. 입력한 금액과 메모는 이 기기에만 저장돼요.</p>
         </Card>
@@ -201,11 +202,11 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   return (
     <div>
       <div className="sticky top-[57px] z-20 -mx-4 space-y-1.5 bg-slate-100/95 px-4 pb-2 pt-1 backdrop-blur">
-        <Seg items={['전체', '◎', '○', '△', '후순위', '✕']} label={v => v === '전체' ? v : `${v === '후순위' ? '' : v + ' '}${PAN[v].label}`} value={F.pan} onChange={v => set('pan', v)} />
+        <Seg items={['전체', '◎', '○', '△', '후순위', '✕']} label={v => v === '전체' ? v : <span className="inline-flex items-center gap-1"><svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PAN_ICON[v] }} />{PAN[v].label}</span>} value={F.pan} onChange={v => set('pan', v)} />
         <Seg items={['전체', '36~43㎡', '44~54㎡', '55㎡ 이상', '공공임대']} value={F.group} onChange={v => set('group', v)} />
         <div className="flex items-center gap-1.5">
           <Seg items={['전체', '가능', '패스']} value={F.feas} onChange={v => set('feas', v)} />
-          <button onClick={() => set('fav', !F.fav)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}>★</button>
+          <button onClick={() => set('fav', !F.fav)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} className="ml-auto rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option>
           </select>
@@ -242,7 +243,7 @@ export function Compare({ ids, R }) {
   const best = f => { if (!f || cs.length < 2) return null; const v = cs.map(c => f(c)).filter(x => x != null && !isNaN(x)); return v.length > 1 && new Set(v).size > 1 ? Math.min(...v) : null; };
   const Rows = ({ rows }) => rows.map(([k, f, asm, num]) => { const b = best(num); return (
     <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-[14px] text-slate-600">{k}</td>
-      {cs.map(c => { const top = b != null && num(c) === b; return <td key={c.id} className={cx('px-1.5 py-2 text-[14px] font-semibold', asm?.(c) && 'asm', top && 'text-emerald-700')}>{top && '👍 '}{String(f(c))}</td>; })}</tr>); });
+      {cs.map(c => { const top = b != null && num(c) === b; return <td key={c.id} className={cx('px-1.5 py-2 text-[14px] font-semibold', asm?.(c) && 'asm', top && 'text-emerald-700')}>{top && <Ico n="best" className="mr-0.5" />}{String(f(c))}</td>; })}</tr>); });
   return (
     <div className="overflow-x-auto">
       <table className="w-full">
@@ -254,7 +255,7 @@ export function Compare({ ids, R }) {
           <Rows rows={more} />
         </tbody>
       </table>
-      <p className="mt-3 text-[13.5px] text-slate-600">👍 = 이 줄에서 가장 좋은 값 · 노란 칸 = 추정</p>
+      <p className="mt-3 text-[13.5px] text-slate-600"><Ico n="best" className="text-emerald-700" /> = 이 줄에서 가장 좋은 값 · 노란 칸 = 추정</p>
     </div>
   );
 }

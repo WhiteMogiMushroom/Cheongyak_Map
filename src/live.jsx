@@ -5,7 +5,7 @@ import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive } from './overlay.js';
-import { Card, Section, cx } from './ui.jsx';
+import { Card, Section, cx, Ico } from './ui.jsx';
 
 export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0 });
 export const useLive = () => useContext(LiveCtx);
@@ -42,7 +42,7 @@ export function NewNotices({ open }) {
   if (!n) return null;
   const list = (n.items || []).filter(x => (x.rel || x.match?.length) && ago(x.date || x.seen) <= 45).slice(0, 6);
   const src = n.sources || {};
-  const status = ['LH', 'SH'].map(k => `${k} ${src[k]?.ok ? '✓' : src[k] ? '✕' : '-'}`).join(' · ');
+  const status = ['LH', 'SH'].map((k, i) => <span key={k}>{i ? ' · ' : ''}{k} {src[k]?.ok ? <Ico n="check" className="text-green-600" /> : src[k] ? <Ico n="close" className="text-red-500" /> : '-'}</span>);
   return (
     <Section title="새 공고" right={<span className="text-[12.5px] text-slate-500">자동 확인 {n.updated || '-'} · {status}</span>}>
       <Card className="!p-0">
@@ -75,11 +75,11 @@ export function NoticeBox({ c }) {
   if (!list.length) return null;
   return (
     <div className="mt-4 rounded-2xl bg-emerald-50 p-3.5 ring-1 ring-emerald-200">
-      <b className="text-[14px] text-emerald-900">📢 실제 공고가 올라왔어요</b>
+      <b className="text-[14px] text-emerald-900"><Ico n="notice" /> 실제 공고가 올라왔어요</b>
       <ul className="mt-1.5 space-y-1.5">{list.slice(0, 4).map(x => {
         const how = x.match.find(m => m.id === c.id)?.how;
         return <li key={x.id}><a href={x.url} target="_blank" rel="noopener" className="block text-[14px] leading-snug text-emerald-900 underline-offset-2 hover:underline">
-          <SrcBadge src={x.src} /> {x.title} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> ↗</a>
+          <SrcBadge src={x.src} /> {x.title} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
           {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800/70">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
           <NoticeFacts x={x} /></li>;
       })}</ul>
@@ -149,7 +149,7 @@ export function CandidateList() {
         return <li key={x.key} className="px-4 py-3">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1"><div className="text-[14px] font-bold">{x.name} <span className="text-[13px] font-normal text-slate-600">{x.kind}</span></div>
-              <a href={x.notice.url} target="_blank" rel="noopener" className="block truncate text-[13px] text-brand-600">{x.notice.title} ↗</a></div>
+              <a href={x.notice.url} target="_blank" rel="noopener" className="block truncate text-[13px] text-brand-600">{x.notice.title} <Ico n="external" /></a></div>
             <div className="shrink-0 text-right">{min != null ? <><div className="text-[12px] text-slate-600">{main.name}까지</div><div className="asm rounded px-1 text-[15px] font-extrabold">약 {min}분</div></> : <span className="text-[12.5px] text-slate-500">위치 모름</span>}</div>
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1.5 text-[12.5px]">
@@ -172,7 +172,7 @@ export function CalendarSubscribe() {
   const copy = () => navigator.clipboard?.writeText(base).then(() => { setMsg('복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', base));
   return (
     <Card className="mb-3">
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">📅 실제 공고 일정 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold"><Ico n="cal" className="text-brand-600" /> 실제 공고 일정 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
       <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">관련 공고의 공고일·접수·발표·계약·마감이 휴대폰 캘린더에 자동으로 들어와요. 매일 아침 갱신되고, 마감 3일 전에 알림이 떠요.</p>
       <div className="mt-2.5 flex gap-1.5">
         <a href={webcal} className="flex-1 rounded-xl bg-brand-600 py-2.5 text-center text-[14px] font-bold text-white">캘린더에 구독</a>
