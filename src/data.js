@@ -1,4 +1,4 @@
-import { PLANS, PRICES, LOCS } from './plans.js';
+import { PLANS, PRICES, LOCS, ROUND_URL, shNoticeUrl } from './plans.js';
 // 청약 후보 데이터 (공개용: 개인 정보 없음)
 // 좌표는 주소 기준 근사값(±수백 m). 시간은 노선 구조 기반 추정. 2026-12-02 기준 정리.
 // assumed: 가정·평균으로 채운 항목 → 화면에서 노란색으로 표시
@@ -213,7 +213,7 @@ const COMPLEXES = [
     } },
   { id: 'eungam', pan: '△', area: '서울 은평', name: '응암역효성해링턴플레이스', sub: '응암동 · 가좌로 334', type: 'SH 행복주택', sup: 'SH', size: 44,
     st: '응암', walk: 11, lat: 37.5960, lng: 126.9140, dep: 12720, rent: 46, ...SH1, priceSrc: '단지 실제값',
-    assumed: { size: true }, dev: '6호선 공덕 직통', memo: '도보 11분 → 44㎡ 이상일 때만 충족. 보증금 1억 2,720만 / 월 46만 단일 조건',
+    assumed: { size: true }, dev: '6호선 공덕 직통', memo: 'SH 2026년 1차 공고: 신혼부부 59형 11호 (전용 59.94㎡, 공급 83.39㎡). 59㎡라 도보 16분까지 기준 안',
     routes: {
       gongdeok: [_W(11, '응암'), _S('6', '응암', '공덕', 22, 11)],
       mapo: [_W(11, '응암'), _S('6', '응암', '공덕', 22, 11), _S('5', '공덕', '마포', 2, 1)],
@@ -478,7 +478,10 @@ for (const c of COMPLEXES) {
   const q = PRICES[c.id]; if (!q) continue;
   c.dep = q.dep; c.rent = q.rent; c.depAsm = false;
   c.priceSrc = `SH ${q.round.replace('-', '년 ')}차 공고 · ${q.type}형 ${q.tier}`;
-  if (c.assumed) delete c.assumed.price;
+  if (ROUND_URL[q.round]) c.priceUrl = shNoticeUrl(ROUND_URL[q.round]);
+  // 평면도는 없지만 공고 표에 전용·주거공용 면적이 있는 경우
+  if (q.ex && !PLANS[c.id]) { c.size = Math.floor(q.ex); c.exArea = q.ex; c.supply = Math.round((q.ex + q.co) * 100) / 100; c.planType = q.type; }
+  if (c.assumed) { delete c.assumed.price; if (q.ex) delete c.assumed.size; }
 }
 
 // 신도림 경로의 마지막 구간을 바꿔 문래·영등포 경로를 만든다.

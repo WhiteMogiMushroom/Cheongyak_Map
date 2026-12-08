@@ -4,6 +4,7 @@ import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
 import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff } from './elig.js';
 import { Card, Icon, cx, Ico } from './ui.jsx';
+import { RecordList } from './record.jsx';
 
 export const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.filter(Boolean).map(([t, u]) =>
   <a key={u + t} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-600">{t} <Ico n="external" className="size-3" /></a>)}</span>;
@@ -15,7 +16,9 @@ export function useMeState() {
   const [P, setP0] = useState(() => ({ ...PROFILE0, ...ls.get('profile', {}) }));
   const [extra, setExtra0] = useState(() => ls.get('extra', {}));
   const [plan, setPlan0] = useState(() => ls.get('plan', []));
+  const [log, setLog0] = useState(() => ls.get('log', []));
   return {
+    log, setLog: v => { setLog0(v); ls.set('log', v); },
     P, setP: v => { setP0(v); ls.set('profile', v); },
     extra, setExtra: (id, v) => setExtra0(e => { const n = { ...e, [id]: { ...(e[id] || {}), ...v } }; ls.set('extra', n); return n; }),
     plan, setPlan: v => { setPlan0(v); ls.set('plan', v); },
@@ -278,6 +281,7 @@ export function PlanPage({ R, open }) {
             </li>);
         })}
       </ol>
+      <RecordList open={open} />
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsO
 import { PhotoRow, PlanThumb } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
 import { ICONS } from './icons.js';
-import { LINES, BUS } from './data.js';
+import { LINES, BUS, STATIONS } from './data.js';
+import { VerdictChip } from './me.jsx';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -102,11 +103,12 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[12.5px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
         <PanBadge pan={c.pan} size="sm" />
         <h3 className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{c.name}</h3>
+        <VerdictChip c={c} r={r} />
         {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}
         <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 shrink-0 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
       <p className="mt-1 truncate text-[14px] text-slate-600">
-        <Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}
+        <Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}{a('walk') && '(추정)'}
         {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
       </p>
       <div className="mt-2.5 flex gap-3">
@@ -165,3 +167,16 @@ export const Seg = ({ items, value, onChange, label = v => v }) => (
 
 export const AsmLegend = () => <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-600"><Est /> = 공고로 확인 안 된 값</span>;
 export { ym };
+
+// 확인 링크: 공고문 원문, 역까지 도보 경로(카카오맵), 단지 위치
+export const walkUrl = c => { const s = STATIONS[c.st]; return c.lat && s ? `https://map.kakao.com/link/by/walk/${encodeURIComponent(c.name)},${c.lat},${c.lng}/${encodeURIComponent(c.st + '역')},${s[0]},${s[1]}` : null; };
+export function QuickLinks({ c }) {
+  const L = [
+    c.priceUrl && ['공고문 원문', c.priceUrl, c.priceSrc],
+    walkUrl(c) && [`${c.st}역까지 도보 경로`, walkUrl(c), c.assumed?.walk ? '앱의 도보 시간은 추정 · 지도로 확인' : '카카오맵'],
+  ].filter(Boolean);
+  if (!L.length) return null;
+  return <div className="mt-2 grid gap-1.5 sm:grid-cols-2">{L.map(([t, u, sub]) =>
+    <a key={u} href={u} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 hover:bg-slate-50">
+      <span className="min-w-0 flex-1"><b className="block text-[14px] text-slate-800">{t}</b><span className="block truncate text-[12.5px] text-slate-500">{sub}</span></span><Ico n="external" className="text-slate-400" /></a>)}</div>;
+}

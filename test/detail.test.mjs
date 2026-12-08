@@ -152,3 +152,18 @@ test('실제 평면도: 그림 파일이 있고 방 구성·공급면적이 확�
   }
   for (const [id, q] of Object.entries(PRICES)) { const c = COMPLEXES.find(c => c.id === id); assert.equal(c.dep, q.dep); assert.ok(!c.assumed?.price, id); }
 });
+test('공고 표의 면적·공고문 원문 링크 (응암역효성해링턴플레이스 59형)', () => {
+  const c = COMPLEXES.find(c => c.id === 'eungam');
+  assert.equal(c.dep, 13440); assert.equal(c.rent, 53.6);
+  assert.equal(c.size, 59); assert.equal(c.exArea, 59.94); assert.equal(c.supply, 83.39);
+  assert.ok(!c.assumed?.size && !c.assumed?.price);
+  assert.match(c.priceUrl, /i-sh\.co\.kr.*seq=304864$/);
+  for (const x of COMPLEXES.filter(x => /^SH \d{4}년/.test(x.priceSrc || ''))) assert.ok(x.priceUrl, x.id + ' 공고문 링크');
+});
+test('청약 기록은 백업·공유에 포함', async () => {
+  const { ALL, SHARE, collect, restore } = await import('../src/share.js');
+  assert.ok(ALL.includes('log') && SHARE.includes('log'));
+  const m = new Map(), store = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  restore({ log: [{ id: 'a', cid: 'eungam', at: '2026-12-01', stage: 'reserve', waitNo: 12 }] }, store);
+  assert.equal(collect(['log'], store).log[0].waitNo, 12);
+});

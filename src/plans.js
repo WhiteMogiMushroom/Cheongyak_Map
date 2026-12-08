@@ -3,6 +3,7 @@
 // PRICES: 모집공고 표에서 전용면적이 같은 행. dep/rent 만원, round = 공고 회차
 // LOCS: 모집공고 단지 주소, lat/lng = 그 주소를 OpenStreetMap 에서 찾은 좌표 (건물 번호까지 맞은 것만)
 export const PRICES = {
+  eungam: {"round": "2026-1", "type": "59", "tier": "신혼부부", "dep": 13440, "rent": 53.6, "ex": 59.94, "co": 23.45},
   changjeon: {"round": "2025-3", "type": "59", "tier": "신혼부부", "dep": 13600, "rent": 52.1},
   yongsancp: {"round": "2026-1", "type": "40", "tier": "신혼부부", "dep": 19760, "rent": 84.0},
   dusanweave: {"round": "2026-2", "type": "40", "tier": "신혼부부", "dep": 10960, "rent": 42.1},
@@ -95,3 +96,9 @@ export const PLANS = {
   yongsandesian: {"type": "45B", "ex": 45.64, "co": 21.73, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 드레스룸, 욕실 1"}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 효창파크뷰데시앙(효창6) (2021-09-17)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20210917114017923.pdf", "page": 6}},
   mapogrand: {"type": "39", "ex": 39.99, "co": 20.71, "rooms": {"beds": 1, "baths": 1, "layout": "거실·주방, 방 1 (그림엔 침실2로 표기), 욕실 1"}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 신촌그랑자이(대흥2) (2020-05-22)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20200522095113838.pdf", "page": 6}},
 };
+
+// SH 행복주택 모집공고 원문 (공고 게시판 글 번호). PRICES 의 round 로 찾는다
+export const ROUND_URL = {
+  '2024-2': 282652, '2025-3': 298109, '2026-1': 304864, '2026-2': 309337,
+};
+export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=${seq}`;
