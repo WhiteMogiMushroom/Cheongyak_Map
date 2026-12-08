@@ -1,3 +1,4 @@
+import { PLANS, PRICES, LOCS } from './plans.js';
 // 청약 후보 데이터 (공개용: 개인 정보 없음)
 // 좌표는 주소 기준 근사값(±수백 m). 시간은 노선 구조 기반 추정. 2026-12-02 기준 정리.
 // assumed: 가정·평균으로 채운 항목 → 화면에서 노란색으로 표시
@@ -454,6 +455,31 @@ const SOURCES = [
 // checked: 값을 마지막으로 확인한 날. 없으면 DATA_CHECKED. 90일이 지나면 화면에 "다시 확인" 표시
 const DATA_CHECKED = '2026-12-02';
 for (const c of COMPLEXES) { if (!c.sched) c.sched = 'ANY'; if (!c.checked) c.checked = DATA_CHECKED; }
+
+// 실제 평면도가 확인된 단지: 주택형·전용·공급면적·방 구성을 확인값으로 바꾼다 (추정 해제)
+for (const c of COMPLEXES) {
+  const p = PLANS[c.id]; if (!p) continue;
+  c.planImg = `assets/plans/${c.id}.jpg`;
+  c.planType = p.type;
+  c.plans = [{ label: `${p.src.label} · ${p.src.page}쪽`, url: p.src.url }];
+  c.size = Math.floor(p.ex); c.exArea = p.ex; c.supply = Math.round((p.ex + p.co) * 100) / 100;
+  c.rooms = p.rooms;
+  if (c.assumed) delete c.assumed.size;
+}
+// 모집공고에 적힌 실제 주소 (좌표는 건물 번호까지 찾은 것만 바꿈)
+for (const c of COMPLEXES) {
+  const l = LOCS[c.id]; if (!l) continue;
+  c.addr = l.addr;
+  c.sub = l.addr.replace(/^서울 /, '');
+  if (l.lat) { c.lat = l.lat; c.lng = l.lng; if (c.assumed) delete c.assumed.loc; }
+}
+// 실제 임대조건이 확인된 단지 (SH 모집공고 표)
+for (const c of COMPLEXES) {
+  const q = PRICES[c.id]; if (!q) continue;
+  c.dep = q.dep; c.rent = q.rent; c.depAsm = false;
+  c.priceSrc = `SH ${q.round.replace('-', '년 ')}차 공고 · ${q.type}형 ${q.tier}`;
+  if (c.assumed) delete c.assumed.price;
+}
 
 // 신도림 경로의 마지막 구간을 바꿔 문래·영등포 경로를 만든다.
 // 2호선: 홍대입구-합정-당산-영등포구청-문래-신도림-대림 / 1호선: 용산…신길-영등포-신도림-구로-구일-개봉

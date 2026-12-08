@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
-import { PhotoRow, PlanSVG } from './plan.jsx';
+import { PhotoRow, PlanThumb } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
 import { ICONS } from './icons.js';
 import { LINES, BUS } from './data.js';
@@ -47,8 +47,8 @@ export function KeyInfo({ c, r, big }) {
       <div className={cx('mt-0.5 font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{v}</div>
       {sub && <div className="mt-0.5 text-[12.5px] leading-snug text-slate-600">{sub}</div>}
     </div>);
-  const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}{rm.asm && <> <Est /></>}</span></>;
-  const areaBox = <Box k="전용 면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={areaSub} asm={a('size')} />;
+  const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}</span></>;
+  const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡ · ${Math.round(py(c.exArea || c.size))}평`} sub={areaSub} asm={a('size')} />;
   const live = !!c.liveFrom;
   const when = (
     <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[13.5px]', live ? 'bg-emerald-50' : 'bg-slate-50')}>
@@ -110,9 +110,9 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
       </p>
       <div className="mt-2.5 flex gap-3">
-        <div className={cx('h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200')} aria-hidden="true"><PlanSVG c={c} mini /></div>
+        <div className={cx('h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200')} aria-hidden="true"><PlanThumb c={c} mini /></div>
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
-          <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.beds ? `방 ${rm.beds} · 화장실 ${rm.baths}` : `원룸 · 화장실 ${rm.baths}`} asm={a('size') || rm.asm} />
+          <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.short} asm={a('size')} />
           <Stat hi k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
           <Stat k="입주 시기" v={ym(c.movein)} asm={!live} />
           <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)}` : null} asm={r.hasPrice && pa} />
@@ -143,12 +143,12 @@ function Row({ color, dashed, icon, tag, title, sub, min }) {
   );
 }
 
-export function Sheet({ open, onClose, children, title }) {
+export function Sheet({ open, onClose, children, title, wide }) {
   useEffect(() => { if (!open) return; const f = e => e.key === 'Escape' && onClose(); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40" onClick={onClose}>
-      <div className="anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40 lg:items-center lg:p-6" onClick={onClose}>
+      <div className={cx('anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3 lg:max-h-[88vh] lg:rounded-3xl lg:px-7 lg:pb-8', wide && 'lg:max-w-3xl')} onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
         <div className="mb-1 flex items-center justify-between">{title ? <h2 className="text-lg font-bold">{title}</h2> : <span />}<button onClick={onClose} className="rounded-full bg-slate-100 p-1.5 text-slate-600" aria-label="닫기"><Icon.close className="size-5" /></button></div>
         {children}

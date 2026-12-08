@@ -84,3 +84,31 @@ async function call(url) {
 }
 export async function fetchSupply(key, codes) { return summarizeSupply(parseLabeled(await call(lhDetailUrl(SPL_API, key, codes)))); }
 export async function fetchDetail(key, codes) { return summarizeDetail(parseLabeled(await call(lhDetailUrl(DTL_API, key, codes)))); }
+
+// ---------- 공고 페이지의 실제 평면도 (API 키 필요 없음) ----------
+// LH 청약플러스 공고 상세 페이지에 주택형별 평면도 목록(wrtancFloorplan JSON)이 들어 있다.
+// 그림 주소는 /lhapply/getFilePath.do 로 파일 번호(cmnAhflSn)를 실제 경로로 바꿔서 만든다.
+export function parseFloorplans(html) {
+  const m = html.match(/\n[ \t]*var wrtancFloorplan = JSON\.parse\('(.*?)'\);/);
+  if (!m) return [];
+  let groups; try { groups = JSON.parse(m[1]); } catch { return []; }
+  const seen = new Set(), out = [];
+  for (const g of groups) for (const x of g || []) {
+    if (!x?.cmnAhflSn || seen.has(x.cmnAhflSn) || !/평면/.test(x.lsSplInfUplFlDsCdNm || '평면')) continue;
+    seen.add(x.cmnAhflSn);
+    out.push({ type: String(x.htyNna || '').trim(), sn: x.cmnAhflSn });
+  }
+  return out;
+}
+export const lhFileUrl = r => r?.cmnAhflPth && r?.cmnPhyAhflNm ? `https://apply.lh.or.kr/upload${r.cmnAhflPth}${r.cmnPhyAhflNm}` : null;
+export async function fetchPlans(pageUrl) {
+  const html = await (await get(pageUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } }, 2)).text();
+  const list = parseFloorplans(html).slice(0, 12), out = [];
+  for (const p of list) {
+    try {
+      const r = await (await get('https://apply.lh.or.kr/lhapply/getFilePath.do', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0' }, body: `cmnAhflSn=${p.sn}` }, 2)).json();
+      const img = lhFileUrl(r); if (img) out.push({ type: p.type, img });
+    } catch { /* 한 장 실패는 건너뜀 */ }
+  }
+  return out;
+}

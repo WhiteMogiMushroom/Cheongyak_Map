@@ -125,7 +125,10 @@ export function CommuteSection({ c, r }) {
   const links = c.lat ? {
     kakao: `https://map.kakao.com/link/from/${encodeURIComponent(c.name)},${c.lat},${c.lng}/to/${encodeURIComponent(m.name)},${m.lat},${m.lng}`,
     naver: `nmap://route/public?slat=${c.lat}&slng=${c.lng}&sname=${encodeURIComponent(c.name)}&dlat=${m.lat}&dlng=${m.lng}&dname=${encodeURIComponent(m.name)}&appname=cheongyak_map`,
+    naverWeb: `https://map.naver.com/index.nhn?slng=${c.lng}&slat=${c.lat}&stext=${encodeURIComponent(c.name)}&elng=${m.lng}&elat=${m.lat}&etext=${encodeURIComponent(m.name)}&menu=route&pathType=1`,
   } : null;
+  // PC(마우스)에서는 nmap:// 앱 링크가 안 열려서 네이버지도 웹 길찾기로
+  const desktop = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const load = async () => { setLoading(true); setErr(''); try { await fetchOne(c, m); } catch (e) { setErr(e.message); } finally { setLoading(false); } };
   const isFut = future && c.future && m.id === 'gongdeok';
   return (
@@ -172,7 +175,7 @@ export function CommuteSection({ c, r }) {
       </div>}
       {links && <div className="mt-2 grid grid-cols-2 gap-1.5">
         <a href={links.kakao} target="_blank" rel="noopener" className="rounded-xl bg-[#FEE500] py-2.5 text-center text-[14.5px] font-bold text-[#191919]">카카오맵 길찾기</a>
-        <a href={links.naver} className="rounded-xl bg-[#03C75A] py-2.5 text-center text-[14.5px] font-bold text-white">네이버지도 앱</a>
+        <a href={desktop ? links.naverWeb : links.naver} target={desktop ? '_blank' : undefined} rel="noopener" className="rounded-xl bg-[#03C75A] py-2.5 text-center text-[14.5px] font-bold text-white">{desktop ? '네이버지도 길찾기' : '네이버지도 앱'}</a>
       </div>}
     </>
   );

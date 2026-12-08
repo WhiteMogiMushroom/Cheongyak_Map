@@ -99,7 +99,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
   const [full, setFull] = useState(false);
   useEffect(() => setFull(false), [selId]);
   return (
-    <div className="relative -mx-4 -mt-4 h-[calc(100dvh-57px-68px)]">
+    <div className="relative -mx-4 -mt-4 h-[calc(100dvh-57px-68px)] lg:-mx-8 lg:-mt-6 lg:-mb-12 lg:h-[100dvh]">
       {!L && <div className="p-6 text-sm text-slate-600">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
       <div ref={box} className="h-full w-full" />
       <button onClick={() => setLegend(v => !v)} className="absolute left-3 top-3 z-[500] rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold shadow ring-1 ring-slate-200">범례 <Ico n={legend ? 'chevUp' : 'chevDown'} /></button>
@@ -114,14 +114,14 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[4px] border-dashed border-slate-400" />개통 예정 노선</div>
         <div className="mt-2 text-slate-600">점선 원 = 평형별 역 도보 기준</div>
       </div>}
-      {sel && !full && <div className="anim-up absolute inset-x-3 bottom-3 z-[600]">
+      {sel && !full && <div className="anim-up absolute inset-x-3 bottom-3 z-[600] lg:inset-x-auto lg:right-4 lg:bottom-auto lg:top-4 lg:w-[400px]">
         <div className="relative">
           <ComplexCard c={sel} r={R[sel.id]} fav={detailProps(sel).fav} onFav={detailProps(sel).onFav} onOpen={() => setFull(true)} />
           <button onClick={() => setSelId(null)} className="absolute -top-2 -right-1 rounded-full bg-slate-800 p-1 text-white shadow" aria-label="닫기"><Icon.close className="size-4" /></button>
           <button onClick={() => setFull(true)} className="mt-1.5 w-full rounded-xl bg-brand-600 py-2.5 text-[14px] font-bold text-white shadow-lg">자세히 보기 · 경로</button>
         </div>
       </div>}
-      {sel && full && <div className="anim-up absolute inset-x-0 bottom-0 z-[600] max-h-[70%] overflow-y-auto rounded-t-3xl bg-white px-4 pb-6 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,.15)]">
+      {sel && full && <div className="anim-up absolute inset-x-0 bottom-0 z-[600] max-h-[70%] overflow-y-auto rounded-t-3xl lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-4 lg:max-h-none lg:w-[460px] lg:rounded-3xl bg-white px-4 pb-6 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,.15)]">
         <div className="sticky top-0 z-10 -mx-4 flex justify-between bg-white px-4 pb-1 pt-1"><button onClick={() => setFull(false)} className="rounded-full bg-slate-100 px-2.5 py-1 text-[14px] font-bold text-slate-600"><Ico n="chevDown" /> 접기</button><div className="mx-auto h-1.5 w-10 rounded-full bg-slate-200" /><button onClick={() => setSelId(null)} className="rounded-full bg-slate-100 p-1 text-slate-600" aria-label="닫기"><Icon.close className="size-4" /></button></div>
         <Detail key={sel.id} c={sel} r={R[sel.id]} inMap {...detailProps(sel)} />
       </div>}

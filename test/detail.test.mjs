@@ -95,7 +95,7 @@ test('공고 실제값을 단지에 반영 (이름으로 이어진 단지만)', 
   const d = list.find(c => c.id === 'daebang'), h = list.find(c => c.id === 'hyochang');
   assert.equal(d.dep, 16000); assert.equal(d.size, 47); assert.equal(d.supply, 63.4); assert.equal(d.assumed.price, false);   // 46㎡에 가까운 주택형
   assert.equal(d.apply, '2026-12-08'); assert.equal(d.priceSrc, '공고 실제값 (자동)');
-  assert.equal(h.dep, 11400);                                                                     // 유형만 같은 공고는 안 바꿈
+  assert.equal(h.dep, COMPLEXES.find(c => c.id === 'hyochang').dep);                                // 유형만 같은 공고는 안 바꿈
 });
 
 test('최장 거주기간: 유형별', async () => {
@@ -116,19 +116,36 @@ test('면적: 평 환산, 공급면적 추정/실제', async () => {
   const e = areaOf({ size: 39 });
   assert.equal(e.supAsm, true); assert.equal(Math.round(e.sup), 52); assert.equal(supplyText({ size: 39 }), '약 52㎡ (16평)');
   const r = areaOf({ size: 46, supply: 63.4 });
-  assert.equal(r.supAsm, false); assert.equal(supplyText({ size: 46, supply: 63.4 }), '63㎡ (19평)');
+  assert.equal(r.supAsm, false); assert.equal(supplyText({ size: 46, supply: 63.4 }), '63.4㎡ (19평)');
 });
 
-test('방 구성: 면적으로 추정, 단지 값 우선, 배치도 면적 합 = 전용', async () => {
-  const { roomsOf, planRooms } = await import('../src/calc.js');
-  assert.equal(roomsOf({ size: 39 }).text, '주방·거실, 방 2, 화장실 1');
-  assert.equal(roomsOf({ size: 39 }).asm, true);
-  assert.equal(roomsOf({ size: 59 }).text, '주방·거실, 방 3, 화장실 2');
-  assert.equal(roomsOf({ size: 20 }).text, '원룸(주방 일체), 화장실 1');
-  const r = roomsOf({ size: 39, rooms: { beds: 1, baths: 1 } });
-  assert.equal(r.beds, 1); assert.equal(r.asm, false);
-  for (const s of [20, 36, 44, 59]) {
-    const p = planRooms({ size: s }), tot = [...p.top, ...p.bottom].reduce((t, x) => t + x.a, 0);
-    assert.ok(Math.abs(tot - s) < 1, `${s}㎡ → ${tot}`);
+test('방 구성: 실제 평면도 값만, 없으면 도면 확인 전 (추정 안 함)', async () => {
+  const { roomsOf } = await import('../src/calc.js');
+  assert.equal(roomsOf({ size: 39 }).known, false);
+  assert.equal(roomsOf({ size: 39 }).text, '도면 확인 전');
+  const r = roomsOf({ size: 39, rooms: { beds: 2, baths: 1 } });
+  assert.equal(r.text, '주방·거실, 방 2, 화장실 1'); assert.equal(r.known, true);
+  assert.equal(roomsOf({ size: 26, rooms: { beds: 0, baths: 1 } }).short, '원룸 · 화장실 1');
+});
+
+test('LH 공고 페이지 평면도 목록 읽기 + 단지에 붙이기', async () => {
+  const { parseFloorplans, lhFileUrl } = await import('../scripts/lh-detail.mjs');
+  const html = `<script>\n// \tvar wrtancFloorplan = JSON.parse('[[]]');\n\tvar wrtancFloorplan = JSON.parse('[[{"htyNna":"16형(대학생)","cmnAhflSn":26401697,"lsSplInfUplFlDsCdNm":"평면도"},{"htyNna":"16형(청년)","cmnAhflSn":26401697,"lsSplInfUplFlDsCdNm":"평면도"}],[{"htyNna":"36형(신혼부부)","cmnAhflSn":26398695,"lsSplInfUplFlDsCdNm":"평면도"}]]');`;
+  assert.deepEqual(parseFloorplans(html), [{ type: '16형(대학생)', sn: 26401697 }, { type: '36형(신혼부부)', sn: 26398695 }]);
+  assert.deepEqual(parseFloorplans('<html>'), []);
+  assert.equal(lhFileUrl({ cmnAhflPth: '/Files/upload_dec/2016/', cmnPhyAhflNm: 'a.jpg' }), 'https://apply.lh.or.kr/upload/Files/upload_dec/2016/a.jpg');
+  const c = { id: 'z', size: 36, dep: 1, rent: 1, contract: '2027-01-01', apply: '2026-12-01', movein: '2027-03-01' };
+  applyLive({ items: [{ id: 'L', title: 't', url: 'u', match: [{ id: 'z', how: 'name' }], plans: [{ type: '16형(청년)', img: 'a' }, { type: '36형(신혼부부)', img: 'b' }] }] }, [c]);
+  assert.equal(c.planImg, 'b'); assert.equal(c.planType, '36');
+});
+
+test('실제 평면도: 그림 파일이 있고 방 구성·공급면적이 확인값', async () => {
+  const fs = await import('node:fs');
+  const { PLANS, PRICES } = await import('../src/plans.js');
+  for (const [id, p] of Object.entries(PLANS)) {
+    assert.ok(fs.existsSync(new URL(`../assets/plans/${id}.jpg`, import.meta.url)), id);
+    const c = COMPLEXES.find(c => c.id === id); assert.ok(c, id);
+    assert.equal(c.planImg, `assets/plans/${id}.jpg`); assert.ok(c.rooms && c.supply > c.exArea, id); assert.ok(!c.assumed?.size, id);
   }
+  for (const [id, q] of Object.entries(PRICES)) { const c = COMPLEXES.find(c => c.id === id); assert.equal(c.dep, q.dep); assert.ok(!c.assumed?.price, id); }
 });

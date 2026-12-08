@@ -6,7 +6,7 @@
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-notices.mjs --dry
 import fs from 'fs'; import path from 'path';
 import { dataDir, readJSON, writeJSON, ymd, today, loadComplexes, get } from './lib.mjs';
-import { fetchSupply, fetchDetail, CODE_KEYS } from './lh-detail.mjs';
+import { fetchSupply, fetchDetail, fetchPlans, CODE_KEYS } from './lh-detail.mjs';
 import { notify } from './notify.mjs';
 
 const OUT = path.join(dataDir, 'notices.json');
@@ -159,8 +159,14 @@ export function enrichTargets(items, now) {
   return items.filter(x => x.src === 'LH' && x.codes?.PAN_ID && (x.rel || x.match?.length) && (!x.close || x.close >= now) && old(x.enrichedAt)).slice(0, 12);
 }
 async function enrich(items, now) {
+  if (FIX) return;
+  // 실제 평면도: 공고 페이지에서 바로 (키 필요 없음)
+  for (const x of items.filter(x => x.src === 'LH' && x.url && (x.rel || x.match?.length) && !x.plans).slice(0, 12)) {
+    try { x.plans = await fetchPlans(x.url); console.log(`  평면도 ${x.title.slice(0, 30)}: ${x.plans.length}장`); }
+    catch (e) { console.warn('  평면도 실패', x.title.slice(0, 30), e.message); }
+  }
   const key = process.env.LH_API_KEY;
-  if (!key || FIX) return;
+  if (!key) return;
   const stop = { spl: null, dtl: null };
   for (const x of enrichTargets(items, now)) {
     for (const [k, fn, field] of [['spl', fetchSupply, 'supply'], ['dtl', fetchDetail, 'detail']]) {
