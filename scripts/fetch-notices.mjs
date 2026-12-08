@@ -154,9 +154,10 @@ export function alertsFor(prev, added) {
 
 // ---------- LH 공급·상세정보 붙이기 ----------
 // 관련 공고(또는 관심 단지와 이어진 공고) 중 아직 안 붙였거나 7일 지난 것, 마감 전인 것만. 한 번에 최대 12건
+// 지난번에 실패(승인 전 403 등)했으면 다음 날 바로 다시
 export function enrichTargets(items, now) {
-  const old = d => !d || (Date.parse(now) - Date.parse(d)) / 864e5 >= 7;
-  return items.filter(x => x.src === 'LH' && x.codes?.PAN_ID && (x.rel || x.match?.length) && (!x.close || x.close >= now) && old(x.enrichedAt)).slice(0, 12);
+  const old = x => !x.enrichedAt || (Date.parse(now) - Date.parse(x.enrichedAt)) / 864e5 >= (x.supplyErr || x.detailErr ? 1 : 7);
+  return items.filter(x => x.src === 'LH' && x.codes?.PAN_ID && (x.rel || x.match?.length) && (!x.close || x.close >= now) && old(x)).slice(0, 12);
 }
 async function enrich(items, now) {
   if (FIX) return;

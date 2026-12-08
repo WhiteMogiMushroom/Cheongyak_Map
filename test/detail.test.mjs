@@ -50,10 +50,13 @@ test('마감 3일 전 알림은 한 번만, 경쟁률 게시 감지', () => {
   assert.ok(isComp({ title: 'SH 2026년 3차 행복주택 최종 청약 경쟁률 게시' }));
   assert.ok(!isComp({ title: '2026년 3차 행복주택 입주자 모집 공고' }));
 });
-test('상세정보는 관련 LH 공고만, 마감 전, 7일마다', () => {
+test('상세정보는 관련 LH 공고만, 마감 전, 7일마다 (실패했으면 다음 날)', () => {
   const base = { src: 'LH', codes: { PAN_ID: '1' }, rel: true, close: '2026-12-20' };
   const xs = [base, { ...base, close: '2026-12-01' }, { ...base, enrichedAt: '2026-12-05' }, { ...base, enrichedAt: '2026-11-20' }, { ...base, src: 'SH' }, { ...base, rel: false }];
   assert.equal(enrichTargets(xs, '2026-12-07').length, 2);
+  const err = { ...base, enrichedAt: '2026-12-07', supplyErr: 'HTTP 403' };
+  assert.equal(enrichTargets([err], '2026-12-07').length, 0);
+  assert.equal(enrichTargets([err], '2026-12-08').length, 1);
 });
 test('디스코드 메시지: 10개씩 나눔, 관심 단지 표시', () => {
   const x = i => ({ src: 'LH', title: `공고 ${i}`, url: 'https://apply.lh.or.kr/x', date: '2026-12-01', close: '2026-12-10', match: [{ id: 'daebang', how: 'name' }], supply: [{ type: '36A', area: 36.95, count: 20, dep: 13520, rent: 54.1 }] });
