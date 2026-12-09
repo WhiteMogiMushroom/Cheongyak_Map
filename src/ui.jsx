@@ -79,7 +79,7 @@ export function KeyInfo({ c, r, big }) {
           <Row k="③ 잔액 (내 현금)" sub={r.furn > 0 ? `입주 때 · 가구·이사 ${won(r.furn)} 별도` : '입주 때 · 잔금 중 대출 외'} v={r.balanceCash > 0 ? won(r.balanceCash) : '0원'} strong />
         </div>
       </div>
-      <Box k="월 주거비 (이자 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)}만 + 이자 ${fmt1(r.interest)}만`} asm={pa} />
+      <Box k="월 주거비 (이자·관리비 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)} + 관리비 ${fmt1(r.mgmt)}만${c.mgmtAsm ? '(추정)' : ''}`} asm={pa} />
       {when}
     </div>
   );
@@ -117,7 +117,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
           <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.short} asm={a('size')} />
           <Stat hi k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
           <Stat k="입주 시기" v={ym(c.movein)} asm={!live} />
-          <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)}` : null} asm={r.hasPrice && pa} />
+          <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)} + 관리비 ${fmt1(r.mgmt)}` : null} asm={r.hasPrice && pa} />
         </div>
       </div>
     </Card>
