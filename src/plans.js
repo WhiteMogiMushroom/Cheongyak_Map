@@ -71,6 +71,8 @@ export const LOCS = {
 export const PLANS = {
   samsong10: {"type": "36A", "ex": 36.95, "co": 18.34, "rooms": {"beds": 1, "baths": 1, "layout": "주방·거실, 침실 1, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양삼송10 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 11}},
   samsong11: {"type": "36A", "ex": 36.7, "co": 20.93, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양삼송11 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 18}},
+  daebang: {"type": "55AH", "ex": 55.99, "co": 25.042, "rooms": {"beds": 2, "baths": 2, "layout": "거실, 주방·식당, 침실 2 + 알파룸, 드레스룸, 욕실 2"}, "src": {"label": "LH 팸플릿 · 서울대방 신혼희망타운 행복주택 (2026.6.29 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020297&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026", "page": 12}},
+  cr_a4: {"type": "55B", "ex": 55.79, "co": 24.5772, "rooms": {"beds": 2, "baths": 2, "layout": "거실, 주방·식당, 침실 2 + 알파룸, 드레스룸, 욕실 2, 다용도실"}, "src": {"label": "LH 팸플릿 · 고양창릉 A-4BL 신혼희망타운 행복주택 (2026.6.16 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020139&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026", "page": 16}},
   jichuk3: {"type": "36A", "ex": 36.63, "co": 20.31, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양지축3 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 16}},
   jichuk4: {"type": "36A", "ex": 36.76, "co": 16.64, "rooms": {"beds": 1, "baths": 1, "layout": "주방, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양지축4 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 9}},
   haengsin12: {"type": "36A", "ex": 36.25, "co": 21.25, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양행신12 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 18}},
@@ -123,6 +125,7 @@ export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1
 //  ext   : 확장형(일부 발코니를 이미 방으로 넓혀 전용에 붙인 집) — 남은 발코니만 셈
 export const SVC_SRC = 'LH 단지 팸플릿 발코니면적 표 · SH 팸플릿 평면도 치수로 계산';
 export const SVC = {
+  daebang: [29.40, 'lh'], cr_a4: [26.91, 'lh'],
   samsong10: [9.90, 'lh'], samsong11: [7.20, 'lh'], jichuk3: [7.25, 'lh'], jichuk4: [7.34, 'lh'], haengsin12: [7.13, 'lh'], hyangdong4: [7.17, 'lh'],
   hongje: [12.4, 'calc', 1], yeonhui: [9.7, 'calc', 1], eungam: [7.1, 'calc', 1], hyochang: [7.4, 'calc'], changjeon: [8.2, 'calc'],
   sinchonsup: [7.4, 'calc', 1], mapoxi3: [7.1, 'calc'], dangsan: [10.6, 'calc', 1], crosscity: [7.4, 'calc'], yongsancp: [3.8, 'calc', 1],

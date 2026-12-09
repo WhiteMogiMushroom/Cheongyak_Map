@@ -216,6 +216,9 @@ test('서비스(발코니) 면적: 평면도 있는 단지는 모두 값, LH는 
   assert.equal(svcText(ss11), '+7.2'); assert.match(svcNote(ss11), /LH 팸플릿/);
   const dmc = COMPLEXES.find(c => c.id === 'dmccxi');
   assert.equal(svcText(dmc), '+약 7.5'); assert.match(svcNote(dmc), /계산/);
+  const db = COMPLEXES.find(c => c.id === 'daebang');
+  assert.equal(svcText(db), '+29.4'); assert.equal(db.dep, 22320); assert.ok(!db.assumed?.price && !db.assumed?.size);
+  assert.equal(svcText(COMPLEXES.find(c => c.id === 'cr_a4')), '+26.91');
   const none = COMPLEXES.find(c => !c.planImg);
   assert.equal(svcText(none), null); assert.match(svcNote(none), /확인 전/);
 });
