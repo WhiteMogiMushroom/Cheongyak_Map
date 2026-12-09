@@ -206,3 +206,16 @@ test('서류 체크리스트: 예비신혼은 혼인 예정 서류, 자녀 있�
   assert.ok(pre.includes('marriage2') && !pre.includes('marriage') && !pre.includes('birth'));
   assert.ok(mar.includes('marriage') && mar.includes('birth') && !mar.includes('marriage2'));
 });
+
+test('서비스(발코니) 면적: 평면도 있는 단지는 모두 값, LH는 팸플릿 실제값, SH는 계산값(추정)', async () => {
+  const { svcText, svcNote } = await import('../src/calc.js');
+  const withPlan = COMPLEXES.filter(c => c.planImg);
+  assert.ok(withPlan.length >= 39);
+  for (const c of withPlan) { assert.ok(c.svc && c.svc.a > 2 && c.svc.a < 30, c.id); }
+  const ss11 = COMPLEXES.find(c => c.id === 'samsong11');
+  assert.equal(svcText(ss11), '+7.2'); assert.match(svcNote(ss11), /LH 팸플릿/);
+  const dmc = COMPLEXES.find(c => c.id === 'dmccxi');
+  assert.equal(svcText(dmc), '+약 7.5'); assert.match(svcNote(dmc), /계산/);
+  const none = COMPLEXES.find(c => !c.planImg);
+  assert.equal(svcText(none), null); assert.match(svcNote(none), /확인 전/);
+});

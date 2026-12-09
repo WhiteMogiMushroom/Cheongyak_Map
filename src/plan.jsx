@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { roomsOf, areaOf } from './calc.js';
+import { roomsOf, areaOf, svcText } from './calc.js';
 import { Sheet, Ico } from './ui.jsx';
 
 // 실제 평면도만 보여 줌. c.planImg = 평면도 이미지 주소, c.plans = [{ label, url }] 출처 링크. 없으면 '도면 확인 전'.
@@ -55,7 +55,7 @@ export function PlanViewer({ c, onClose, onInfo, infoLabel = '출처·정보' })
   return createPortal(
     <div className="fixed inset-0 z-[1100] flex flex-col bg-white" role="dialog" aria-label="평면도 크게 보기" onClick={e => e.stopPropagation()}>
       <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))]">
-        <div className="min-w-0 flex-1"><div className="truncate text-[15px] font-bold">{c.name}</div><div className="truncate text-[13px] text-slate-600">{c.planType ? c.planType + '형 · ' : ''}전용 {ar.ex}㎡ ({Math.round(ar.exPy)}평) · {rm.text}</div></div>
+        <div className="min-w-0 flex-1"><div className="truncate text-[15px] font-bold">{c.name}</div><div className="truncate text-[13px] text-slate-600">{c.planType ? c.planType + '형 · ' : ''}전용 {ar.ex}㎡ ({Math.round(ar.exPy)}평){c.svc ? <b className="text-teal-700"> {svcText(c)}</b> : ''} · {rm.text}</div></div>
         <button onClick={onClose} className="rounded-full bg-slate-100 p-2 text-slate-600" aria-label="닫기"><Ico n="close" /></button>
       </div>
       <div ref={box} className="relative min-h-0 flex-1 overflow-auto bg-white" style={{ touchAction: z > 1 ? 'pan-x pan-y' : 'none' }}

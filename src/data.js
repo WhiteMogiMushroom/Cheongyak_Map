@@ -1,4 +1,4 @@
-import { PLANS, PRICES, LOCS, ROUND_URL, shNoticeUrl } from './plans.js';
+import { PLANS, PRICES, LOCS, ROUND_URL, shNoticeUrl, SVC } from './plans.js';
 import { FEES } from './fees.js';
 // 청약 후보 데이터 (공개용: 개인 정보 없음)
 // 좌표는 주소 기준 근사값(±수백 m). 시간은 노선 구조 기반 추정. 2026-12-02 기준 정리.
@@ -514,6 +514,8 @@ for (const c of COMPLEXES) {
   c.size = Math.floor(p.ex); c.exArea = p.ex; c.supply = Math.round((p.ex + p.co) * 100) / 100;
   c.rooms = p.rooms;
   if (c.assumed) delete c.assumed.size;
+  const v = SVC[c.id];
+  if (v) c.svc = { a: v[0], real: v[1] === 'lh', ext: !!v[2] };
 }
 // 모집공고에 적힌 실제 주소 (좌표는 건물 번호까지 찾은 것만 바꿈)
 for (const c of COMPLEXES) {

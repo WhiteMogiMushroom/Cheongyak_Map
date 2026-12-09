@@ -115,3 +115,20 @@ export const ROUND_URL = {
   '2024-2': 282652, '2025-3': 298109, '2026-1': 304864, '2026-2': 309337,
 };
 export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=${seq}`;
+
+// 서비스(발코니) 면적 ㎡ — 전용면적에 안 들어가지만 실제로 쓰는 공간
+//  'lh'  : LH 단지 팸플릿 '발코니면적' 표에 적힌 실제값
+//  'calc': SH 팸플릿엔 발코니 면적이 안 적혀 있어서, 같은 평면도의 치수(발코니는 벽 바깥선 기준)로
+//          발코니·실외기실·대피공간 직사각형을 더해 계산한 값. 실제와 10% 안팎 차이 날 수 있음 → 추정 표시
+//  ext   : 확장형(일부 발코니를 이미 방으로 넓혀 전용에 붙인 집) — 남은 발코니만 셈
+export const SVC_SRC = 'LH 단지 팸플릿 발코니면적 표 · SH 팸플릿 평면도 치수로 계산';
+export const SVC = {
+  samsong10: [9.90, 'lh'], samsong11: [7.20, 'lh'], jichuk3: [7.25, 'lh'], jichuk4: [7.34, 'lh'], haengsin12: [7.13, 'lh'], hyangdong4: [7.17, 'lh'],
+  hongje: [12.4, 'calc', 1], yeonhui: [9.7, 'calc', 1], eungam: [7.1, 'calc', 1], hyochang: [7.4, 'calc'], changjeon: [8.2, 'calc'],
+  sinchonsup: [7.4, 'calc', 1], mapoxi3: [7.1, 'calc'], dangsan: [10.6, 'calc', 1], crosscity: [7.4, 'calc'], yongsancp: [3.8, 'calc', 1],
+  dmccxi: [7.5, 'calc'], dmcecoxi: [6.5, 'calc', 1], dmccipark: [24.0, 'calc'], yeomchang: [4.9, 'calc'], nokbeon: [8.8, 'calc'],
+  verahills: [11.4, 'calc', 1], singil: [11.3, 'calc'], gyeonghui: [6.8, 'calc'], sinchongrand: [9.6, 'calc'], acroriver: [7.7, 'calc'],
+  boramaesk: [10.7, 'calc'], dusanweave: [5.5, 'calc', 1], hsnokbeon: [9.4, 'calc'], gongdeoksk: [6.9, 'calc'], singilcentral: [7.2, 'calc'],
+  mokdongcentral: [8.5, 'calc'], dmclotte: [10.1, 'calc'], baekryeon: [4.3, 'calc', 1], seouluniv2: [9.2, 'calc'], wangsimni: [10.5, 'calc'],
+  mirinae: [9.0, 'calc', 1], yongsandesian: [10.5, 'calc'], mapogrand: [7.8, 'calc'],
+};
