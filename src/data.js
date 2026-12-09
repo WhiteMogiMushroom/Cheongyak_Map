@@ -310,7 +310,7 @@ const COMPLEXES = [
       mapo: [_W(5, '공덕'), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(5, '공덕'), _S('5', '공덕', '영등포구청', 12, 6), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
-  { id: 'daebang', kw: ['서울대방'], pan: '◎', area: '서울 영등포', name: '서울대방 신혼희망타운 행복주택', sub: '신길동 1280 · 대방역 인근', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+  { id: 'daebang', site: '대방', kw: ['서울대방'], pan: '◎', area: '서울 영등포', name: '서울대방 신혼희망타운 행복주택', sub: '신길동 1280 · 대방역 인근', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
     st: '대방', walk: 8, lat: 37.5085, lng: 126.9240, dep: 22320, rent: 87.42, notice: '2027-06-28', apply: '2027-07-12', contract: '2027-11-15', movein: '2027-12-15', next: 'LH 서울 행복주택 예비자 모집 (2026.6.29 공고 사례)', priceSrc: 'LH 2026.6.29 공고 · 55형 (보증금 2억 2,320만 · 월 87.4만)', priceUrl: 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020297&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026',
     assumed: { walk: true, loc: true }, dev: '1호선 영등포·신도림 2~3정거장, 5호선 신길 환승 공덕', memo: '신혼 전용 신혼희망타운 행복주택. 2026.6.29 61가구 공고(55형 단일, 입주 2027.9 예정). 다음 예비자 모집도 이 임대조건 기준',
     refs: [['서울대방 행복주택 61가구 공고 (한국경제)', 'https://www.hankyung.com/article/202607280567i'], ['서울대방 위치 신길동 1280 (LH 공고)', 'https://files-scs.pstatic.net/2025/06/04/afPeNMZo6P/서울대방신혼희망타운잔여세대입주자모집공고 (1).pdf']],
@@ -396,7 +396,7 @@ const COMPLEXES = [
     next: '수시 (물량 적음)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '신축 위주', memo: '서울 물량 적고 임대료가 시세 약 90%라 혜택 작음' },
   // 경기 북부: 고양 LH 행복주택 (2026.4.6 고양시 행복주택 예비입주자 모집공고의 실제 임대조건 · 36형 신혼부부)
-  { id: 'jichuk4', pan: '△', area: '고양 덕양', name: '고양지축 LH4단지 (지축 A-4)', sub: '오부자로 43 (지축동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.76, supply: 53.4, planType: '36',
+  { id: 'jichuk4', site: '지축4', pan: '△', area: '고양 덕양', name: '고양지축 LH4단지 (지축 A-4)', sub: '오부자로 43 (지축동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.76, supply: 53.4, planType: '36',
     st: '지축', walk: 6, lat: 37.65134, lng: 126.91462, dep: 5995, rent: 25.5, ...LHGY, priceSrc: 'LH 2026.4 고양시 공고 · 36형 신혼부부',
     assumed: { walk: true }, dev: '3호선 지축역 앞. 연신내에서 6호선 갈아타 공덕', memo: '2021.6 입주, 473호 중 36형 154호. 2026.4 모집 50명 (대기 예비자 2명). 보증금 5,995만(계약금 5%) / 월 25.5만. 도보는 직선거리 기준 추정',
     routes: {
@@ -404,7 +404,7 @@ const COMPLEXES = [
       mapo: [_W(6, '지축'), _S('3', '지축', '연신내', 5, 2), _S('6', '연신내', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(6, '지축'), _S('3', '지축', '연신내', 5, 2), _S('6', '연신내', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'jichuk3', pan: '△', area: '고양 덕양', name: '고양지축 LH3단지 (지축 A-3)', sub: '오부자로 150 (지축동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.63, supply: 56.94, planType: '36',
+  { id: 'jichuk3', site: '지축3', pan: '△', area: '고양 덕양', name: '고양지축 LH3단지 (지축 A-3)', sub: '오부자로 150 (지축동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.63, supply: 56.94, planType: '36',
     st: '지축', walk: 9, lat: 37.64462, lng: 126.91924, dep: 6127, rent: 26, ...LHGY, priceSrc: 'LH 2026.4 고양시 공고 · 36형 신혼부부',
     assumed: { walk: true }, dev: '3호선 지축역. 연신내에서 6호선 갈아타 공덕', memo: '2019.8 입주, 890호 중 36형 378호(가장 많음). 2026.4 모집 160명 (대기 예비자 2명). 보증금 6,127만 / 월 26만. 도보는 직선거리 기준 추정',
     routes: {
@@ -412,7 +412,7 @@ const COMPLEXES = [
       mapo: [_W(9, '지축'), _S('3', '지축', '연신내', 5, 2), _S('6', '연신내', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(9, '지축'), _S('3', '지축', '연신내', 5, 2), _S('6', '연신내', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'hyangdong4', pan: '△', area: '고양 덕양', name: '고양향동 LH4단지 (향동 A-4)', sub: '향기5로 65 (향동동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.11, supply: 56.76, planType: '36',
+  { id: 'hyangdong4', site: '향동4', pan: '△', area: '고양 덕양', name: '고양향동 LH4단지 (향동 A-4)', sub: '향기5로 65 (향동동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.11, supply: 56.76, planType: '36',
     st: 'DMC', walk: 18, walkMode: '버스', lat: 37.60486, lng: 126.89466, dep: 5933, rent: 25.2, ...LHGY, priceSrc: 'LH 2026.4 고양시 공고 · 36형 신혼부부',
     assumed: { walk: true }, dev: '버스로 DMC역 → 경의중앙선 공덕 직통. 고양은평선(2031 목표) 향동 정거장 예정', memo: '2020.9 입주, 498호 중 36형 170호(A~D). 2026.4 모집 60명 (대기 예비자 1명). 보증금 5,933만 / 월 25.2만(36B 기준, 형별 차이 ±0.3만). 역이 없어 버스 시간은 추정',
     routes: {
@@ -420,7 +420,7 @@ const COMPLEXES = [
       mapo: [_B('간선', '간선버스(노선 확인)', '@', 'DMC', 18), _S('K', 'DMC', '공덕', 9, 4), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_B('간선', '간선버스(노선 확인)', '@', 'DMC', 18), _S('K', 'DMC', '홍대입구', 5, 2), _S('2', '홍대입구', '신도림', 11, 5)],
     } },
-  { id: 'samsong10', pan: '후순위', area: '고양 덕양', name: '고양삼송 LH10단지 (원흥마을10)', sub: '원흥1로 31 (원흥동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.95, supply: 55.29, planType: '36A',
+  { id: 'samsong10', site: '삼송10', pan: '후순위', area: '고양 덕양', name: '고양삼송 LH10단지 (원흥마을10)', sub: '원흥1로 31 (원흥동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.95, supply: 55.29, planType: '36A',
     st: '원흥', walk: 11, lat: 37.64879, lng: 126.86591, dep: 6031, rent: 25.6, ...LHGY, priceSrc: 'LH 2026.4 고양시 공고 · 36형 신혼부부',
     assumed: { walk: true }, dev: '3호선 원흥역. 창릉 GTX·고양은평선 생기면 개선', memo: '2022.3 입주, 777호 중 36형 100호. 2026.4 모집 20명 (대기 예비자 1명). 보증금 6,031만 / 월 25.6만. 36㎡라 도보 8분 기준을 넘어 후순위',
     routes: {
@@ -428,7 +428,7 @@ const COMPLEXES = [
       mapo: [_W(11, '원흥'), _S('3', '원흥', '연신내', 8, 4), _S('6', '연신내', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(11, '원흥'), _S('3', '원흥', '연신내', 8, 4), _S('6', '연신내', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     } },
-  { id: 'samsong11', pan: '후순위', area: '고양 덕양', name: '고양삼송 LH11단지 (원흥마을11)', sub: '원흥1로 25 (원흥동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.7, supply: 57.63, planType: '36',
+  { id: 'samsong11', site: '삼송11', pan: '후순위', area: '고양 덕양', name: '고양삼송 LH11단지 (원흥마을11)', sub: '원흥1로 25 (원흥동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.7, supply: 57.63, planType: '36',
     st: '원흥', walk: 12, lat: 37.64841, lng: 126.86445, dep: 5152, rent: 21.9, ...LHGY, priceSrc: 'LH 2026.4 고양시 공고 · 36형 신혼부부',
     assumed: { walk: true }, dev: '3호선 원흥역. 이 중 가장 저렴', memo: '2016.12 입주, 832호 중 36형 236호. 2026.4 모집 30명인데 대기 예비자 22명이라 차례가 늦을 수 있음. 보증금 5,152만 / 월 21.9만',
     routes: {
@@ -437,7 +437,7 @@ const COMPLEXES = [
       sindorim: [_W(12, '원흥'), _S('3', '원흥', '연신내', 8, 4), _S('6', '연신내', '합정', 22, 11), _S('2', '합정', '신도림', 9, 4)],
     } },
   // 후순위: 창릉
-  { id: 'cr_a4', kw: ['창릉A-4', '창릉A4'], pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+  { id: 'cr_a4', site: 'A-4', kw: ['창릉A-4', '창릉A4'], pan: '후순위', area: '고양 덕양', name: '고양창릉 A-4 행복주택 (예비자)', sub: '창릉지구', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
     st: '원흥', walk: 12, walkMode: '버스', lat: 37.6390, lng: 126.8860, dep: 15240, rent: 63.5, apply: '2028-03-15', contract: '2028-05-01', movein: '2028-06-01', sched: 'LH_A4W',
     next: '입주(2028.1) 후 예비자 모집 (추정)', priceSrc: '공고 실제값', assumed: { loc: true },
     dev: 'GTX-A 창릉역 2030, 고양은평선 2031 목표. 개통 후 공덕 약 35~40분', memo: '후순위: 입주 후 약 3년 버스 출퇴근. 철도 일정 확인 후 판단',
@@ -470,7 +470,7 @@ const COMPLEXES = [
     st: '원흥', walk: 15, walkMode: '버스', lat: 37.6370, lng: 126.8920, dep: null, rent: null, apply: '2026-12-20', contract: '2027-03-01', movein: '2029-01-01',
     next: '2026년 12월 공고', priceSrc: '해당 없음', assumed: { loc: true }, dev: '분양 경쟁률 높음', memo: '임대가 아님. 내 집 마련 목적 아니면 패스',
     routes: null },
-  { id: 'haengsin12', pan: '✕', area: '고양 덕양', name: '고양행신 LH12단지 (서정마을12)', sub: '서정마을2로 17 (행신동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.25, supply: 57.5, planType: '36A',
+  { id: 'haengsin12', site: '행신12', pan: '✕', area: '고양 덕양', name: '고양행신 LH12단지 (서정마을12)', sub: '서정마을2로 17 (행신동)', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.25, supply: 57.5, planType: '36A',
     st: '행신', walk: 20, lat: 37.61849, lng: 126.84691, dep: 5924, rent: 25.2, ...LHGY, priceSrc: 'LH 2026.4 고양시 공고 · 36형 신혼부부',
     assumed: { walk: true }, dev: '공덕 직통 노선이지만 역에서 멂', memo: '2019.2 입주, 276호 중 36형 104호 (대기 예비자 16명). 보증금 5,924만 / 월 25.2만. 행신역까지 직선 1.3km라 도보 약 20분 → 36㎡ 기준(8분) 미달로 제외',
     routes: {

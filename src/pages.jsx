@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
-import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
+import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2 } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip } from './me.jsx';
 import { RecordCard } from './record.jsx';
 import { NearbyCard } from './nearbyui.jsx';
+import { CompCard, compText, latestComp } from './compui.jsx';
+import { AptCard, builtText, parkText, parkPer } from './aptui.jsx';
+import { APT } from './apt.js';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { PAN_ICON } from './panicons.js';
@@ -31,6 +34,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <KeyInfo c={c} r={r} big />
         <QuickLinks c={c} />
         <DiagnosisCard c={c} r={r} />
+        <CompCard c={c} />
         <RecordCard c={c} />
       </>}
       {tab === 'money' && (r.hasPrice ? <>
@@ -41,6 +45,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       </> : <p className="mt-4 text-[14px] text-slate-600">가격 정보가 없는 후보예요.</p>)}
       {tab === 'way' && <CommuteSection c={c} r={r} />}
       {tab === 'near' && <NearbyCard c={c} />}
+      {tab === 'info' && <AptCard c={c} />}
       {tab === 'info' && <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-[14px] leading-relaxed text-slate-700">
         <p><b className="text-slate-900">{c.liveFrom ? '일정(공고)' : '일정'}</b> {!c.liveFrom && <Est />} 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
         {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[14px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[14.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
@@ -104,6 +109,7 @@ export function MonthlyBox({ c, r }) {
       <div className="mt-2 grid grid-cols-3 gap-1.5 text-[14px]">
         {parts.map(p => <div key={p[0]}><div className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-600"><span className={cx('size-2.5 shrink-0 rounded-full', p[2])} />{p[0]}</div><b className={cx('mt-0.5 inline-block whitespace-nowrap rounded px-1', p[3] && 'asm')}>{fmt1(p[1])}만</b></div>)}
       </div>
+      {perM2(c, r) && <div className="mt-2 flex items-baseline justify-between rounded-xl bg-white px-3 py-2 text-[13.5px] ring-1 ring-slate-200/70"><span className="text-slate-600">실사용 {fmt1(realArea(c))}㎡ 기준 <b className="text-slate-800">㎡당</b></span><b className="text-[15px]">{fmt(perM2(c, r))}원/월</b></div>}
       <p className="mt-2 text-[13px] text-slate-600">대출 {won(r.loanAmt)} × 금리 {r.rate}% ÷ 12. 버팀목은 이자만 내고 원금은 만기(최장 10년)에 갚아요.</p>
       <p className="mt-1 text-[13px] text-slate-600">관리비 = ㎡당 {fmt(f.per)}원 × 전용 {fmt1(c.exArea || c.size)}㎡{f.asm
         ? <> · <b>추정</b>: K-apt에 이 단지 자료가 없어 다른 후보 단지들의 중간값을 썼어요.</>
@@ -211,7 +217,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const [F, setF] = useState({ pan: '전체', group: '전체', feas: '전체', fav: false, sort: 'rank' });
   const set = (k, v) => setF(f => ({ ...f, [k]: v }));
   const list = useMemo(() => {
-    const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9 }[F.sort];
+    const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9, space: c => -realArea(c), perm2: c => perM2(c, R[c.id]) ?? 1e9 }[F.sort];
     return COMPLEXES.filter(c => (F.pan === '전체' || c.pan === F.pan) && (F.group === '전체' || R[c.id].group === F.group)
       && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)))
       .sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
@@ -225,7 +231,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           <Seg items={['전체', '가능', '패스']} value={F.feas} onChange={v => set('feas', v)} />
           <button onClick={() => set('fav', !F.fav)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} className="ml-auto rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
-            <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option>
+            <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option>
           </select>
         </div>
         <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span><SvcSwitch /></div>
@@ -247,7 +253,12 @@ export function Compare({ ids, R }) {
     ...places.map(p => [p.name + '까지', c => (R[c.id].times[p.id] ?? '-') + '분', c => R[c.id].timeSrc[p.id] === 'est', c => R[c.id].times[p.id]]),
     ['면적', c => areaText(c), c => c.assumed?.size, c => -c.size],
     ['서비스 면적', c => svcText(c) ? svcText(c) + '㎡' : '확인 전', c => c.svc && !c.svc.real, c => c.svc ? -c.svc.a : null],
+    ['실사용 넓이', c => `${fmt1(realArea(c))}㎡`, c => !c.svc || !c.svc.real, c => -realArea(c)],
+    ['㎡당 월 주거비', c => perM2(c, R[c.id]) ? fmt(perM2(c, R[c.id])) + '원' : '-', c => c.assumed?.price || c.mgmtAsm, c => perM2(c, R[c.id])],
+    ['최근 경쟁률', c => compText(c), () => false, c => latestComp(c)?.mine ? latestComp(c).ratio : null],
     ['방 구성', c => roomsOf(c).text, () => false],
+    ['준공', c => builtText(c), () => false, c => APT[c.id]?.built ? -+APT[c.id].built.slice(0, 4) : null],
+    ['주차', c => parkText(c), () => false, c => parkPer(APT[c.id]) == null ? null : -parkPer(APT[c.id])],
     ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
     ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],
     ['월 주거비', c => R[c.id].hasPrice ? fmt1(R[c.id].monthly) + '만' : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly : null],

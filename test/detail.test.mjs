@@ -222,3 +222,33 @@ test('서비스(발코니) 면적: 평면도 있는 단지는 모두 값, LH는 
   const none = COMPLEXES.find(c => !c.planImg);
   assert.equal(svcText(none), null); assert.match(svcNote(none), /확인 전/);
 });
+
+test('지난 경쟁률 자료: 회차는 출처가 있고 앱 단지 id만', async () => {
+  const { COMP_HIST, COMP_HIST_SEQ } = await import('../src/comphist.js');
+  const ids = new Set(COMPLEXES.map(c => c.id));
+  assert.ok(Object.keys(COMP_HIST).length >= 25);
+  for (const [id, rows] of Object.entries(COMP_HIST)) {
+    assert.ok(ids.has(id), id);
+    for (const [round, , tier, hh, ratio] of rows) { assert.ok(COMP_HIST_SEQ[round], round); assert.ok(['신혼', '청년', '고령'].includes(tier)); assert.ok(hh > 0 && ratio >= 0); }
+  }
+  assert.deepEqual(COMP_HIST.dangsan.at(-1), ['2026-1', '46', '신혼', 5, 228]);
+});
+
+test('LH 여러 단지 공고: 자기 단지 줄만 반영', () => {
+  const mk = (id, site) => ({ id, site, name: id, size: 36, dep: 1, rent: 1, apply: '2027-01-01', contract: '2027-03-01', movein: '2027-06-01', assumed: {} });
+  const a = mk('a', '지축4'), b = mk('b', '삼송10'), z = mk('z');
+  const x = { id: 'L', title: '고양시 행복주택', url: 'u', match: [{ id: 'a', how: 'name' }, { id: 'b', how: 'name' }, { id: 'z', how: 'name' }],
+    supply: [{ name: '고양지축4', area: 36, dep: 3000, rent: 15 }, { name: '고양삼송10', area: 36, dep: 2500, rent: 12 }], plans: [{ type: '36형', img: 'p' }] };
+  applyLive({ items: [x] }, [a, b, z]);
+  assert.deepEqual([a.dep, b.dep, z.dep], [3000, 2500, 1]);
+  assert.equal(a.planImg, undefined);
+});
+
+test('단지 정보·배치도: 그림 파일이 있고 앱 단지 id만', async () => {
+  const { APT, SITE } = await import('../src/apt.js');
+  const ids = new Set(COMPLEXES.map(c => c.id));
+  assert.ok(Object.keys(APT).length >= 30 && Object.keys(SITE).length >= 30);
+  for (const [id, s] of Object.entries(SITE)) { assert.ok(ids.has(id), id); assert.ok(fs.existsSync(s.img), s.img); assert.ok(s.page > 0 && /^https:/.test(s.url)); }
+  for (const [id, a] of Object.entries(APT)) { assert.ok(ids.has(id), id); assert.match(a.built, /^\d{4}-\d{2}-\d{2}$/); }
+  assert.equal(APT.hyochang.hh, 478);
+});

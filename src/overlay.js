@@ -1,5 +1,14 @@
 import { COMPLEXES } from './data.js';
 
+const norm = s => (s || '').replace(/\s|[()·]/g, '');
+// 여러 단지가 한 공고에 묶이면(고양시 행복주택 등) 그 단지 줄만 쓴다: 단지명에 site(예 '지축4')가 든 줄.
+// 줄에 단지명이 없는데 공고가 여러 단지와 이어졌으면 어느 단지 값인지 몰라 쓰지 않는다.
+export function unitsFor(c, x, units) {
+  const named = units.filter(u => u.name);
+  if (named.length) return c.site ? named.filter(u => norm(u.name).includes(norm(c.site))) : (x.match || []).filter(m => m.how === 'name').length > 1 ? [] : units;
+  return (x.match || []).filter(m => m.how === 'name').length > 1 ? [] : units;
+}
+
 // 공고에 실제 임대조건·일정이 붙어 오면 그 단지 값을 바꾼다 (이름으로 이어진 단지만)
 // COMPLEXES 객체를 직접 고치고, main.jsx 가 ver 로 다시 계산한다.
 export function applyLive(n, list = COMPLEXES) {
@@ -9,7 +18,7 @@ export function applyLive(n, list = COMPLEXES) {
       if (m.how !== 'name') continue;
       const c = list.find(c => c.id === m.id);
       if (!c || c.liveFrom) continue;
-      const units = (x.supply || []).filter(u => u.dep != null && u.rent != null);
+      const units = unitsFor(c, x, (x.supply || []).filter(u => u.dep != null && u.rent != null));
       const u = units.sort((a, b) => Math.abs((a.area || c.size) - c.size) - Math.abs((b.area || c.size) - c.size))[0];
       let hit = false;
       if (u && c.dep != null) {
@@ -19,7 +28,8 @@ export function applyLive(n, list = COMPLEXES) {
       }
       // 공고 페이지의 실제 평면도: 단지 면적에 가장 가까운 주택형 (이미 확인된 평면도가 없을 때만)
       const pl = (x.plans || []).map(p => ({ ...p, n: parseFloat(p.type) })).filter(p => p.img && !isNaN(p.n));
-      if (pl.length && !c.planImg) {
+      const many = (x.match || []).filter(m => m.how === 'name').length > 1;
+      if (pl.length && !c.planImg && !many) {
         const p = pl.sort((a, b) => Math.abs(a.n - c.size) - Math.abs(b.n - c.size))[0];
         c.planImg = p.img; c.planType = p.type.replace(/형.*$/, ''); c.plans = [{ label: `LH 공고 평면도 · ${p.type}`, url: x.url }, ...(c.plans || [])];
       }

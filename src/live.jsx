@@ -165,20 +165,30 @@ export function CandidateList() {
 }
 
 // ---------- 일정: 캘린더 구독 ----------
+// 두 가지 피드: 실제 공고 일정(data/calendar.ics) · 후보 단지 예상 일정(data/schedule.ics). 둘 다 매일 아침 Actions가 갱신
 export function CalendarSubscribe() {
   const [msg, setMsg] = useState('');
-  const base = `${location.origin}${location.pathname.replace(/index\.html$/, '')}data/calendar.ics`;
-  const webcal = base.replace(/^https?:/, 'webcal:');
-  const copy = () => navigator.clipboard?.writeText(base).then(() => { setMsg('복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', base));
+  const dir = `${location.origin}${location.pathname.replace(/index\.html$/, '')}data/`;
+  const feeds = [
+    ['calendar.ics', '실제 공고 일정', '관련 공고의 공고일·접수·발표·계약·마감. 마감 3일 전 알림'],
+    ['schedule.ics', '후보 단지 예상 일정', '목록의 단지들 청약·계약·입주 예정일. 청약 2주 전·3일 전 알림. 공고가 나오면 실제 날짜로 바뀌어요'],
+  ];
+  const copy = u => navigator.clipboard?.writeText(u).then(() => { setMsg('주소를 복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', u));
   return (
     <Card className="mb-3">
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold"><Ico n="cal" className="text-brand-600" /> 실제 공고 일정 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">관련 공고의 공고일·접수·발표·계약·마감이 휴대폰 캘린더에 자동으로 들어와요. 매일 아침 갱신되고, 마감 3일 전에 알림이 떠요.</p>
-      <div className="mt-2.5 flex gap-1.5">
-        <a href={webcal} className="flex-1 rounded-xl bg-brand-600 py-2.5 text-center text-[14px] font-bold text-white">캘린더에 구독</a>
-        <button type="button" onClick={copy} className="flex-1 rounded-xl bg-white py-2.5 text-[14px] font-bold ring-1 ring-slate-200">주소 복사</button>
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold"><Ico n="cal" className="text-brand-600" /> 캘린더 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">한 번 구독하면 휴대폰 캘린더에 자동으로 들어오고, 매일 아침 갱신돼요.</p>
+      <div className="mt-2.5 space-y-2">
+        {feeds.map(([f, t, d]) => { const u = dir + f; return (
+          <div key={f} className="rounded-xl bg-slate-50 p-3">
+            <div className="text-[14px] font-bold">{t}</div><div className="mt-0.5 text-[12.5px] leading-snug text-slate-600">{d}</div>
+            <div className="mt-2 flex gap-1.5">
+              <a href={u.replace(/^https?:/, 'webcal:')} className="flex-1 rounded-lg bg-brand-600 py-2 text-center text-[13.5px] font-bold text-white">구독</a>
+              <button type="button" onClick={() => copy(u)} className="flex-1 rounded-lg bg-white py-2 text-[13.5px] font-bold ring-1 ring-slate-200">주소 복사</button>
+            </div>
+          </div>); })}
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "캘린더에 구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요. 아래 달력의 추정 일정과는 별개예요.</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요.</p>
     </Card>
   );
 }
