@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
-import { PhotoRow, PlanThumb } from './plan.jsx';
+import { PhotoRow, PlanThumb, PlanViewer } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
 import { ICONS } from './icons.js';
 import { LINES, BUS, STATIONS } from './data.js';
@@ -88,6 +88,7 @@ export function KeyInfo({ c, r, big }) {
 // 목록 카드 = 1차 선정용: 위치 · 도면 · 면적 · 총 보증금 · 입주 시기 · 월 주거비. 나머지는 눌러서 상세(2차)에서.
 export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
+  const [big, setBig] = useState(false);
   const a = k => c.assumed?.[k];
   const rm = roomsOf(c), live = !!c.liveFrom, pa = a('price') || c.depAsm;
   const Stat = ({ k, v, sub, asm, hi }) => (
@@ -112,7 +113,10 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
       </p>
       <div className="mt-2.5 flex gap-3">
-        <div className={cx('h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200')} aria-hidden="true"><PlanThumb c={c} mini /></div>
+        {c.planImg
+          ? <button type="button" onClick={e => { e.stopPropagation(); setBig(true); }} className="h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200" aria-label="평면도 크게 보기"><PlanThumb c={c} mini /></button>
+          : <div className="h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200" aria-hidden="true"><PlanThumb c={c} mini /></div>}
+        {big && <PlanViewer c={c} onClose={() => setBig(false)} onInfo={() => { setBig(false); onOpen?.(); }} infoLabel="단지 상세" />}
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
           <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.short} asm={a('size')} />
           <Stat hi k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
