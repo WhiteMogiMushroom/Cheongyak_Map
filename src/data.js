@@ -1,4 +1,4 @@
-import { PLANS, PRICES, LOCS, ROUND_URL, shNoticeUrl } from './plans.js';
+import { PLANS, PRICES, LOCS, ROUND_URL, shNoticeUrl, SVC } from './plans.js';
 import { FEES } from './fees.js';
 // 청약 후보 데이터 (공개용: 개인 정보 없음)
 // 좌표는 주소 기준 근사값(±수백 m). 시간은 노선 구조 기반 추정. 2026-12-02 기준 정리.
@@ -310,9 +310,9 @@ const COMPLEXES = [
       mapo: [_W(5, '공덕'), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(5, '공덕'), _S('5', '공덕', '영등포구청', 12, 6), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
-  { id: 'daebang', kw: ['서울대방'], pan: '◎', area: '서울 영등포', name: '서울대방 신혼희망타운 행복주택', sub: '신길동 1280 · 대방역 인근', type: 'LH 행복주택 신혼', sup: 'LH', size: 46,
-    st: '대방', walk: 8, lat: 37.5085, lng: 126.9240, dep: 15000, rent: 50, notice: '2027-06-28', apply: '2027-07-12', contract: '2027-11-15', movein: '2027-12-15', next: 'LH 서울 행복주택 예비자 모집 (2026.6.29 공고 사례)', priceSrc: '가정',
-    assumed: { price: true, size: true, walk: true, loc: true }, dev: '1호선 영등포·신도림 2~3정거장, 5호선 신길 환승 공덕', memo: '신혼 전용 신혼희망타운 행복주택. 2026.6.29 61가구 공고. 가격·평형은 가정',
+  { id: 'daebang', kw: ['서울대방'], pan: '◎', area: '서울 영등포', name: '서울대방 신혼희망타운 행복주택', sub: '신길동 1280 · 대방역 인근', type: 'LH 행복주택 신혼', sup: 'LH', size: 55,
+    st: '대방', walk: 8, lat: 37.5085, lng: 126.9240, dep: 22320, rent: 87.42, notice: '2027-06-28', apply: '2027-07-12', contract: '2027-11-15', movein: '2027-12-15', next: 'LH 서울 행복주택 예비자 모집 (2026.6.29 공고 사례)', priceSrc: 'LH 2026.6.29 공고 · 55형 (보증금 2억 2,320만 · 월 87.4만)', priceUrl: 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020297&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026',
+    assumed: { walk: true, loc: true }, dev: '1호선 영등포·신도림 2~3정거장, 5호선 신길 환승 공덕', memo: '신혼 전용 신혼희망타운 행복주택. 2026.6.29 61가구 공고(55형 단일, 입주 2027.9 예정). 다음 예비자 모집도 이 임대조건 기준',
     refs: [['서울대방 행복주택 61가구 공고 (한국경제)', 'https://www.hankyung.com/article/202607280567i'], ['서울대방 위치 신길동 1280 (LH 공고)', 'https://files-scs.pstatic.net/2025/06/04/afPeNMZo6P/서울대방신혼희망타운잔여세대입주자모집공고 (1).pdf']],
     routes: {
       gongdeok: [_W(8, '대방'), _S('1', '대방', '신길', 2, 1), _S('5', '신길', '공덕', 8, 4)],
@@ -514,6 +514,8 @@ for (const c of COMPLEXES) {
   c.size = Math.floor(p.ex); c.exArea = p.ex; c.supply = Math.round((p.ex + p.co) * 100) / 100;
   c.rooms = p.rooms;
   if (c.assumed) delete c.assumed.size;
+  const v = SVC[c.id];
+  if (v) c.svc = { a: v[0], real: v[1] === 'lh', ext: !!v[2] };
 }
 // 모집공고에 적힌 실제 주소 (좌표는 건물 번호까지 찾은 것만 바꿈)
 for (const c of COMPLEXES) {

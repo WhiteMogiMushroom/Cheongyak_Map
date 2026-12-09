@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
-import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf } from './calc.js';
+import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip } from './me.jsx';
 import { RecordCard } from './record.jsx';
@@ -8,7 +8,7 @@ import { NearbyCard } from './nearbyui.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { PAN_ICON } from './panicons.js';
-import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks } from './ui.jsx';
+import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch } from './ui.jsx';
 
 // ---------- 상세 ----------
 const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['near', '주변'], ['info', '정보']];
@@ -65,7 +65,9 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
 function AreaLine({ c }) {
   const x = areaOf(c);
   return <p><b className="text-slate-800">면적</b> 전용 {x.ex}㎡ = {x.exPy}평 · 공급 {x.supAsm && <Est />} {x.supAsm ? '약 ' : ''}{Math.round(x.sup)}㎡ = {x.supAsm ? '약 ' : ''}{Math.round(x.supPy)}평
-    <span className="block text-[13px] text-slate-600">전용 = 집 안 실제 공간, 공급 = 전용 + 계단·복도. "몇 평 아파트"는 보통 공급 기준이에요.{x.supAsm ? ' 공급면적은 전용률 75%로 추정한 값이라 단지마다 ±2평 달라요. 공고문 "주택형별 면적"으로 확인하세요.' : ''}</span></p>;
+    <span className="block text-[13px] text-slate-600">전용 = 집 안 실제 공간, 공급 = 전용 + 계단·복도. "몇 평 아파트"는 보통 공급 기준이에요.{x.supAsm ? ' 공급면적은 전용률 75%로 추정한 값이라 단지마다 ±2평 달라요. 공고문 "주택형별 면적"으로 확인하세요.' : ''}</span>
+    <span className="mt-1.5 block"><b className="text-slate-800">서비스 면적</b> {c.svc ? <>{c.svc.real ? '' : '약 '}{c.svc.a}㎡ → 실제로 쓰는 넓이 약 {fmt1(x.ex + c.svc.a)}㎡ {!c.svc.real && <Est />}</> : '확인 전'}</span>
+    <span className="block text-[13px] text-slate-600">발코니·실외기실·대피공간처럼 전용면적엔 안 들어가지만 쓸 수 있는 공간이에요. {svcNote(c)}.{c.svc?.ext ? ' 확장형은 일부 발코니가 이미 방으로 넓혀져 전용에 들어가 있어서 숫자가 작게 나와요.' : ''}</span></p>;
 }
 
 // 대출 비율별 필요 현금 비교
@@ -226,7 +228,8 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option>
           </select>
         </div>
-        <div className="flex justify-between px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span><AsmLegend /></div>
+        <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span><SvcSwitch /></div>
+        <div className="flex justify-end px-1"><AsmLegend /></div>
       </div>
       <div className="mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
         {!list.length && <p className="py-10 text-center text-sm text-slate-600">조건에 맞는 후보가 없어요.</p>}</div>
@@ -243,6 +246,7 @@ export function Compare({ ids, R }) {
     ['위치', c => `${c.area.replace(/^서울 (?!\()/, '')} · ${c.st ? c.st + '역 ' : ''}${c.walk}분`, c => c.assumed?.loc, c => c.walk],
     ...places.map(p => [p.name + '까지', c => (R[c.id].times[p.id] ?? '-') + '분', c => R[c.id].timeSrc[p.id] === 'est', c => R[c.id].times[p.id]]),
     ['면적', c => areaText(c), c => c.assumed?.size, c => -c.size],
+    ['서비스 면적', c => svcText(c) ? svcText(c) + '㎡' : '확인 전', c => c.svc && !c.svc.real, c => c.svc ? -c.svc.a : null],
     ['방 구성', c => roomsOf(c).text, () => false],
     ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
     ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],

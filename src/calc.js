@@ -132,6 +132,9 @@ export function areaOf(c) {
   return { ex, exPy: py(ex), sup, supPy: py(sup), supAsm };
 }
 export const areaText = c => { const x = areaOf(c); return `${x.ex}㎡ (${Math.round(x.exPy)}평)`; };
+// 서비스(발코니) 면적: '+7.2' (LH 표 실제값) / '+약 7.2' (도면 치수로 계산) / null (평면도 없음)
+export const svcText = c => c.svc ? `+${c.svc.real ? '' : '약 '}${c.svc.a}` : null;
+export const svcNote = c => !c.svc ? '평면도가 없어 확인 전' : (c.svc.real ? 'LH 팸플릿 발코니면적 표' : '평면도 치수로 계산 (±10%)') + (c.svc.ext ? ' · 확장형이라 남은 발코니만' : '');
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${x.supAsm ? Math.round(x.sup) : x.sup}㎡ (${Math.round(x.supPy)}평)`; };
 
 // 방 구성: 실제 평면도로 확인된 값(c.rooms = { beds, baths, layout })만. 없으면 '도면 확인 전'.

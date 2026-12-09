@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf } from './calc.js';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
 import { PhotoRow, PlanThumb, PlanViewer } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
 import { ICONS } from './icons.js';
@@ -7,6 +7,33 @@ import { LINES, BUS, STATIONS } from './data.js';
 import { VerdictChip } from './me.jsx';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
+
+// 목록에서 서비스(발코니) 면적 같이 보기 — 이 기기 설정 (기본: 켬)
+const svcSubs = new Set();
+let svcOn = (() => { try { return JSON.parse(localStorage.getItem('cy_svc') ?? 'true') !== false; } catch { return true; } })();
+export function useSvc() {
+  const on = useSyncExternalStore(f => { svcSubs.add(f); return () => svcSubs.delete(f); }, () => svcOn, () => svcOn);
+  const set = v => { svcOn = v; try { localStorage.setItem('cy_svc', JSON.stringify(v)); } catch { } svcSubs.forEach(f => f()); };
+  return [on, set];
+}
+// 토글 스위치: 켜면 '36형 (+7.2)'
+export function SvcSwitch() {
+  const [on, set] = useSvc();
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} title="발코니·실외기실 같은 서비스 면적을 면적 옆에 (+㎡)로 보여줘요"
+      className={cx('inline-flex shrink-0 items-center gap-2 rounded-full py-1 pl-2.5 pr-1 text-[13px] font-bold ring-1 transition-colors', on ? 'bg-teal-50 text-teal-800 ring-teal-300' : 'bg-white text-slate-600 ring-slate-200')}>
+      <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2" y="2" width="12" height="8.5" rx="1" /><path d="M2 13.5h12M5 10.5v3M11 10.5v3" strokeLinecap="round" /></svg>
+      서비스 면적
+      <span className={cx('relative h-5 w-9 rounded-full transition-colors', on ? 'bg-teal-500' : 'bg-slate-300')}>
+        <span className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-all', on ? 'left-[18px]' : 'left-0.5')} />
+      </span>
+    </button>);
+}
+// '(+7.2)' 꼬리표
+export const SvcTag = ({ c, className }) => {
+  const t = svcText(c);
+  return t ? <span className={cx('font-bold text-teal-600', className)}>({t})</span> : <span className={cx('font-semibold text-slate-400', className)}>(+?)</span>;
+};
 
 // 아이콘: Figma에서 만든 SVG (src/icons.js)
 const mk = k => p => <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...p} dangerouslySetInnerHTML={{ __html: ICONS[k] }} />;
@@ -48,7 +75,8 @@ export function KeyInfo({ c, r, big }) {
       <div className={cx('mt-0.5 font-extrabold tracking-tight', big ? 'text-[19px]' : 'text-[17px]')}>{v}</div>
       {sub && <div className="mt-0.5 text-[12.5px] leading-snug text-slate-600">{sub}</div>}
     </div>);
-  const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}</span></>;
+  const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}</span>
+    <span className="mt-1.5 block rounded-lg bg-teal-50 px-2 py-1.5 text-teal-900 ring-1 ring-teal-200/70"><span className="text-[12px]">서비스 면적</span> <b className="text-[14px]">{svcText(c) ? svcText(c) + '㎡' : '확인 전'}</b>{c.svc && <span className="block text-[11.5px] leading-snug text-teal-800/80">{svcNote(c)}</span>}</span></>;
   const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡ · ${Math.round(py(c.exArea || c.size))}평`} sub={areaSub} asm={a('size')} />;
   const live = !!c.liveFrom;
   const when = (
@@ -89,6 +117,7 @@ export function KeyInfo({ c, r, big }) {
 export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
   const [big, setBig] = useState(false);
+  const [svcOn] = useSvc();
   const a = k => c.assumed?.[k];
   const rm = roomsOf(c), live = !!c.liveFrom, pa = a('price') || c.depAsm;
   const Stat = ({ k, v, sub, asm, hi }) => (
@@ -118,7 +147,9 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
           : <div className="h-[76px] w-[84px] shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-200" aria-hidden="true"><PlanThumb c={c} mini /></div>}
         {big && <PlanViewer c={c} onClose={() => setBig(false)} onInfo={() => { setBig(false); onOpen?.(); }} infoLabel="단지 상세" />}
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
-          <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.short} asm={a('size')} />
+          {svcOn
+            ? <Stat k="면적 (서비스)" v={<>{c.size}형 <SvcTag c={c} className="text-[0.85em]" /></>} sub={`${Math.round(py(c.size))}평 · ${rm.short}`} asm={a('size')} />
+            : <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.short} asm={a('size')} />}
           <Stat hi k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
           <Stat k="입주 시기" v={ym(c.movein)} asm={!live} />
           <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)} + 관리비 ${fmt1(r.mgmt)}` : null} asm={r.hasPrice && pa} />
