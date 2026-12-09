@@ -12,6 +12,9 @@ export function PlanThumb({ c, mini }) {
       <span className={mini ? 'text-[11px] font-bold leading-tight' : 'text-[13px] font-bold'}>도면<br />확인 전</span>
     </div>);
 }
+// 카카오맵: 단지 위치에 핀을 꽂은 지도로 열기 (로드뷰는 지도 화면에서 직접 켬)
+export const kakaoMapUrl = c => `https://map.kakao.com/link/map/${encodeURIComponent(c.name.replace(/,/g, ' '))},${c.lat},${c.lng}`;
+
 // OpenStreetMap 타일 3×3을 이어 붙인 위치 미리보기 (가운데 = 단지)
 function LocTile({ c }) {
   const z = 16, n = 2 ** z, la = c.lat * Math.PI / 180;
@@ -19,11 +22,11 @@ function LocTile({ c }) {
   const tx = Math.floor(fx), ty = Math.floor(fy), tiles = [];
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) tiles.push([tx + dx, ty + dy]);
   return (
-    <a href={`https://map.kakao.com/link/roadview/${c.lat},${c.lng}`} target="_blank" rel="noopener" className="relative block h-full overflow-hidden rounded-xl bg-slate-100" aria-label="로드뷰로 실제 모습 보기">
+    <a href={kakaoMapUrl(c)} target="_blank" rel="noopener" className="relative block h-full overflow-hidden rounded-xl bg-slate-100" aria-label="카카오맵에서 위치 보기 (로드뷰는 지도에서 켜기)">
       {tiles.map(([x, y]) => <img key={`${x}-${y}`} src={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} alt="" loading="lazy" draggable="false"
         className="osm-tile absolute max-w-none" style={{ width: 256, height: 256, left: `calc(50% + ${Math.round((x - fx) * 256)}px)`, top: `calc(50% + ${Math.round((y - fy) * 256)}px)` }} />)}
       <span className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600 ring-4 ring-white" />
-      <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">위치 · 로드뷰 <Ico n="external" /></span>
+      <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">위치 · 지도 <Ico n="external" /></span>
       <span className="absolute bottom-0 right-0 bg-white/80 px-1 text-[10px] text-slate-600">© OpenStreetMap</span>
     </a>
   );
