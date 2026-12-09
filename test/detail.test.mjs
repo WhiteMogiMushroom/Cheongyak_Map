@@ -167,3 +167,42 @@ test('청약 기록은 백업·공유에 포함', async () => {
   restore({ log: [{ id: 'a', cid: 'eungam', at: '2026-12-01', stage: 'reserve', waitNo: 12 }] }, store);
   assert.equal(collect(['log'], store).log[0].waitNo, 12);
 });
+
+// 관리비 · 주변 · 경기 북부 · 서류
+import { moneyAt, calcOne, DEFAULTS } from '../src/calc.js';
+import { FEES } from '../src/fees.js';
+import { NEARBY, NEAR_GROUPS } from '../src/nearby.js';
+import { docsFor } from '../src/docs.js';
+test('관리비: K-apt 값이 있으면 (공용+개별) × 전용, 없으면 추정 표시', () => {
+  const c = COMPLEXES.find(c => FEES[c.id]);
+  const f = FEES[c.id];
+  assert.equal(c.mgmt, Math.round((f.common + f.indiv) * c.exArea / 1000) / 10);
+  assert.equal(c.mgmtAsm, false);
+  const m = moneyAt(c, DEFAULTS, 0.8);
+  assert.ok(Math.abs(m.monthly - (c.rent + m.interest + c.mgmt)) < 1e-9);
+  const none = COMPLEXES.find(c => !FEES[c.id]);
+  assert.equal(none.mgmtAsm, true); assert.ok(none.mgmt > 0);
+});
+test('주변 시설: 4분류 모두 있고 위치가 확인된 단지만', () => {
+  assert.deepEqual(NEAR_GROUPS.map(g => g[0]), ['life', 'kids', 'food', 'play']);
+  for (const [id, g] of Object.entries(NEARBY)) {
+    const c = COMPLEXES.find(c => c.id === id); assert.ok(c && !c.assumed?.loc, id);
+    for (const [k] of NEAR_GROUPS) assert.ok(g[k].length > 0, id + k);
+  }
+});
+test('경기 북부 고양 단지: LH 공고 실제값 · 평면도', () => {
+  for (const id of ['jichuk3', 'jichuk4', 'hyangdong4', 'samsong10', 'samsong11', 'haengsin12']) {
+    const c = COMPLEXES.find(c => c.id === id);
+    assert.equal(c.sup, 'LH'); assert.ok(!c.assumed?.price && !c.assumed?.loc && !c.assumed?.size, id);
+    assert.ok(c.planImg && fs.existsSync(new URL('../' + c.planImg, import.meta.url)), id);
+    assert.match(c.priceUrl, /apply\.lh\.or\.kr/);
+  }
+  const r = calcOne(COMPLEXES.find(c => c.id === 'jichuk4'), DEFAULTS, { places: [], cache: {} });
+  assert.equal(r.contractCash, 5995 * 0.05);
+});
+test('서류 체크리스트: 예비신혼은 혼인 예정 서류, 자녀 있으면 출생 서류', () => {
+  const ids = P => docsFor(P, 'docs').flatMap(g => g.items.map(x => x.id));
+  const pre = ids({ status: 'pre', kids: 0 }), mar = ids({ status: 'married', kids: 1 });
+  assert.ok(pre.includes('marriage2') && !pre.includes('marriage') && !pre.includes('birth'));
+  assert.ok(mar.includes('marriage') && mar.includes('birth') && !mar.includes('marriage2'));
+});

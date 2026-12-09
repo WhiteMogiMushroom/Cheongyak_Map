@@ -4,13 +4,14 @@ import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, no
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip } from './me.jsx';
 import { RecordCard } from './record.jsx';
+import { NearbyCard } from './nearbyui.jsx';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { PAN_ICON } from './panicons.js';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks } from './ui.jsx';
 
 // ---------- 상세 ----------
-const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['info', '일정·정보']];
+const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['near', '주변'], ['info', '정보']];
 export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
   const a = k => c.assumed?.[k];
   const [tab, setTab] = useState('sum');
@@ -39,6 +40,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <MarketBox c={c} />
       </> : <p className="mt-4 text-[14px] text-slate-600">가격 정보가 없는 후보예요.</p>)}
       {tab === 'way' && <CommuteSection c={c} r={r} />}
+      {tab === 'near' && <NearbyCard c={c} />}
       {tab === 'info' && <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-[14px] leading-relaxed text-slate-700">
         <p><b className="text-slate-900">{c.liveFrom ? '일정(공고)' : '일정'}</b> {!c.liveFrom && <Est />} 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
         {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[14px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[14.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
@@ -88,19 +90,23 @@ export function RatioTable({ c, r }) {
   );
 }
 
-// 매달 나가는 돈: 월세 + 대출 이자
+// 매달 나가는 돈: 월세 + 대출 이자 + 관리비
 export function MonthlyBox({ c, r }) {
-  const pa = c.assumed?.price;
-  const pct = Math.round(r.monthly > 0 ? r.interest / r.monthly * 100 : 0);
+  const pa = c.assumed?.price, fa = c.mgmtAsm, f = c.fee || {};
+  const parts = [['월세', c.rent, 'bg-brand-500', pa], ['대출 이자', r.interest, 'bg-amber-400', pa], ['관리비', r.mgmt, 'bg-teal-400', fa]];
+  const tot = parts.reduce((a, p) => a + (p[1] || 0), 0) || 1;
   return (
     <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
-      <div className="flex items-baseline justify-between"><b className="text-[14px]">입주 후 매달 나가는 돈</b><span className={cx('rounded px-1 text-[18px] font-extrabold', pa && 'asm')}>{fmt1(r.monthly)}만</span></div>
-      <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-slate-200"><span className="bg-brand-500" style={{ width: `${100 - pct}%` }} /><span className="bg-amber-400" style={{ width: `${pct}%` }} /></div>
-      <div className="mt-2 grid grid-cols-2 gap-1.5 text-[14px]">
-        <div className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-500" />월세 <b className={cx('ml-auto rounded px-1', pa && 'asm')}>{fmt1(c.rent)}만</b></div>
-        <div className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-amber-400" />대출 이자 <b className={cx('ml-auto rounded px-1', pa && 'asm')}>{fmt1(r.interest)}만</b></div>
+      <div className="flex items-baseline justify-between"><b className="text-[14px]">입주 후 매달 나가는 돈</b><span className={cx('rounded px-1 text-[18px] font-extrabold', (pa || fa) && 'asm')}>{fmt1(r.monthly)}만</span></div>
+      <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-slate-200">{parts.map(p => <span key={p[0]} className={p[2]} style={{ width: `${(p[1] || 0) / tot * 100}%` }} />)}</div>
+      <div className="mt-2 grid grid-cols-3 gap-1.5 text-[14px]">
+        {parts.map(p => <div key={p[0]}><div className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-600"><span className={cx('size-2.5 shrink-0 rounded-full', p[2])} />{p[0]}</div><b className={cx('mt-0.5 inline-block whitespace-nowrap rounded px-1', p[3] && 'asm')}>{fmt1(p[1])}만</b></div>)}
       </div>
-      <p className="mt-2 text-[13px] text-slate-600">대출 {won(r.loanAmt)} × 금리 {r.rate}% ÷ 12. 버팀목은 이자만 내고 원금은 만기(최장 10년)에 갚아요. 관리비는 빠져 있어요.</p>
+      <p className="mt-2 text-[13px] text-slate-600">대출 {won(r.loanAmt)} × 금리 {r.rate}% ÷ 12. 버팀목은 이자만 내고 원금은 만기(최장 10년)에 갚아요.</p>
+      <p className="mt-1 text-[13px] text-slate-600">관리비 = ㎡당 {fmt(f.per)}원 × 전용 {fmt1(c.exArea || c.size)}㎡{f.asm
+        ? <> · <b>추정</b>: K-apt에 이 단지 자료가 없어 다른 후보 단지들의 중간값을 썼어요.</>
+        : <> · K-apt {f.kname} {f.year}년 월평균 (공용 {fmt(f.common)} + 개별사용료 {fmt(f.indiv)}원/㎡). 단지 전체 평균이라 겨울엔 더, 여름엔 덜 나와요.</>}
+        {' '}장기수선충당금{f.ltr ? `(${fmt(f.ltr)}원/㎡)` : ''}은 임대주택에선 SH·LH가 내서 뺐어요.</p>
     </div>
   );
 }
@@ -240,11 +246,11 @@ export function Compare({ ids, R }) {
     ['방 구성', c => roomsOf(c).text, () => false],
     ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
     ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],
-    ['월 주거비', c => R[c.id].hasPrice ? fmt1(R[c.id].monthly) + '만' : '-', c => c.assumed?.price, c => R[c.id].hasPrice ? R[c.id].monthly : null],
+    ['월 주거비', c => R[c.id].hasPrice ? fmt1(R[c.id].monthly) + '만' : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly : null],
   ];
   const more = [
     ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['기준', c => R[c.id].critText], ['공급', c => supplyText(c), c => areaOf(c).supAsm],
-    ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만'],
+    ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만'], ['└ 관리비', c => fmt1(R[c.id].mgmt) + '만', c => c.mgmtAsm],
     ['필요 현금 합계', c => won(R[c.id].cashTotal)], ['계약금 (계약 때)', c => won(R[c.id].contractCash)], ['대출 (입주 때)', c => won(R[c.id].loanAmt)], ['잔액 (입주 때 현금)', c => won(R[c.id].moveinCash)],
     ['월 추가 저축', c => fmt(R[c.id].need) + '만'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
     ['최장 거주', c => tenureText(tenureOf(c)), c => !!tenureOf(c)], ['청약', c => c.apply, c => !live(c)], ['계약', c => ym(c.contract), c => !live(c)], ['가격 출처', c => c.priceSrc],
@@ -387,7 +393,7 @@ export function Money({ R, S, setS, open }) {
             <div className="mt-3 grid grid-cols-3 gap-1.5">
               <M k="① 계약금" v={won(r.contractCash)} sub={ym(c.contract)} hi />
               <M k={`② 입주 때`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={ym(c.movein)} />
-              <M k="월 주거비" v={`${fmt1(r.monthly)}만`} sub={`이자 ${fmt1(r.interest)}만 포함`} />
+              <M k="월 주거비" v={`${fmt1(r.monthly)}만`} sub={`이자 ${fmt1(r.interest)} · 관리비 ${fmt1(r.mgmt)} 포함`} />
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-[14px]">
               <span className="text-slate-600">월 추가 저축 <b className={cx('rounded px-1 text-[15px] text-slate-900', a && 'asm')}>{fmt(r.need)}만</b></span>

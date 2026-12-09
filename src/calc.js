@@ -29,7 +29,8 @@ export function moneyAt(c, S, ratio) {
   const ownDeposit = contractCash + balanceCash;                       // 보증금 중 내 돈
   const cashTotal = contractCash + moveinCash;                         // 필요한 현금 합계 = 계약금 + 입주 때 현금
   const interest = loanAmt * (S.rate / 100) / 12;                      // 대출 월 이자 (만기일시상환)
-  return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, monthly: c.rent + interest };
+  const mgmt = c.mgmt || 0;                                            // 관리비 (K-apt 단지 평균 원/㎡ × 전용면적)
+  return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, mgmt, monthly: c.rent + interest + mgmt };
 }
 
 // 단지 → 목적지 시간: ODsay 결과(api) > 수동 경로(manual) > 직선거리 추정(est)

@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { COMPLEXES } from './data.js';
 import { useMe } from './me.jsx';
-import { Card, Icon, cx } from './ui.jsx';
+import { Card, Icon, cx, Ico } from './ui.jsx';
+import { docsFor, DOCS_SRC } from './docs.js';
 
 export const STAGES = [
   ['applied', '신청함', 'bg-brand-600 text-white ring-brand-600'],
@@ -39,6 +40,27 @@ function useLogOps() {
   };
 }
 
+// 서류 제출·당첨 단계에서 보이는 체크리스트 (체크 상태는 기록에 저장)
+function Checklist({ e, c, ops }) {
+  const { P } = useMe();
+  const groups = docsFor(P, e.stage === 'win' ? null : 'docs');
+  const ck = e.checks || {};
+  const all = groups.flatMap(g => g.items), done = all.filter(x => ck[x.id]).length;
+  return (
+    <details open className="mt-2 rounded-lg bg-slate-50 px-3 py-2">
+      <summary className="cursor-pointer text-[13.5px] font-bold text-slate-700">준비 서류 {done}/{all.length}</summary>
+      {c?.sup === 'LH' && <p className="mt-1 text-[12.5px] text-amber-800">LH 공고는 서류 이름·양식이 조금 달라요. 아래는 SH 기준이니 LH 공고문과 맞춰 보세요.</p>}
+      {groups.map(g => <div key={g.step} className="mt-2">
+        <div className="text-[13px] font-bold text-brand-700">{g.title}</div>
+        <p className="text-[12px] text-slate-500">{g.note}</p>
+        <ul className="mt-1 space-y-1">{g.items.map(x => <li key={x.id}><label className="flex cursor-pointer gap-2 text-[13.5px]">
+          <input type="checkbox" checked={!!ck[x.id]} onChange={ev => ops.upd(e.id, { checks: { ...ck, [x.id]: ev.target.checked } })} className="mt-0.5 size-4 shrink-0 accent-brand-600" />
+          <span className={cx('min-w-0', ck[x.id] && 'text-slate-400 line-through')}>{x.t} <span className="text-[12px] text-slate-500">· {x.from}</span>{x.sub && <span className="block text-[12px] text-slate-500">{x.sub}</span>}</span></label></li>)}</ul>
+      </div>)}
+      <a href={DOCS_SRC[1]} target="_blank" rel="noopener" className="mt-2 inline-flex items-center gap-1 text-[12.5px] text-brand-600">{DOCS_SRC[0]} <Ico n="external" /></a>
+    </details>);
+}
+
 function Entry({ e, ops, showName, open }) {
   const c = COMPLEXES.find(x => x.id === e.cid);
   const inp = 'rounded-lg bg-slate-50 px-2.5 py-2 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500';
@@ -56,6 +78,7 @@ function Entry({ e, ops, showName, open }) {
       <div className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">{STAGES.map(([k, t, cls]) =>
         <button key={k} type="button" onClick={() => ops.upd(e.id, { stage: k })} className={cx('rounded-lg py-1.5 text-[13px] font-semibold ring-1', e.stage === k ? cls : 'bg-white text-slate-600 ring-slate-200')}>{t}</button>)}</div>
       {e.stage === 'reserve' && <label className="mt-2 flex items-center gap-2"><span className="text-[13px] text-slate-600">예비번호</span><input type="number" inputMode="numeric" min={0} value={e.waitNo || ''} placeholder="0" onChange={x => ops.upd(e.id, { waitNo: Math.max(0, +x.target.value || 0) })} className={cx(inp, 'w-24')} /><span className="text-[13px] text-slate-500">번</span></label>}
+      {(e.stage === 'docs' || e.stage === 'win') && <Checklist e={e} c={c} ops={ops} />}
       <input value={e.note} placeholder="메모 (접수번호, 서류 마감일 등)" onChange={x => ops.upd(e.id, { note: x.target.value })} className={cx(inp, 'mt-2 w-full')} />
     </li>);
 }

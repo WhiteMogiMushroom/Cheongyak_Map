@@ -3,6 +3,8 @@
 // PRICES: 모집공고 표에서 전용면적이 같은 행. dep/rent 만원, round = 공고 회차
 // LOCS: 모집공고 단지 주소, lat/lng = 그 주소를 OpenStreetMap 에서 찾은 좌표 (건물 번호까지 맞은 것만)
 export const PRICES = {
+  hongje: {"round": "2025-3", "type": "39", "tier": "신혼부부", "dep": 11977, "rent": 41.8, "ex": 39.38, "co": 19.53},
+  yeonhui: {"round": "2024-2", "type": "59", "tier": "신혼부부", "dep": 14080, "rent": 56.2, "ex": 59.98, "co": 23.88},
   eungam: {"round": "2026-1", "type": "59", "tier": "신혼부부", "dep": 13440, "rent": 53.6, "ex": 59.94, "co": 23.45},
   changjeon: {"round": "2025-3", "type": "59", "tier": "신혼부부", "dep": 13600, "rent": 52.1},
   yongsancp: {"round": "2026-1", "type": "40", "tier": "신혼부부", "dep": 19760, "rent": 84.0},
@@ -34,6 +36,8 @@ export const PRICES = {
 };
 
 export const LOCS = {
+  hongje: {"addr": "서울 서대문구 홍제동 474", "lat": 37.58985, "lng": 126.94791},
+  yeonhui: {"addr": "서울 서대문구 연희동 747", "lat": 37.57572, "lng": 126.9286},
   hyochang: {"addr": "서울 용산구 백범로 313", "lat": 37.5393, "lng": 126.96295},
   mapoxi3: {"addr": "서울 마포구 숭문길 98", "lat": 37.55083, "lng": 126.94834},
   sinchonsup: {"addr": "서울 마포구 광성로 17", "lat": 37.55085, "lng": 126.93452},
@@ -65,6 +69,15 @@ export const LOCS = {
 };
 
 export const PLANS = {
+  samsong10: {"type": "36A", "ex": 36.95, "co": 18.34, "rooms": {"beds": 1, "baths": 1, "layout": "주방·거실, 침실 1, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양삼송10 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 11}},
+  samsong11: {"type": "36A", "ex": 36.7, "co": 20.93, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양삼송11 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 18}},
+  jichuk3: {"type": "36A", "ex": 36.63, "co": 20.31, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양지축3 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 16}},
+  jichuk4: {"type": "36A", "ex": 36.76, "co": 16.64, "rooms": {"beds": 1, "baths": 1, "layout": "주방, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양지축4 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 9}},
+  haengsin12: {"type": "36A", "ex": 36.25, "co": 21.25, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양행신12 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 18}},
+  hyangdong4: {"type": "36", "ex": 36.11, "co": 20.65, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양향동4 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 20}},
+  hongje: {"type": "39", "ex": 39.38, "co": 19.53, "rooms": {"beds": 2, "baths": 1, "layout": "거실·주방, 방 2, 욕실 1, 발코니 3"}, "src": {"label": "SH 전자팸플릿 · 2021 행복주택 서울리츠2호 홍제역 해링턴플레이스(홍제3) (2021-04-28)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20210428095300341.pdf", "page": 10}},
+  yeonhui: {"type": "59", "ex": 59.98, "co": 23.88, "rooms": {"beds": 3, "baths": 2, "layout": "거실·주방/식당, 방 3, 욕실 2, 발코니 2"}, "src": {"label": "SH 전자팸플릿 · 2019 행복주택 연희파크 푸르지오(연희1) (2019-03-28)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20190328013308248.pdf", "page": 17}},
+  eungam: {"type": "59A", "ex": 59.94, "co": 23.45, "rooms": {"beds": 3, "baths": 2, "layout": "거실·주방/식당, 방 3, 욕실 2, 발코니 2"}, "src": {"label": "SH 전자팸플릿 · 2018년 2차 행복주택 신사19(효성해링턴플레이스) (2018-08-30)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20180830085835293.pdf", "page": 7}},
   hyochang: {"type": "38", "ex": 38.17, "co": 18.15, "rooms": {"beds": 1, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 용산롯데캐슬센터포레(효창5) (2022-12-23)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20221223123026087.pdf", "page": 3}},
   changjeon: {"type": "59A", "ex": 59.98, "co": 20.73, "rooms": {"beds": 3, "baths": 2, "layout": "거실·주방, 방 3 (안방·드레스룸), 욕실 2"}, "src": {"label": "SH 전자팸플릿 · 2019년 1차 행복주택 서울시 재건축 매입형 전자팸플릿(롯데캐슬골든힐스, 연희파크푸르지오, DMC센트럴아이 (2019-03-28)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20190328013308248.pdf", "page": 20}},
   sinchonsup: {"type": "59A", "ex": 59.75, "co": 25.88, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2019년 1차 행복주택 서울시 재건축 매입형 전자팸플릿(롯데캐슬골든힐스, 연희파크푸르지오, DMC센트럴아이 (2019-03-28)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20190328013308248.pdf", "page": 23}},
