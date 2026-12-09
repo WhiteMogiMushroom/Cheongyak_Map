@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
 import { PhotoRow, PlanThumb, PlanViewer } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
@@ -77,7 +78,7 @@ export function KeyInfo({ c, r, big }) {
     </div>);
   const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}</span>
     <span className="mt-1.5 block rounded-lg bg-teal-50 px-2 py-1.5 text-teal-900 ring-1 ring-teal-200/70"><span className="text-[12px]">서비스 면적</span> <b className="text-[14px]">{svcText(c) ? svcText(c) + '㎡' : '확인 전'}</b>{c.svc && <span className="block text-[11.5px] leading-snug text-teal-800/80">{svcNote(c)}</span>}</span></>;
-  const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡ · ${Math.round(py(c.exArea || c.size))}평`} sub={areaSub} asm={a('size')} />;
+  const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡`} sub={<><span className="font-semibold text-slate-700">{Math.round(py(c.exArea || c.size))}평</span> · {areaSub}</>} asm={a('size')} />;
   const live = !!c.liveFrom;
   const when = (
     <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[13.5px]', live ? 'bg-emerald-50' : 'bg-slate-50')}>
@@ -183,7 +184,8 @@ function Row({ color, dashed, icon, tag, title, sub, min }) {
 export function Sheet({ open, onClose, children, title, wide }) {
   useEffect(() => { if (!open) return; const f = e => e.key === 'Escape' && onClose(); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [open, onClose]);
   if (!open) return null;
-  return (
+  // body 로 띄운다: 부모에 backdrop-blur·transform 이 있으면 fixed 가 그 안에 갇혀 잘리기 때문
+  return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40 lg:items-center lg:p-6" onClick={onClose}>
       <div className={cx('anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3 lg:max-h-[88vh] lg:rounded-3xl lg:px-7 lg:pb-8', wide && 'lg:max-w-3xl')} onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
@@ -191,7 +193,7 @@ export function Sheet({ open, onClose, children, title, wide }) {
         {children}
       </div>
     </div>
-  );
+  , document.body);
 }
 
 export const Seg = ({ items, value, onChange, label = v => v }) => (

@@ -97,7 +97,7 @@ export function ScoreCard() {
     </Card>
   );
 }
-function ScoreLine({ c }) {
+export function ScoreLine({ c }) {
   const { P } = useMe();
   const s = score(c, P);
   if (!s) return null;

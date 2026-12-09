@@ -33,3 +33,18 @@ export const COMP_HIST = {
   seouluniv2: [["2024-1","39","신혼",3,65.7],["2025-3","39","고령",6,7.5],["2026-2","39","신혼",1,30.9]],
   wangsimni: [["2024-1","44","신혼",5,37.2],["2025-2","44","고령",4,12.8],["2026-1","44","신혼",1,44]],
 };
+
+// '2025-2' → '2025년 2차', '2024-1R' → '2024년 서울리츠'
+export const roundLabel = k => { const [y, n] = k.split('-'); return n.endsWith('R') ? `${y}년 서울리츠` : `${y}년 ${n}차`; };
+export const ratioText = v => v >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
+
+// 최근 신혼 경쟁률 (없으면 다른 계층 최근값) — 비교·카드에서 씀
+export function latestComp(c) {
+  const rows = COMP_HIST[c.id];
+  if (!rows?.length) return null;
+  const mine = rows.filter(r => r[2] === '신혼');
+  const r = (mine.length ? mine : rows).at(-1);
+  return { round: r[0], type: r[1], tier: r[2], hh: r[3], ratio: r[4], mine: mine.length > 0 };
+}
+export const compText = c => { const l = latestComp(c); return l ? `${ratioText(l.ratio)} : 1${l.mine ? '' : ` (${l.tier})`}` : '자료 없음'; };
+

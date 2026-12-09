@@ -6,6 +6,12 @@ import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip } 
 import { RecordCard } from './record.jsx';
 import { NearbyCard } from './nearbyui.jsx';
 import { CompCard, compText, latestComp } from './compui.jsx';
+import { KeyNumbers, Fold, RateBox, ReviewLinks } from './detailx.jsx';
+import { ls } from './route.js';
+import { ShareButton } from './sharex.jsx';
+import { WaitCard, waitRate } from './waitui.jsx';
+import { TodoCard } from './todo.jsx';
+import { QuickChips, useQuick, qfPass } from './quick.jsx';
 import { AptCard, builtText, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
 import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
@@ -23,9 +29,11 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <div className="flex items-start gap-2">
         <PanBadge pan={c.pan} />
         <div className="min-w-0 flex-1"><h2 className="text-xl font-bold tracking-tight">{c.name}</h2><p className="text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p></div>
+        <ShareButton ids={[c.id]} memo={{ [c.id]: memo }} label="" title="이 단지 보내기" className="!rounded-full !p-2" />
         <button onClick={onFav} className={fav ? 'text-amber-400' : 'text-slate-200'} aria-label="관심"><Icon.star className="size-7" /></button>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} /></div>
+      <KeyNumbers c={c} r={r} onTab={setTab} />
       <div className="sticky -top-3 z-10 -mx-5 mt-3 flex gap-1 border-b border-slate-200 bg-white px-5 pb-2 pt-2">
         {DTABS.map(([k, t]) => <button key={k} onClick={() => setTab(k)} className={cx('flex-1 rounded-full py-2 text-[14px] font-bold transition', tab === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600')}>{t}</button>)}
       </div>
@@ -34,18 +42,20 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <KeyInfo c={c} r={r} big />
         <QuickLinks c={c} />
         <DiagnosisCard c={c} r={r} />
-        <CompCard c={c} />
+        <Fold id="comp" title="지난 경쟁률" sum={compText(c)}><CompCard c={c} /></Fold>
+        <Fold id="wait" title="예비번호 흐름" sum={waitRate(c.id) ? `월 약 ${Math.round(waitRate(c.id).perMonth * 10) / 10}번씩` : '자료 없음'} def={false}><WaitCard c={c} /></Fold>
         <RecordCard c={c} />
       </>}
       {tab === 'money' && (r.hasPrice ? <>
         <MonthlyBox c={c} r={r} />
+        <RateBox c={c} r={r} />
         <MoneyFlow c={c} r={r} />
         <RatioTable c={c} r={r} />
         <MarketBox c={c} />
       </> : <p className="mt-4 text-[14px] text-slate-600">가격 정보가 없는 후보예요.</p>)}
       {tab === 'way' && <CommuteSection c={c} r={r} />}
       {tab === 'near' && <NearbyCard c={c} />}
-      {tab === 'info' && <AptCard c={c} />}
+      {tab === 'info' && <><AptCard c={c} /><ReviewLinks c={c} /></>}
       {tab === 'info' && <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-[14px] leading-relaxed text-slate-700">
         <p><b className="text-slate-900">{c.liveFrom ? '일정(공고)' : '일정'}</b> {!c.liveFrom && <Est />} 공고 {noticeOf(c)} · 청약 {c.apply} · 계약 {ym(c.contract)} · 입주 {ym(c.movein)}</p>
         {SCHED[c.sched] && <div className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200"><div className="text-[14px] font-bold text-brand-600">추정 근거 · {SCHED[c.sched].label}</div><p className="mt-0.5 text-[14.5px]">{SCHED[c.sched].basis}</p>{SCHED[c.sched].refs.length > 0 && <Ref refs={SCHED[c.sched].refs} />}</div>}
@@ -176,6 +186,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
           <Card key={i} className="!p-3 text-center"><div className={cx('text-2xl font-extrabold', c)}>{v}</div><div className="text-[13px] text-slate-600">{k}</div></Card>)}
       </div>
 
+      <TodoCard R={R} fav={fav} open={open} go={go} heroDate={next?.apply} />
       <NewNotices open={open} />
 
       </div>
@@ -215,26 +226,33 @@ export function Home({ R, S, fav, cardProps, go, open }) {
 // ---------- 목록 ----------
 export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const [F, setF] = useState({ pan: '전체', group: '전체', feas: '전체', fav: false, sort: 'rank' });
+  const q = useQuick();
+  const [more, setMore] = useState(false);
+  const nMore = (F.pan !== '전체') + (F.group !== '전체') + (F.feas !== '전체');
   const set = (k, v) => setF(f => ({ ...f, [k]: v }));
   const list = useMemo(() => {
     const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9, space: c => -realArea(c), perm2: c => perM2(c, R[c.id]) ?? 1e9 }[F.sort];
     return COMPLEXES.filter(c => (F.pan === '전체' || c.pan === F.pan) && (F.group === '전체' || R[c.id].group === F.group)
-      && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)))
+      && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)) && qfPass(q.cfg, q.active, c, R[c.id]))
       .sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
-  }, [F, R, fav]);
+  }, [F, R, fav, q.cfg, q.active]);
   return (
     <div>
       <div className="sticky top-[57px] z-20 -mx-4 space-y-1.5 bg-slate-100/95 px-4 pb-2 pt-1 backdrop-blur lg:top-0 lg:-mx-8 lg:px-8 lg:pt-3">
-        <Seg items={['전체', '◎', '○', '△', '후순위', '✕']} label={v => v === '전체' ? v : <span className="inline-flex items-center gap-1"><svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PAN_ICON[v] }} />{PAN[v].label}</span>} value={F.pan} onChange={v => set('pan', v)} />
-        <Seg items={['전체', '36~43㎡', '44~54㎡', '55㎡ 이상', '공공임대']} value={F.group} onChange={v => set('group', v)} />
+        <QuickChips q={q} />
         <div className="flex items-center gap-1.5">
-          <Seg items={['전체', '가능', '패스']} value={F.feas} onChange={v => set('feas', v)} />
+          <button onClick={() => setMore(v => !v)} aria-expanded={more} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', more || nMore ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}>판정·면적·가능{nMore ? ` ${nMore}` : ''} <Ico n={more ? 'chevUp' : 'chevDown'} /></button>
           <button onClick={() => set('fav', !F.fav)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} className="ml-auto rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option>
           </select>
         </div>
-        <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span><SvcSwitch /></div>
+        {more && <div className="space-y-1.5">
+          <Seg items={['전체', '가능', '패스']} value={F.feas} onChange={v => set('feas', v)} />
+          <Seg items={['전체', '◎', '○', '△', '후순위', '✕']} label={v => v === '전체' ? v : <span className="inline-flex items-center gap-1"><svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PAN_ICON[v] }} />{PAN[v].label}</span>} value={F.pan} onChange={v => set('pan', v)} />
+          <Seg items={['전체', '36~43㎡', '44~54㎡', '55㎡ 이상', '공공임대']} value={F.group} onChange={v => set('group', v)} />
+        </div>}
+        <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span>{F.fav && list.length > 0 && <ShareButton ids={list.map(c => c.id)} memo={ls.get('memo', {})} label="★ 보내기" className="!py-1 !text-[12.5px]" />}<SvcSwitch /></div>
         <div className="flex justify-end px-1"><AsmLegend /></div>
       </div>
       <div className="mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}

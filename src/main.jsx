@@ -9,11 +9,14 @@ import { RouteCtx, useRouteState } from './commute.jsx';
 import { MeCtx, useMeState, PlanPage } from './me.jsx';
 import { LiveCtx, useLiveState } from './live.jsx';
 import { applyShareHash } from './backup.jsx';
+import { SettingsCtx } from './prefs.js';
+import { SharedSheet, ShareButton } from './sharex.jsx';
 
 import { ls } from './route.js';
 const TABS = [['home', '홈', Icon.home], ['list', '목록', Icon.list], ['map', '지도', Icon.map], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won], ['plan', '계획', Icon.flag]];
 
-function App() {
+function App({ shared0 }) {
+  const [shared, setShared] = useState(shared0);
   const init = (location.hash || '').slice(1);
   const [tab, setTab] = useState(TABS.some(t => t[0] === init) ? init : 'home');
   const [S, setS0] = useState(() => ({ ...DEFAULTS, ...ls.get('settings', {}) }));
@@ -41,7 +44,7 @@ function App() {
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }, []);
 
   return (
-    <RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}><LiveCtx.Provider value={LIVE}>
+    <SettingsCtx.Provider value={{ S, setS }}><RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}><LiveCtx.Provider value={LIVE}>
     <div className="mx-auto min-h-full max-w-xl lg:max-w-none lg:pl-[208px]">
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
@@ -57,17 +60,19 @@ function App() {
       </main>
       {tab === 'list' && cmp.size >= 2 && <button onClick={() => setCmpOpen(true)} className="fixed bottom-24 right-4 z-40 rounded-full lg:bottom-8 lg:right-8 bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-600/30">{cmp.size}곳 비교하기</button>}
       {/* 휴대폰: 아래 탭 / 넓은 화면(lg 이상): 왼쪽 메뉴 */}
-      <nav className="safe-b fixed inset-x-0 bottom-0 z-[700] border-t border-slate-200/70 bg-white/95 backdrop-blur lg:inset-x-auto lg:top-0 lg:left-0 lg:w-[208px] lg:border-t-0 lg:border-r">
+      <nav className="safe-b fixed inset-x-0 bottom-0 z-[700] border-t border-slate-200/70 bg-white/95 backdrop-blur lg:inset-x-auto lg:top-0 lg:bottom-0 lg:left-0 lg:w-[208px] lg:border-t-0 lg:border-r">
         <div className="hidden items-center gap-2 px-5 pb-4 pt-6 lg:flex"><img src="icons/icon.svg" alt="" className="size-8 rounded-lg" /><span className="text-[21px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
         <div className="mx-auto flex h-[68px] max-w-xl lg:mx-0 lg:h-auto lg:flex-col lg:gap-1 lg:px-3">{TABS.map(([k, label, I]) =>
           <button key={k} onClick={() => go(k)} className={cx('flex flex-1 flex-col items-center justify-center gap-1 text-[12px] font-semibold transition lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-[15px]', tab === k ? 'text-brand-600 lg:bg-brand-50' : 'text-slate-500 lg:hover:bg-slate-50')}>
             <span className={cx('flex h-8 w-12 items-center justify-center rounded-full transition lg:h-auto lg:w-auto', tab === k && 'bg-brand-50')}><I className="size-[22px]" /></span>{label}</button>)}</div>
       </nav>
       <Sheet wide open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
-      <Sheet wide open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} /></Sheet>
+      <Sheet wide open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><div className="mb-2 flex justify-end"><ShareButton ids={[...cmp]} memo={memo} label="이 비교 보내기" /></div><Compare ids={[...cmp]} R={R} /></Sheet>
+      <SharedSheet shared={shared} onClose={() => setShared(null)} fav={fav} open={id => { setShared(null); setOpenId(id); }}
+        addFav={ids => setFav(f => { const n = new Set([...f, ...ids]); ls.set('fav', [...n]); return n; })}
+        compare={ids => { setCmp(new Set(ids)); setShared(null); go('list'); setCmpOpen(true); }} />
     </div>
-    </LiveCtx.Provider></MeCtx.Provider></RouteCtx.Provider>
+    </LiveCtx.Provider></MeCtx.Provider></RouteCtx.Provider></SettingsCtx.Provider>
   );
 }
-applyShareHash();
-createRoot(document.getElementById('root')).render(<App />);
+applyShareHash().catch(() => null).then(shared0 => createRoot(document.getElementById('root')).render(<App shared0={shared0} />));

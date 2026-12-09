@@ -24,7 +24,7 @@ export function summarize(log) {
   return { total: log.length, win: n('win'), reserve: n('reserve'), lose: n('lose'), open: log.filter(x => x.stage === 'applied' || x.stage === 'docs').length };
 }
 
-function useLogOps() {
+export function useLogOps() {
   const { log, setLog, plan, setPlan, setExtra } = useMe();
   const sync = (e, list) => {
     // 이 단지의 가장 최근 기록으로 계획 결과·예비번호를 맞춘다

@@ -27,6 +27,9 @@ const R = {
 };
 export const ELIG_REFS = R;
 
+// 판정 기준 판: 소득·자산 표를 새 연도/새 공고 값으로 바꿀 때 id와 label을 같이 바꾸면
+// 앱이 '기준이 바뀌었어요' 알림과 함께 바뀌기 전후 판정을 보여준다.
+export const CRIT_VER = { id: '2026-2', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 2차 공고', since: '2026-08-28' };
 // 2026 도시근로자 가구원수별 월평균소득 100% (만원/월)
 const BASE = { 2: 586.627, 3: 816.8429 };
 const base = hh => hh <= 2 ? BASE[2] : BASE[3]; // 4인 이상은 3인 값으로 보수적으로
@@ -162,3 +165,13 @@ export function kidDiff(complexes, P) {
   }
   return { P2, rows, loanNow: checkLoan(P), loanKid: checkLoanNewborn(P) };
 }
+
+// 기준판 비교용: 제도별 판정 결과 한 벌 (list = 단지 목록)
+export function snapshot(P, list) {
+  const o = {};
+  for (const c of list) { const p = progOf(c); if (p === 'sale' || o[p] !== undefined) continue; o[p] = checkElig(c, P).ok; }
+  return o;
+}
+// 새 연도 소득표는 보통 봄에 나온다: 기준 연도보다 해가 바뀌고 3월이 지나면 확인 권유
+export const yearStale = (now = new Date()) => now.getFullYear() > CRIT_VER.year && now.getMonth() >= 2;
+
