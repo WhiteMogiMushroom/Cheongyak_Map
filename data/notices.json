@@ -1,18 +1,32 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "sources": {
   "LH": {
    "ok": true,
    "n": 38,
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   "SH": {
    "ok": true,
    "n": 10,
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   }
  },
  "items": [
+  {
+   "src": "SH",
+   "id": "SH-314619",
+   "title": "[토지임대부 사회주택] 옥류서원 입주자 모집 공고문",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-09",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314619",
+   "seen": "2026-12-09",
+   "match": [],
+   "rel": false
+  },
   {
    "src": "LH",
    "id": "LH-2015122300020605",
@@ -240,9 +254,174 @@
     "UPP_AIS_TP_CD": "06",
     "AIS_TP_CD": "10"
    },
-   "supplyErr": "HTTP 403",
-   "detailErr": "HTTP 403",
-   "enrichedAt": "2026-12-07"
+   "enrichedAt": "2026-12-09",
+   "plans": [
+    {
+     "type": "16형(대학생)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/30/2016033026401697.jpg"
+    },
+    {
+     "type": "29형(주거급여)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/30/2016033026401852.jpg"
+    },
+    {
+     "type": "36형(신혼부부)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/29/2016032926398695.jpg"
+    },
+    {
+     "type": "14A(대학생)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2019/LSE/12/05/2019120538175343.JPG"
+    },
+    {
+     "type": "14B(대학생)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2019/LSE/12/05/2019120538175344.JPG"
+    }
+   ],
+   "supply": [
+    {
+     "name": "서울가좌역 행복주택",
+     "type": "16형(대학생)",
+     "area": 16.19,
+     "supply": 30.8421,
+     "count": 100,
+     "dep": null,
+     "rent": null
+    },
+    {
+     "name": "서울가좌역 행복주택",
+     "type": "16형(청년)",
+     "area": 16.19,
+     "supply": 30.8421,
+     "count": 30,
+     "dep": null,
+     "rent": null
+    },
+    {
+     "name": "서울가좌역 행복주택",
+     "type": "29형(주거급여)",
+     "area": 29.66,
+     "supply": 56.5027,
+     "count": 20,
+     "dep": null,
+     "rent": null
+    },
+    {
+     "name": "서울가좌역 행복주택",
+     "type": "36형(신혼부부)",
+     "area": 36.39,
+     "supply": 69.3234,
+     "count": 30,
+     "dep": null,
+     "rent": null
+    },
+    {
+     "name": "서울휘경 행복주택",
+     "type": "14A(대학생)",
+     "area": 14.97,
+     "supply": 25.4959,
+     "count": 100,
+     "dep": null,
+     "rent": null
+    },
+    {
+     "name": "서울휘경 행복주택",
+     "type": "14B(대학생)",
+     "area": 14.97,
+     "supply": 25.4959,
+     "count": 20,
+     "dep": null,
+     "rent": null
+    }
+   ],
+   "detail": {
+    "sites": [
+     {
+      "name": "서울가좌역 행복주택",
+      "addr": "서울특별시 마포구 성암로 28(성산동,가좌행복주택)",
+      "movein": "2020.12",
+      "households": 362
+     },
+     {
+      "name": "서울휘경 행복주택",
+      "addr": "서울특별시 동대문구 장안벚꽃로 317(휘경동,서울휘경 행복 아파트)",
+      "movein": "2021.07",
+      "households": 200
+     },
+     {
+      "name": "서울가좌역 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울가좌역 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울가좌역 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울가좌역 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울휘경 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울휘경 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울휘경 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     },
+     {
+      "name": "서울휘경 행복주택",
+      "addr": null,
+      "movein": null,
+      "households": null
+     }
+    ],
+    "sched": [
+     {
+      "what": "서울휘경 행복주택",
+      "start": "2026-12-24",
+      "end": "2026-12-22"
+     },
+     {
+      "what": "서울가좌역 행복주택",
+      "start": "2026-12-24",
+      "end": "2026-12-22"
+     },
+     {
+      "what": "기타 첨부파일",
+      "start": "6960-28-79",
+      "end": "6960-28-79"
+     },
+     {
+      "what": "인의빌딩 층 LH서울중부권주거복지지사 * 자세한 사항은 모집공고문을 참고",
+      "start": "2026-11-30",
+      "end": "1600-10-04"
+     }
+    ],
+    "apply": null,
+    "win": null,
+    "contract": null
+   }
   },
   {
    "src": "LH",
@@ -396,7 +575,57 @@
     "CCR_CNNT_SYS_DS_CD": "03",
     "UPP_AIS_TP_CD": "06",
     "AIS_TP_CD": "10"
-   }
+   },
+   "plans": [
+    {
+     "type": "36B(청년, 신혼부부, 한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2023/LSE/10/27/2023102754897167.jpg"
+    },
+    {
+     "type": "14A(대학생/청년)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298312.jpg"
+    },
+    {
+     "type": "26A(주거급여수급자)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298314.jpg"
+    },
+    {
+     "type": "36A,B(청년, 신혼부부·한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298328.jpg"
+    },
+    {
+     "type": "44A(신혼부부·한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298330.jpg"
+    },
+    {
+     "type": "14A(대학생/청년)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441901.jpg"
+    },
+    {
+     "type": "26A(청년)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441903.jpg"
+    },
+    {
+     "type": "26B(고령자-주거약자)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441905.jpg"
+    },
+    {
+     "type": "36A(청년, 신혼부부, 한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441907.jpg"
+    },
+    {
+     "type": "36B(청년, 신혼부부, 한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441909.jpg"
+    },
+    {
+     "type": "44A(신혼부부, 한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441911.jpg"
+    },
+    {
+     "type": "44C(신혼부부, 한부모가족)",
+     "img": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441914.jpg"
+    }
+   ]
   },
   {
    "src": "LH",
@@ -536,7 +765,7 @@
    "title": "위례 A2-7블록 신혼희망타운 행복주택 가정어린이집 운영예정자 모집공고",
    "kind": "가정어린이집",
    "region": "경기도",
-   "status": "공고중",
+   "status": "접수마감",
    "date": "2026-11-16",
    "close": "2026-12-08",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021058&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=40&mi=1026",
