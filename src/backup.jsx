@@ -16,7 +16,7 @@ export async function applyShareHash() {
   if (!h.startsWith('#import=')) return null;
   try {
     const o = await decZ(h.slice(8));
-    const what = Object.keys(o).map(k => ({ profile: '내 정보', plan: '계획', extra: '공고 메모', fav: '관심 ★', memo: '메모', settings: '자금 조건', places2: '직장', log: '청약 기록', qf: '빠른 필터', prep: '서류 준비', odsay: 'ODsay 키' }[k] || k)).join(', ');
+    const what = Object.keys(o).map(k => ({ profile: '내 정보', plan: '계획', extra: '공고 메모', fav: '관심 ★', memo: '메모', settings: '자금 조건', places2: '직장', log: '청약 기록', qf: '빠른 필터', prep: '서류 준비', visit: '임장 노트', ui: '화면 설정', odsay: 'ODsay 키' }[k] || k)).join(', ');
     if (confirm(`받은 정보(${what})로 이 기기의 값을 덮어쓸까요?`)) restore(o);
   } catch { alert('공유 링크가 깨졌어요. 다시 받아 주세요.'); }
   history.replaceState(null, '', location.pathname + location.search + '#home');

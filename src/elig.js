@@ -9,6 +9,7 @@ const R = {
   happy939: ['행복주택 맞벌이 신혼 763만 → 939만 (YTN)', 'https://www.ytn.co.kr/_ln/0102_202606091655554007'],
   base: ['2026 도시근로자 월평균소득표·행복주택 2인 110% (주거나침반)', 'https://jugeo.co.kr/blog/guide/gonggong-imdae-sodeuk-jasan-gijun'],
   base3: ['3인 100% 816만 8,429원 (2026 LH 공고 정리)', 'https://incomeflow.co.kr/%ED%96%89%EB%B3%B5%EC%A3%BC%ED%83%9D/'],
+  assetDef: ['총자산 = 부동산+자동차+금융+기타 − 부채 (마이홈포털)', 'https://www.myhome.go.kr/hws/portal/cont/selectNationalRentalHouseView.do'],
   asset: ['신혼 총자산 3억4,500만·자동차 4,542만 (2026 2차 공고 분석)', 'https://30miju.com/sh-happy-housing-2026-second-notice/'],
   maeip: ['매입임대Ⅱ 130%(맞벌이 200%)·자산 3억6,200만 (서울시)', 'https://mediahub.seoul.go.kr/archives/2019069'],
   jeonse: ['미리내집 60㎡ 이하 120%(맞벌이 180%)·자산 6억6,200만 (서울시)', 'https://news.seoul.go.kr/citybuild/archives/525640'],
@@ -83,8 +84,9 @@ export function checkElig(c, P) {
   // 자산·차량
   const A = ASSET[prog];
   if (A) {
-    const tot = (P.assets || 0) + (A[1] == null ? (P.car || 0) : 0);
-    checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])}${A[1] == null ? ' (자동차 포함)' : ''}`, refs: [A[2]] });
+    // 총자산 = 부동산 + 자동차 + 금융자산 + 기타자산 − 부채 → 자동차도 총자산에 들어감 (자동차 상한은 따로 한 번 더)
+    const tot = (P.assets || 0) + (P.car || 0);
+    checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])} (자동차 포함)${tot <= A[0] ? ` · 여유 ${won(A[0] - tot)}` : ''}`, refs: [A[2], R.assetDef] });
     if (A[1] != null) checks.push({ k: '자동차', ok: (P.car || 0) <= A[1], text: `${won(P.car || 0)} / 상한 ${won(A[1])}`, refs: [A[2]] });
   }
   if (prog === 'youth') checks.push({ k: '참고', ok: null, text: '청년안심주택 공공임대분은 공고마다 기준이 달라 행복주택 기준으로 대신 계산했어요.', est: true });

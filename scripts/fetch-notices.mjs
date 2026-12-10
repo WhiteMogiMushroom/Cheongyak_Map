@@ -96,6 +96,24 @@ async function fetchSH() {
   return items;
 }
 
+// SH 행복주택 정기 모집공고: 본문 글에 적힌 공고일·접수·서류·당첨자발표 날짜를 읽는다 (첨부 PDF는 안 읽음)
+const D = String.raw`(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})`;
+const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+export const isSHHappyCall = t => /행복주택/.test(t) && /입주자\s*모집\s*공고/.test(t) && !NOISE.test(t);
+export function parseSHDetail(html, title = '') {
+  const t = strip(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' '));
+  const one = re => { const m = t.match(new RegExp(re.source.replace('@', D))); return m ? iso(m[1], m[2], m[3]) : null; };
+  const out = { notice: one(/모집\s*공고일\s*:\s*@/), docsAnnounce: one(/서류\s*심사\s*대상자\s*발표\s*:\s*@/), winner: one(/당첨자\s*발표\s*:\s*@/) };
+  // 인터넷 접수: 2026. 9. 9.(수) 10:00 ~ 9. 11.(금) 17:00  (끝 날짜는 연·월이 빠질 수 있음)
+  const a = t.match(new RegExp(String.raw`인터넷\s*접수\s*:\s*${D}[^~]{0,40}~\s*(?:(\d{4})\s*\.\s*)?(?:(\d{1,2})\s*\.\s*)?(\d{1,2})\s*\.`));
+  if (a) { const s = iso(a[1], a[2], a[3]); out.apply = [s, iso(a[4] || a[1], a[5] || a[2], a[6])]; }
+  const d = t.match(new RegExp(String.raw`서류\s*제출\s*기간\s*:\s*${D}[^~]{0,20}~\s*${D}`));
+  if (d) out.docs = [iso(d[1], d[2], d[3]), iso(d[4], d[5], d[6])];
+  const r = title.match(/(\d{4})년\s*(\d)차\s*행복주택/);
+  if (r) out.round = { year: +r[1], n: +r[2] };
+  return out.apply ? out : null;
+}
+
 // ---------- 관련성·단지 연결 ----------
 const REL = /행복주택|신혼|장기전세|미리내집|매입임대|통합공공|청년안심|국민임대|공공임대/;
 // 모집 공고가 아닌 것(결과·발표·계약 안내 등)과 신혼 가구가 못 넣는 전용 공고는 빼고 본다
@@ -165,6 +183,15 @@ async function enrich(items, now) {
   for (const x of items.filter(x => x.src === 'LH' && x.url && (x.rel || x.match?.length) && !x.plans).slice(0, 12)) {
     try { x.plans = await fetchPlans(x.url); console.log(`  평면도 ${x.title.slice(0, 30)}: ${x.plans.length}장`); }
     catch (e) { console.warn('  평면도 실패', x.title.slice(0, 30), e.message); }
+  }
+  // SH 행복주택 모집공고 본문 일정 (키 필요 없음). 한 번 읽으면 다시 안 읽음
+  for (const x of items.filter(x => x.src === 'SH' && isSHHappyCall(x.title) && !x.detail && !x.detailErr).slice(0, 4)) {
+    try {
+      const html = await (await get(x.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } })).text();
+      const d = parseSHDetail(html, x.title);
+      if (d) x.detail = d; else x.detailErr = '본문에서 접수 일정을 못 찾음';
+      console.log(`  SH 일정 ${x.title.slice(0, 30)}: ${d ? d.apply.join('~') : x.detailErr}`);
+    } catch (e) { x.detailErr = e.message; console.warn('  SH 일정 실패', e.message); }
   }
   const key = process.env.LH_API_KEY;
   if (!key) return;

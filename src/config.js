@@ -19,3 +19,11 @@ export const APPLY_SITES = {
   SH: ['SH 인터넷 청약', 'https://www.i-sh.co.kr/app/index.do'],
   LH: ['LH 청약플러스', 'https://apply.lh.or.kr/'],
 };
+
+// 소득 도우미: 직장가입자 건강보험료율 (근로자 본인 부담 = 절반). 해마다 바뀌면 여기만 고친다
+export const NHIS = { year: 2026, rate: 0.0719, src: ['2026년 건강보험료율 7.19% (정책브리핑)', 'https://www.korea.kr/news/policyNewsView.do?newsId=148971715'] };
+
+// 틀린 정보 알리기: 이 저장소의 GitHub 이슈로 보낸다 (공개 저장소라 개인정보는 쓰지 않게 안내)
+export const REPORT_REPO = 'WhiteMogiMushroom/Cheongyak_Map';
+// 글자 크기 단계 (화면 전체 배율)
+export const TEXT_SCALES = [[1, '보통'], [1.1, '크게'], [1.2, '더 크게']];

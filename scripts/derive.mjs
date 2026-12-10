@@ -90,9 +90,10 @@ export function buildScheduleICS(complexes, now = today()) {
   const ev = [];
   for (const c of complexes) {
     if (c.pan === '✕' || c.pan === '참고') continue;
-    const est = c.liveFrom ? '' : ' (추정)';
-    for (const [k, t, alarms] of [['apply', '청약', ['-P14D', '-P3D']], ['contract', '계약', []], ['movein', '입주', []]]) {
+    for (const [k, t, alarms] of [['apply', '청약', ['-P14D', '-P3D']], ['winner', '당첨 발표', []], ['contract', '계약', []], ['movein', '입주', []]]) {
       const d = c[k]; if (!d || d < from) continue;
+      // SH 정기공고 본문으로 접수·발표일만 확정된 단지는 계약·입주가 여전히 추정
+      const est = c.liveFrom || (c.schedFrom && (k === 'apply' || k === 'winner')) ? '' : ' (추정)';
       ev.push(['BEGIN:VEVENT', `UID:${c.id}-${k}@cheongyak-map-plan`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d)}`, `DTEND;VALUE=DATE:${d8(next(d))}`,
         `SUMMARY:${esc(`[${t}${est}] ${c.name}`)}`, `DESCRIPTION:${esc(`${c.type || ''} · ${c.next || ''}${est ? ' · 예년 일정 기준 추정이라 실제 공고일을 확인하세요' : ''}`)}`,
         ...alarms.flatMap(a => ['BEGIN:VALARM', `TRIGGER:${a}`, 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${c.name} 청약 ${a === '-P3D' ? '3일' : '2주'} 전`)}`, 'END:VALARM']), 'END:VEVENT']);
@@ -120,7 +121,7 @@ async function main() {
   }
   const cand = { updated: now, items };
   const ics = buildICS(n.items || [], now);
-  const { applyLive } = await import('../src/overlay.js'); applyLive(n, complexes);
+  const { applyLive, applySHSched } = await import('../src/overlay.js'); applyLive(n, complexes); applySHSched(n, complexes);
   const plan = buildScheduleICS(complexes, now);
   if (DRY) { console.log(JSON.stringify(cand, null, 1).slice(0, 1500)); console.log(ics.slice(0, 600)); return; }
   writeJSON(path.join(dataDir, 'candidates.json'), cand);

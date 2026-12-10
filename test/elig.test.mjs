@@ -60,3 +60,9 @@ test('돈 계산: SH 계약금 20% · 대출 80%', () => {
   assert.equal(m.cashTotal, 2000);
   assert.ok(Math.abs(m.interest - 8000 * 0.025 / 12) < 1e-9);
 });
+
+test('총자산에는 자동차도 들어감 (총자산 = 부동산+자동차+금융+기타−부채)', () => {
+  const c = COMPLEXES.find(x => x.type === 'SH 행복주택');
+  const r = checkElig(c, { ...PROFILE0, inc1: 3000, assets: 33000, car: 2000 });
+  assert.equal(r.checks.find(x => x.k === '총자산').ok, false);
+});

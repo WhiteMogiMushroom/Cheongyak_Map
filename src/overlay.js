@@ -9,6 +9,29 @@ export function unitsFor(c, x, units) {
   return (x.match || []).filter(m => m.how === 'name').length > 1 ? [] : units;
 }
 
+// 접수일이 공고로 확정됐는지 (공고 실제값 또는 SH 정기공고 본문 일정)
+export const applyFixed = c => !!(c.liveFrom || c.schedFrom);
+
+// SH 행복주택 정기 모집공고(본문 일정) → 같은 회차(SH1/SH2)·같은 해 일정으로 잡힌 SH 행복주택 단지의 공고·접수일을 바꾼다.
+// 이 단지가 이번 공고 공급 목록에 실제로 들어 있는지는 첨부 공고문에만 있어 앱이 알 수 없다 → 화면에 "포함 여부는 공고문 확인"
+export function applySHSched(n, list = COMPLEXES) {
+  let changed = 0;
+  for (const x of n?.items || []) {
+    const d = x.detail;
+    if (x.src !== 'SH' || !d?.round || !d.apply) continue;
+    for (const c of list) {
+      if (c.sup !== 'SH' || !/행복주택/.test(c.type || '') || c.sched !== `SH${d.round.n}` || c.liveFrom || c.schedFrom) continue;
+      if (+c.apply.slice(0, 4) !== d.round.year || d.apply[0] > c.contract) continue;
+      c.apply = d.apply[0]; c.applyEnd = d.apply[1];
+      if (d.notice) c.notice = d.notice;
+      c.winner = d.winner || null; c.docsDue = d.docs || null;
+      c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date };
+      changed++;
+    }
+  }
+  return changed;
+}
+
 // 공고에 실제 임대조건·일정이 붙어 오면 그 단지 값을 바꾼다 (이름으로 이어진 단지만)
 // COMPLEXES 객체를 직접 고치고, main.jsx 가 ver 로 다시 계산한다.
 export function applyLive(n, list = COMPLEXES) {

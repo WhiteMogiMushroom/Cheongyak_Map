@@ -5,6 +5,7 @@ import { won, ym, noticeOf } from './calc.js';
 import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff } from './elig.js';
 import { Card, Icon, cx, Ico } from './ui.jsx';
 import { RecordList } from './record.jsx';
+import { IncomeHelper, AssetHelper } from './helpers.jsx';
 
 export const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.filter(Boolean).map(([t, u]) =>
   <a key={u + t} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-600">{t} <Ico n="external" className="size-3" /></a>)}</span>;
@@ -42,20 +43,23 @@ export function ProfileCard() {
   const { P, setP } = useMe();
   const u = k => v => setP({ ...P, [k]: v });
   const sum = (P.inc1 || 0) + (P.inc2 || 0), loan = checkLoan(P);
+  const [help, setHelp] = useState(null);
   return (
     <Card>
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">내 정보</h2><span className="text-[12.5px] text-slate-500">이 기기에만 저장 · 저장소에 안 올라감</span></div>
+      <div className="flex items-baseline justify-between"><h2 className="shrink-0 text-[15px] font-bold">내 정보</h2><span className="text-right text-[12.5px] text-slate-500">이 기기에만 저장 · 저장소에 안 올라감</span></div>
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <Num label="본인 연봉 (세전)" value={P.inc1} onChange={u('inc1')} />
         <Num label="배우자 연봉 (세전)" value={P.inc2} onChange={u('inc2')} hint="외벌이면 0" />
       </div>
+      <button type="button" onClick={() => setHelp('inc')} className="mt-1.5 text-[13px] font-semibold text-brand-600">건보료·원천징수영수증으로 정확히 계산 →</button>
       <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-[14px]"><span className="text-slate-600">연봉 합 · 월평균</span><b className="text-brand-700">{won(sum)} · 월 {won(Math.round(sum / 12))}</b></div>
       <div className="mt-3 space-y-2.5">
         <div><span className="text-[13.5px] font-semibold text-slate-600">혼인 상태</span><div className="mt-1"><Seg2 value={P.status} onChange={u('status')} opts={[['pre', '예비 신혼'], ['married', '혼인신고 함']]} /></div></div>
         {P.status === 'married' && <label className="block"><span className="text-[13.5px] font-semibold text-slate-600">혼인신고 연월</span><input type="month" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
         <div className="grid grid-cols-2 gap-2.5">
           <Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
-          <Num label="총자산" value={P.assets} onChange={u('assets')} hint="예금·전세보증금·부동산 등 합계" />
+          <div><Num label="총자산 (차 빼고)" value={P.assets} onChange={u('assets')} hint="부채는 빼고" />
+            <button type="button" onClick={() => setHelp('asset')} className="mt-0.5 text-[12.5px] font-semibold text-brand-600">항목별로 계산 →</button></div>
         </div>
         <Num label="자동차 가액" value={P.car} onChange={u('car')} hint="없으면 0" />
         <div className="grid grid-cols-2 gap-2.5">
@@ -66,6 +70,8 @@ export function ProfileCard() {
       <div className={cx('mt-3 rounded-xl px-3 py-2.5 text-[13.5px]', loan.ok === false ? 'bg-red-50 text-red-700' : loan.ok ? 'bg-green-50 text-green-800' : 'bg-slate-50 text-slate-600')}>
         <b>버팀목 신혼 대출</b> · {loan.text}<Ref refs={loan.refs} />
       </div>
+      <IncomeHelper open={help === 'inc'} onClose={() => setHelp(null)} P={P} setP={setP} />
+      <AssetHelper open={help === 'asset'} onClose={() => setHelp(null)} P={P} setP={setP} />
       <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공공임대 소득은 세대 전체의 월평균 소득으로 봐요. 여기선 연봉 합 ÷ 12로 근사해요. 각 단지 상세의 "가능성 진단"에서 항목별 결과와 근거를 볼 수 있어요.</p>
     </Card>
   );

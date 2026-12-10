@@ -103,3 +103,35 @@ test('시작 안내: 처음이면 보이고, 정보가 있거나 끝냈으면 �
   assert.equal(needsOnboard(st({ onboarded: true })), false);
   assert.equal(needsOnboard(st({ log: [{ id: 1 }] })), false);
 });
+
+// ---- 지금 집 · 소득·자산 도우미 · 임장 점수 · 오류 제보 ----
+import { curMonthly, vsNow, vsText, monthlyFromNhis, monthlyFromPay, assetSum, visitAvg, reportUrl } from '../src/flow.js';
+test('지금 집과 비교: 아낌은 음수', () => {
+  assert.equal(curMonthly({}), null);
+  assert.equal(curMonthly({ rent: 60, mgmt: 15, loanInt: 20 }), 95);
+  assert.equal(vsNow(70.4, { rent: 60, mgmt: 15, loanInt: 20 }), -24.6);
+  assert.equal(vsText(-24.6), '지금보다 24.6만 아낌');
+  assert.equal(vsText(3), '지금보다 3만 더');
+  assert.equal(vsNow(70, null), null);
+});
+test('소득 도우미: 건보료 107,850원 → 보수월액 300만 (7.19%)', () => {
+  assert.equal(monthlyFromNhis(107850, 0.0719), 300);
+  assert.equal(monthlyFromNhis(0, 0.0719), null);
+  assert.equal(monthlyFromPay(4800, 12), 400);
+  assert.equal(monthlyFromPay(2400, 6), 400);
+});
+test('총자산: 부채는 빼고 음수는 0', () => {
+  assert.equal(assetSum({ deposit: 20000, fin: 5000, debt: 12000 }), 13000);
+  assert.equal(assetSum({ fin: 100, debt: 500 }), 0);
+});
+test('임장 점수 평균: 매긴 항목만', () => {
+  assert.equal(visitAvg({ s: { light: 4, noise: 3, around: 0 } }), 3.5);
+  assert.equal(visitAvg({}), null);
+});
+test('오류 제보 주소: 개인정보 없이 단지·항목만', () => {
+  const u = reportUrl('o/r', { id: 'x', name: '테스트' }, ['일정'], '공고문 3쪽', 'abc');
+  assert.ok(u.startsWith('https://github.com/o/r/issues/new?'));
+  const q = new URL(u).searchParams;
+  assert.equal(q.get('title'), '[데이터] 테스트 · 일정');
+  assert.match(q.get('body'), /`x`/);
+});

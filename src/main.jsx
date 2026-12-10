@@ -12,6 +12,7 @@ import { applyShareHash } from './backup.jsx';
 import { SettingsCtx } from './prefs.js';
 import { SharedSheet } from './sharex.jsx';
 import { Onboard, shouldOnboard } from './onboard.jsx';
+import { applyScale } from './scale.jsx';
 
 import { ls } from './route.js';
 const TABS = [['home', '홈', Icon.home], ['list', '목록', Icon.list], ['map', '지도', Icon.map], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won], ['plan', '계획', Icon.flag]];
@@ -79,4 +80,5 @@ function App({ shared0 }) {
     </LiveCtx.Provider></MeCtx.Provider></RouteCtx.Provider></SettingsCtx.Provider>
   );
 }
+applyScale();
 applyShareHash().catch(() => null).then(shared0 => createRoot(document.getElementById('root')).render(<App shared0={shared0} />));

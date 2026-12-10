@@ -7,20 +7,23 @@ import { ls } from './route.js';
 import { APT } from './apt.js';
 import { latestComp } from './compui.jsx';
 import { cx, Ico, Est } from './ui.jsx';
+import { vsNow, vsShort } from './flow.js';
 
 // 맨 위 큰 숫자 3개: 월 주거비 · 최근 경쟁률 · 직장까지
 export function KeyNumbers({ c, r, onTab }) {
   const l = latestComp(c);
+  const { S } = useSettings();
+  const dv = r.hasPrice ? vsNow(r.monthly, S.cur) : null;
   const cells = [
-    ['월 주거비', r.hasPrice ? `${fmt1(r.monthly)}만` : '-', r.hasPrice && (c.assumed?.price || c.mgmtAsm), 'money'],
+    ['월 주거비', r.hasPrice ? `${fmt1(r.monthly)}만` : '-', r.hasPrice && (c.assumed?.price || c.mgmtAsm), 'money', dv != null ? vsShort(dv) : null, dv],
     ['최근 경쟁률', l ? `${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1` : '-', false, null, l ? (l.mine ? `신혼 · ${l.round.replace('-', '년 ')}차` : `${l.tier} 참고`) : '자료 없음'],
     [r.mainName ? `${r.mainName}까지` : '직장까지', r.mainTime != null ? `${r.mainTime}분` : '-', r.mainSrc === 'est', 'way'],
   ];
-  return <div className="mt-3 grid grid-cols-3 gap-1.5">{cells.map(([k, v, asm, tab, sub]) =>
+  return <div className="mt-3 grid grid-cols-3 gap-1.5">{cells.map(([k, v, asm, tab, sub, dv]) =>
     <button key={k} type="button" onClick={() => tab && onTab(tab)} className={cx('rounded-xl bg-slate-50 px-2 py-2.5 text-center', tab && 'hover:bg-slate-100')}>
       <div className="truncate text-[12px] text-slate-600">{k}</div>
       <div className="mt-0.5 flex items-center justify-center gap-1 text-[19px] font-extrabold tracking-tight">{v}{asm && <Est />}</div>
-      {sub && <div className="truncate text-[11.5px] text-slate-500">{sub}</div>}
+      {sub && <div className={cx('truncate text-[11.5px]', dv == null ? 'text-slate-500' : dv <= 0 ? 'font-semibold text-emerald-700' : 'font-semibold text-red-600')}>{sub}</div>}
     </button>)}</div>;
 }
 

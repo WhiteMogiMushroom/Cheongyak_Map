@@ -4,7 +4,7 @@ import { COMPLEXES } from './data.js';
 import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
-import { applyLive } from './overlay.js';
+import { applyLive, applySHSched } from './overlay.js';
 import { feedHealth } from './flow.js';
 import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
@@ -16,7 +16,7 @@ export function useLiveState() {
   useEffect(() => {
     for (const k of ['notices', 'market', 'candidates'])
       fetch(`data/${k}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-        .then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
+        .then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
   }, []);
   return d;
 }

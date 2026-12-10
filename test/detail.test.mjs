@@ -252,3 +252,29 @@ test('단지 정보·배치도: 그림 파일이 있고 앱 단지 id만', async
   for (const [id, a] of Object.entries(APT)) { assert.ok(ids.has(id), id); assert.match(a.built, /^\d{4}-\d{2}-\d{2}$/); }
   assert.equal(APT.hyochang.hh, 478);
 });
+
+// ---- SH 행복주택 모집공고 본문 일정 ----
+import { parseSHDetail, isSHHappyCall } from '../scripts/fetch-notices.mjs';
+import { applySHSched, applyFixed } from '../src/overlay.js';
+test('SH 공고 본문에서 접수·서류·당첨 날짜를 읽는다', () => {
+  const html = fs.readFileSync(new URL('./fixtures/sh-view.html', import.meta.url), 'utf8');
+  const d = parseSHDetail(html, '2026년 2차 행복주택 입주자 모집공고 (2026. 8. 28. 공고)');
+  assert.deepEqual(d.apply, ['2026-09-09', '2026-09-11']);
+  assert.equal(d.notice, '2026-08-28');
+  assert.deepEqual(d.docs, ['2026-09-28', '2026-09-30']);
+  assert.equal(d.winner, '2027-01-29');
+  assert.deepEqual(d.round, { year: 2026, n: 2 });
+  assert.equal(parseSHDetail('<p>아무 내용</p>'), null);
+  assert.ok(isSHHappyCall('2027년 1차 행복주택 입주자 모집공고 (2027. 5. 28. 공고)'));
+  assert.ok(!isSHHappyCall('2026년 2차 행복주택 입주자 모집(2026.08.28.공고) 최종 청약 경쟁률 게시'));
+});
+test('SH 공고 일정은 같은 회차·같은 해 SH 행복주택 단지에만', () => {
+  const mk = (id, sched, apply, type = 'SH 행복주택') => ({ id, sup: 'SH', type, sched, apply, contract: '2027-11-16', movein: '2027-12-01' });
+  const list = [mk('a', 'SH1', '2027-06-15'), mk('b', 'SH2', '2027-09-08'), mk('c', 'SH1', '2028-06-15'), mk('d', 'ANY', '2027-06-15', 'SH 매입임대')];
+  const n = { items: [{ src: 'SH', id: 'SH-1', title: 't', url: 'u', detail: { round: { year: 2027, n: 1 }, apply: ['2027-06-09', '2027-06-11'], notice: '2027-05-28', winner: '2027-10-29' } }] };
+  assert.equal(applySHSched(n, list), 1);
+  assert.equal(list[0].apply, '2027-06-09');
+  assert.equal(list[0].winner, '2027-10-29');
+  assert.ok(applyFixed(list[0]) && !applyFixed(list[1]) && !applyFixed(list[2]) && !applyFixed(list[3]));
+  assert.equal(applySHSched(n, list), 0);       // 두 번 적용하지 않음
+});

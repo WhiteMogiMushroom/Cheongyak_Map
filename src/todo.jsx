@@ -10,6 +10,7 @@ import { ELIG_REFS } from './elig.js';
 import { useLogOps } from './record.jsx';
 import { CritChange } from './critnote.jsx';
 import { targetsOf, nextApply } from './todof.js';
+import { applyFixed } from './overlay.js';
 export { targetsOf, nextApply };
 import { Card, Sheet, cx, Ico, PanBadge } from './ui.jsx';
 
@@ -39,7 +40,7 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
       <div className="mt-1">
         {N && !(T.from === 'auto' && N.date === heroDate && N.d > APPLY_MODE_DAYS) && <Row icon="cal" tone={soon ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'} onClick={() => soon ? setMode(true) : open(N.list[0].id)}
           title={`${N.d > 0 ? `D-${N.d}` : N.d === 0 ? '오늘' : '접수 중'} · ${N.list[0].name}${N.list.length > 1 ? ` 외 ${N.list.length - 1}곳` : ''} 청약`}
-          sub={`${N.date}${N.list.some(c => !c.liveFrom) ? ' · 예년 기준 추정' : ' · 공고 확정'}${soon ? ' · 눌러서 접수 모드' : ''}`} />}
+          sub={`${N.date}${N.list.some(c => !applyFixed(c)) ? ' · 예년 기준 추정' : ' · 공고 확정'}${soon ? ' · 눌러서 접수 모드' : ''}`} />}
         <Row icon="check" tone="bg-green-50 text-green-600" onClick={() => setMode(true)} title={`신청 서류 미리 준비 ${done}/${docs.length}`} sub={done === docs.length ? '다 챙겼어요' : `다음: ${docs.find(x => !prep[x.id])?.t}`}
           right={<span className="mr-1 h-1.5 w-14 overflow-hidden rounded-full bg-slate-100"><span className="block h-full bg-green-500" style={{ width: `${done / Math.max(1, docs.length) * 100}%` }} /></span>} />
         {t1 && R[t1.id].need > 0 && <Row icon="won" tone="bg-amber-50 text-amber-600" onClick={() => go('money')} title={`매달 ${fmt(R[t1.id].need)}만 원씩 더 모으기`} sub={`${t1.name} 계약·입주 현금 ${won(R[t1.id].cashTotal)} 기준`} />}
@@ -66,12 +67,12 @@ export function ApplyMode({ open, onClose, R, list, openC }) {
         const applied = ops.log.some(x => x.cid === c.id && x.at >= (c.notice || c.apply));
         return <li key={c.id} className="rounded-2xl bg-slate-50 p-3.5">
           <div className="flex items-center gap-2"><PanBadge pan={c.pan} size="sm" /><button onClick={() => openC(c.id)} className="min-w-0 flex-1 truncate text-left text-[15px] font-bold">{c.name}</button><span className={cx('rounded-full px-2 py-0.5 text-[12.5px] font-bold', d <= 3 ? 'bg-red-500 text-white' : 'bg-slate-200 text-slate-700')}>{d > 0 ? `D-${d}` : d === 0 ? '오늘' : '접수 중'}</span></div>
-          <div className="mt-1 text-[13px] text-slate-600">접수 {c.apply}{c.liveFrom ? ' (공고)' : ' (추정)'} · 보증금 {won(c.dep)} · 월 {fmt(R[c.id].monthly)}만 · 계약 {ym(c.contract)}</div>
+          <div className="mt-1 text-[13px] text-slate-600">접수 {c.apply}{applyFixed(c) ? ' (공고)' : ' (추정)'} · 보증금 {won(c.dep)} · 월 {fmt(R[c.id].monthly)}만 · 계약 {ym(c.contract)}</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5"><VerdictChip c={c} r={R[c.id]} /></div>
           <ScoreLine c={c} />
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <a href={site[1]} target="_blank" rel="noopener" className="rounded-xl bg-brand-600 py-2.5 text-center text-[14px] font-bold text-white">{site[0]} <Ico n="external" /></a>
-            {(c.liveFrom?.url || c.priceUrl) ? <a href={c.liveFrom?.url || c.priceUrl} target="_blank" rel="noopener" className="rounded-xl bg-white py-2.5 text-center text-[14px] font-bold ring-1 ring-slate-200">공고문 <Ico n="external" /></a> : <span className="rounded-xl bg-white py-2.5 text-center text-[13px] text-slate-400 ring-1 ring-slate-200">공고 전</span>}
+            {(c.liveFrom?.url || c.schedFrom?.url || c.priceUrl) ? <a href={c.liveFrom?.url || c.schedFrom?.url || c.priceUrl} target="_blank" rel="noopener" className="rounded-xl bg-white py-2.5 text-center text-[14px] font-bold ring-1 ring-slate-200">공고문 <Ico n="external" /></a> : <span className="rounded-xl bg-white py-2.5 text-center text-[13px] text-slate-400 ring-1 ring-slate-200">공고 전</span>}
           </div>
           <button onClick={() => !applied && ops.add(c.id)} disabled={applied} className={cx('mt-1.5 w-full rounded-xl py-2 text-[13.5px] font-bold', applied ? 'bg-green-50 text-green-700' : 'bg-white text-slate-700 ring-1 ring-slate-200')}>{applied ? '신청 기록됨 ✓' : '신청했어요 (기록 남기기)'}</button>
         </li>;

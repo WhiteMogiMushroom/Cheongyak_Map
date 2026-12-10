@@ -53,3 +53,52 @@ export function needsOnboard(store) {
   const p = store.get('profile', null);
   return !(p && (p.inc1 || p.inc2 || p.status === 'married')) && !store.get('log', []).length;
 }
+
+// ---------- 지금 집과 비교 ----------
+// cur: { rent 월세, mgmt 관리비, loanInt 전세·보증금 대출 월 이자 } (만 원)
+export function curMonthly(cur) {
+  if (!cur) return null;
+  const t = (+cur.rent || 0) + (+cur.mgmt || 0) + (+cur.loanInt || 0);
+  return t > 0 ? t : null;
+}
+// 단지 월 주거비 − 지금 집 (음수 = 아낌)
+export function vsNow(monthly, cur) {
+  const now = curMonthly(cur);
+  return now == null || monthly == null ? null : Math.round((monthly - now) * 10) / 10;
+}
+export const vsShort = d => d == null ? '' : d === 0 ? '지금과 같음' : d < 0 ? `${Math.abs(d)}만 아낌` : `${d}만 더`;
+export const vsText = d => d == null ? '' : d === 0 ? '지금과 같음' : d < 0 ? `지금보다 ${Math.abs(d)}만 아낌` : `지금보다 ${d}만 더`;
+
+// ---------- 소득 도우미 ----------
+// 건강보험료(장기요양 제외, 본인 부담 월액) → 보수월액. 본인 부담률 = 보험료율 ÷ 2
+export const monthlyFromNhis = (premium, rate) => premium > 0 ? Math.round(premium / (rate / 2) / 1e4) : null;   // 만 원
+// 원천징수영수증 총급여(비과세 제외, 만 원) ÷ 일한 달 수
+export const monthlyFromPay = (total, months = 12) => total > 0 && months > 0 ? Math.round(total / months) : null;
+
+// ---------- 자산 항목 → 총자산(자동차 빼고. 자동차는 따로 넣고 판정 때 더함) ----------
+export const ASSET_ITEMS = [
+  ['realty', '부동산', '토지·건물 공시가격 (무주택이면 보통 0)'],
+  ['deposit', '임차보증금', '지금 집 전세·월세 보증금 (내 돈 + 대출 포함 전액)'],
+  ['fin', '금융자산', '예금·적금·주식·펀드·청약통장·보험 해약환급금'],
+  ['other', '기타자산', '회원권 등'],
+  ['debt', '부채 (뺌)', '전세대출·신용대출 등 금융기관 빚'],
+];
+export function assetSum(it = {}) {
+  const v = k => Math.max(0, +it[k] || 0);
+  return Math.max(0, v('realty') + v('deposit') + v('fin') + v('other') - v('debt'));
+}
+
+// ---------- 임장 노트 점수 ----------
+export const VISIT_ITEMS = [['light', '채광'], ['noise', '조용함'], ['around', '주변 편의'], ['way', '역·버스 길'], ['inside', '단지 관리']];
+export function visitAvg(v) {
+  const xs = VISIT_ITEMS.map(([k]) => v?.s?.[k]).filter(x => x > 0);
+  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10 : null;
+}
+
+// ---------- 틀린 정보 알리기 → GitHub 이슈 주소 ----------
+export const REPORT_FIELDS = ['가격·보증금', '일정', '위치·역·도보', '면적·평면도', '관리비', '경쟁률', '단지 정보', '기타'];
+export function reportUrl(repo, c, fields, text, ver = '') {
+  const title = `[데이터] ${c.name} · ${fields.length ? fields.join(', ') : '확인 요청'}`;
+  const body = [`단지: ${c.name} (\`${c.id}\`)`, `항목: ${fields.join(', ') || '-'}`, '', '내용:', text || '(적지 않음)', '', `앱 버전: ${ver}`].join('\n');
+  return `https://github.com/${repo}/issues/new?labels=data&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
