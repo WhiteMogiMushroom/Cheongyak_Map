@@ -132,7 +132,7 @@ const COMPLEXES = [
       mapo: [_W(5, '당산'), _S('9', '당산', '여의도', 4, 2), _S('5', '여의도', '마포', 4, 2)],
       sindorim: [_W(5, '당산'), _S('2', '당산', '신도림', 6, 3)],
     } },
-  { id: 'mapogrand', pan: '○', area: '서울 마포', name: '마포그랑자이', sub: '아현동', type: 'SH 행복주택', sup: 'SH', size: 49,
+  { id: 'mapogrand', pan: '○', area: '서울 마포', name: '마포그랑자이', pdfKeys: [], sub: '아현동', type: 'SH 행복주택', sup: 'SH', size: 49,
     st: '애오개', walk: 6, lat: 37.5566, lng: 126.9535, dep: 13600, rent: 52, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true, walk: true }, dev: '공덕 1~2정거장, 2·5호선', memo: '2026 2차 공고 포함 단지. 신혼형 평형은 공고마다 확인',
     routes: {
@@ -140,7 +140,7 @@ const COMPLEXES = [
       mapo: [_W(6, '애오개'), _S('5', '애오개', '마포', 4, 2)],
       sindorim: [_W(6, '아현'), _S('2', '아현', '신도림', 18, 8)],
     } },
-  { id: 'crosscity', pan: '○', area: '서울 마포', name: '공덕크로시티', sub: '공덕역', type: 'SH 행복주택', sup: 'SH', size: 36,
+  { id: 'crosscity', pan: '○', area: '서울 마포', name: '공덕크로시티', alias: ['공덕동 크로시티'], sub: '공덕역', type: 'SH 행복주택', sup: 'SH', size: 36,
     st: '공덕', walk: 2, lat: 37.5448, lng: 126.9538, dep: 11400, rent: 43, ...SH1, priceSrc: '가정',
     assumed: { price: true, size: true }, dev: '공덕 초역세권', memo: '2026 2차 공고 포함 단지. 소형 위주 — 36㎡ 이상 신혼형이 나올 때만 해당',
     routes: {
@@ -246,7 +246,7 @@ const COMPLEXES = [
       mapo: [_W(6, '서대문'), _S('5', '서대문', '마포', 8, 4)],
       sindorim: [_W(6, '서대문'), _S('5', '서대문', '영등포구청', 18, 9), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
-  { id: 'sinchongrand', pan: '◎', area: '서울 마포', name: '신촌그랑자이 (대흥2)', sub: '대흥동 · 대흥역 인근', type: 'SH 행복주택 (서울리츠)', sup: 'SH', size: 45,
+  { id: 'sinchongrand', pan: '◎', area: '서울 마포', name: '신촌그랑자이 (대흥2)', pdfKeys: ['마포그랑자이(대흥2)', '마포그랑자이'], sub: '대흥동 · 대흥역 인근', type: 'SH 행복주택 (서울리츠)', sup: 'SH', size: 45,
     st: '대흥', walk: 5, lat: 37.5500, lng: 126.9435, dep: 13800, rent: 53, ...SH1, priceSrc: 'SH 평균',
     assumed: { price: true, walk: true }, dev: '6호선 공덕 1정거장', memo: '서울리츠 행복주택 단지. 평형 49㎡ 이하 가정, 가격은 SH 2026 2차 49㎡ 평균. SH 표기: 마포그랑자이(대흥2). 평형은 SH 2026 경쟁률표의 신혼부부 공급형',
     refs: [['서울리츠 행복주택 단지 목록 (내 손안에 서울)', 'https://mediahub.seoul.go.kr/archives/1282009'], ['SH 2026 2차 평형별 평균 임대조건', 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j']],

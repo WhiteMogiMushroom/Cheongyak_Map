@@ -90,9 +90,24 @@ export function assetSum(it = {}) {
 
 // ---------- 임장 노트 점수 ----------
 export const VISIT_ITEMS = [['light', '채광'], ['noise', '조용함'], ['around', '주변 편의'], ['way', '역·버스 길'], ['inside', '단지 관리']];
-export function visitAvg(v) {
-  const xs = VISIT_ITEMS.map(([k]) => v?.s?.[k]).filter(x => x > 0);
-  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10 : null;
+// 부부 각자 점수: s = 나, s2 = 배우자. who 없이 부르면 두 사람 평균의 평균 (한 사람만 매겼으면 그 사람 점수)
+const r1 = x => Math.round(x * 10) / 10;
+function avgOf(s) {
+  const xs = VISIT_ITEMS.map(([k]) => s?.[k]).filter(x => x > 0);
+  return xs.length ? r1(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
+}
+export function visitPair(v) {
+  const me = avgOf(v?.s), sp = avgOf(v?.s2), both = [me, sp].filter(x => x != null);
+  return { me, sp, avg: both.length ? r1(both.reduce((a, b) => a + b, 0) / both.length) : null };
+}
+export function visitAvg(v, who) {
+  return who === 'me' ? avgOf(v?.s) : who === 'sp' ? avgOf(v?.s2) : visitPair(v).avg;
+}
+// 비교표·요약 글: "3.8점 (나 4 · 배우자 3.6)"
+export function visitText(v) {
+  const p = visitPair(v);
+  if (p.avg == null) return null;
+  return p.me != null && p.sp != null ? `${p.avg}점 (나 ${p.me} · 배우자 ${p.sp})` : `${p.avg}점${p.sp != null ? ' (배우자)' : ''}`;
 }
 
 // ---------- 틀린 정보 알리기 → GitHub 이슈 주소 ----------
@@ -102,3 +117,20 @@ export function reportUrl(repo, c, fields, text, ver = '') {
   const body = [`단지: ${c.name} (\`${c.id}\`)`, `항목: ${fields.join(', ') || '-'}`, '', '내용:', text || '(적지 않음)', '', `앱 버전: ${ver}`].join('\n');
   return `https://github.com/${repo}/issues/new?labels=data&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
+
+// ---------- 월별 저축 기록 ----------
+// months = { 'YYYY-MM': 그 달 말 모아둔 돈(만원) } → 날짜순 [[월, 금액]]
+export const saveSeries = months => Object.entries(months || {}).filter(([k, v]) => /^\d{4}-\d{2}$/.test(k) && v >= 0).sort(([a], [b]) => a.localeCompare(b));
+const monthIdx = ym => +ym.slice(0, 4) * 12 + +ym.slice(5, 7) - 1;
+// 최근 6개월(기록 간격 기준) 한 달 평균 증가액. 기록 2개 미만이면 null
+export function savePace(series) {
+  if (series.length < 2) return null;
+  const s = series.slice(-7), a = s[0], b = s[s.length - 1], m = monthIdx(b[0]) - monthIdx(a[0]);
+  return m > 0 ? Math.round((b[1] - a[1]) / m) : null;
+}
+// 목표까지 몇 달 (이 속도면). 이미 넘었으면 0, 늘지 않으면 null
+export function saveEta(cur, goal, pace) {
+  if (cur >= goal) return 0;
+  return pace > 0 ? Math.ceil((goal - cur) / pace) : null;
+}
+export const addMonths = (ym, n) => { const i = monthIdx(ym) + n; return `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`; };

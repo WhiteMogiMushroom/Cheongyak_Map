@@ -9,6 +9,25 @@ export function unitsFor(c, x, units) {
   return (x.match || []).filter(m => m.how === 'name').length > 1 ? [] : units;
 }
 
+// SH 공고문 PDF 글자에서 공급 표 부분만 (공백·기호 없앤 소문자) → notices.json 에 저장해 앱에서 단지 이름을 찾는다
+const squash = s => (s || '').replace(/[\s·()_\-,.㈜]/g, '').toLowerCase();
+export function shSection(text) {
+  const parts = [];
+  for (const chunk of text.split('\f\n').join('\n').split(/(?=임대\s*대상\s*및\s*금액)/).slice(1)) {
+    const end = chunk.search(/신청\s*자격\s*및\s*입주자/);
+    parts.push(end > 0 ? chunk.slice(0, end) : chunk.slice(0, 40000));
+  }
+  return squash(parts.join(' ')).slice(0, 60000);
+}
+// 이 단지가 공급 표에 있는지: 이름(괄호 뺀 것)이나 alias. 괄호 안 구역명(대흥2 등)은 다른 단지와 겹쳐 쓰지 않는다
+export function inSection(c, sec) {
+  if (!sec) return null;
+  // pdfKeys: SH 표기와 앱 이름이 엇갈리는 단지 (SH '마포그랑자이(대흥2)' = 앱 '신촌그랑자이'). 빈 배열이면 판단 안 함
+  const keys = c.pdfKeys ?? [c.name.replace(/\s*\(.*?\)\s*/g, ''), ...(c.alias || [])];
+  if (!keys.length) return null;
+  return keys.some(k => squash(k).length >= 4 && sec.includes(squash(k)));
+}
+
 // 접수일이 공고로 확정됐는지 (공고 실제값 또는 SH 정기공고 본문 일정)
 export const applyFixed = c => !!(c.liveFrom || c.schedFrom);
 
@@ -25,7 +44,8 @@ export function applySHSched(n, list = COMPLEXES) {
       c.apply = d.apply[0]; c.applyEnd = d.apply[1];
       if (d.notice) c.notice = d.notice;
       c.winner = d.winner || null; c.docsDue = d.docs || null;
-      c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date };
+      c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date, pdf: d.pdf };
+      c.inNotice = inSection(c, d.sec);   // true 공급 목록에 있음 · false 없음 · null 모름
       changed++;
     }
   }

@@ -67,6 +67,7 @@ export function ApplyMode({ open, onClose, R, list, openC }) {
         const applied = ops.log.some(x => x.cid === c.id && x.at >= (c.notice || c.apply));
         return <li key={c.id} className="rounded-2xl bg-slate-50 p-3.5">
           <div className="flex items-center gap-2"><PanBadge pan={c.pan} size="sm" /><button onClick={() => openC(c.id)} className="min-w-0 flex-1 truncate text-left text-[15px] font-bold">{c.name}</button><span className={cx('rounded-full px-2 py-0.5 text-[12.5px] font-bold', d <= 3 ? 'bg-red-500 text-white' : 'bg-slate-200 text-slate-700')}>{d > 0 ? `D-${d}` : d === 0 ? '오늘' : '접수 중'}</span></div>
+          {c.inNotice === false && <div className="mt-1 rounded-lg bg-red-50 px-2 py-1 text-[12.5px] font-semibold text-red-700">이번 공고문 공급 표에 없어요. 신청 전에 공고문을 확인하세요.</div>}
           <div className="mt-1 text-[13px] text-slate-600">접수 {c.apply}{applyFixed(c) ? ' (공고)' : ' (추정)'} · 보증금 {won(c.dep)} · 월 {fmt(R[c.id].monthly)}만 · 계약 {ym(c.contract)}</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5"><VerdictChip c={c} r={R[c.id]} /></div>
           <ScoreLine c={c} />

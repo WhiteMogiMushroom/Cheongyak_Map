@@ -130,13 +130,15 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   return (
     <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-70')} onClick={onOpen}>
       <div className="flex items-center gap-2">
-        {compare !== undefined && <input type="checkbox" checked={compare} onClick={e => e.stopPropagation()} onChange={onCompare} className="size-5 shrink-0 accent-brand-600" aria-label="비교에 추가" />}
+        {compare !== undefined && <label onClick={e => e.stopPropagation()} className="-my-2 -ml-2 grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label="비교에 추가" /></label>}
         {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[12.5px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
+        <h3 className="min-w-0 flex-1 text-[16px] font-bold leading-snug tracking-tight break-keep line-clamp-2">{c.name}</h3>
+        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-my-2 -mr-2 grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-6" /></button>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <PanBadge pan={c.pan} size="sm" />
-        <h3 className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{c.name}</h3>
         <VerdictChip c={c} r={r} />
         {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}
-        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 shrink-0 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
       <p className="mt-1 truncate text-[14px] text-slate-600">
         <Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}{a('walk') && '(추정)'}
@@ -216,4 +218,21 @@ export function QuickLinks({ c }) {
   return <div className="mt-2 grid gap-1.5 sm:grid-cols-2">{L.map(([t, u, sub]) =>
     <a key={u} href={u} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 hover:bg-slate-50">
       <span className="min-w-0 flex-1"><b className="block text-[14px] text-slate-800">{t}</b><span className="block truncate text-[12.5px] text-slate-500">{sub}</span></span><Ico n="external" className="text-slate-400" /></a>)}</div>;
+}
+
+// 빈 화면: 동그란 바탕 위 아이콘 + 제목·설명 + "시작하기" 버튼 (그림은 코드로 그린 선 아이콘)
+export function EmptyState({ icon = 'search', title, children, action, onAction, className }) {
+  return (
+    <div className={cx('flex flex-col items-center px-4 py-8 text-center', className)}>
+      <div className="relative grid size-20 place-items-center" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full bg-brand-50" />
+        <span className="absolute inset-2 rounded-full bg-white ring-1 ring-brand-100" />
+        <span className="absolute -right-0.5 top-2 size-3 rounded-full bg-amber-300" />
+        <span className="absolute bottom-3 left-0 size-2 rounded-full bg-brand-500/40" />
+        {(() => { const I = Icon[icon]; return <I className="relative size-8 text-brand-600" />; })()}
+      </div>
+      <b className="mt-3 text-[15.5px] text-slate-800">{title}</b>
+      {children && <p className="mt-1 max-w-xs text-[13.5px] leading-relaxed text-slate-600">{children}</p>}
+      {action && <button type="button" onClick={onAction} className="mt-3 min-h-[44px] rounded-xl bg-brand-600 px-5 text-[14px] font-bold text-white">{action}</button>}
+    </div>);
 }

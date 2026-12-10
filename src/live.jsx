@@ -6,6 +6,7 @@ import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive, applySHSched } from './overlay.js';
 import { feedHealth } from './flow.js';
+import { applyWait } from './waitflow.js';
 import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
 
@@ -14,6 +15,8 @@ export const useLive = () => useContext(LiveCtx);
 export function useLiveState() {
   const [d, setD] = useState({ notices: null, market: null, candidates: null, ver: 0 });
   useEffect(() => {
+    fetch('data/wait.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
       fetch(`data/${k}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
         .then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });

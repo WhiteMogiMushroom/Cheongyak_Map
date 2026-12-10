@@ -1,5 +1,9 @@
 // 예비번호 흐름: SH 예비당첨자 게시의 공급순번으로 "몇 달에 몇 번씩 빠지는지" 보여준다
-import { waitRate, monthsFor } from './waitflow.js';
+import { useState } from 'react';
+import { waitRate, monthsFor, waitNews } from './waitflow.js';
+import { COMPLEXES } from './data.js';
+import { ls } from './route.js';
+import { useLive } from './live.jsx';
 export { waitRate, monthsFor };
 import { shNoticeUrl } from './plans.js';
 import { useMe } from './me.jsx';
@@ -25,4 +29,34 @@ export function WaitCard({ c }) {
       </div>
       <p className="mt-1.5 text-[12.5px] leading-snug text-slate-500">SH '행복주택 예비당첨자 게시'의 공급순번(계층 구분 없이 주택형별). 예비자 발표는 2개월 단위이고, 빈집이 없으면 그 차수는 건너뛰어요.</p>
     </div>);
+}
+
+// 홈: 내 예비번호가 있는 단지에 새 예비당첨자 게시가 올라오면 "N번까지 불렀어요"
+export function WaitNews({ open }) {
+  const { extra } = useMe();
+  useLive(); // data/wait.json이 늦게 오면 다시 그림
+  const [seen, setSeen] = useState(() => ls.get('waitseen', {}));
+  const news = waitNews(extra, seen);
+  if (!news.length) return null;
+  const done = x => { const v = { ...seen, [x.id]: x.seq }; setSeen(v); ls.set('waitseen', v); };
+  return <div className="mt-3 space-y-2">{news.map(x => {
+    const c = COMPLEXES.find(c => c.id === x.id), top = Math.max(...x.rows.map(r => r[3]));
+    return (
+      <div key={x.id} role="status" className="rounded-2xl bg-violet-50 px-4 py-3 text-violet-950 ring-1 ring-violet-200">
+        <div className="flex items-start gap-2.5">
+          <Ico n="notice" className="mt-0.5 size-5 shrink-0 text-violet-600" />
+          <div className="min-w-0 flex-1 text-[14px] leading-relaxed">
+            <b className="block text-[15px]">{c?.name ?? x.id} 예비 {x.rows.map(r => `${r[3]}번`).join('·')}까지 불렀어요</b>
+            {x.rows.map(([round, wave, type, n]) => <span key={round + wave + type} className="block text-[13.5px]">{roundLabel(round)} 공고 · {type}㎡ · 예비 {wave}차 → <b>{n}번까지</b></span>)}
+            <span className="block font-semibold">{x.no <= top ? `내 예비 ${x.no}번 — 차례가 왔을 수 있어요. SH에서 확인하세요.` : `내 예비 ${x.no}번까지 ${x.no - top}번 남았어요.`}</span>
+            <span className="block text-[12.5px] text-violet-800/80">{x.date && `${x.date} 게시 · `}내 번호가 어느 공고 회차인지 맞는지 확인하세요.</span>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <a href={shNoticeUrl(x.seq)} target="_blank" rel="noopener" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-white px-3 text-[14px] font-semibold ring-1 ring-violet-200">SH 게시글 <Ico n="external" /></a>
+              {c && <button onClick={() => open?.(c.id)} className="min-h-[44px] rounded-xl bg-white px-3 text-[14px] font-semibold ring-1 ring-violet-200">단지 보기</button>}
+              <button onClick={() => done(x)} className="min-h-[44px] rounded-xl px-3 text-[14px] font-semibold text-violet-700">확인했어요</button>
+            </div>
+          </div>
+        </div>
+      </div>);
+  })}</div>;
 }

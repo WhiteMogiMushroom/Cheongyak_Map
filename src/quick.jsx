@@ -20,9 +20,9 @@ export function QuickChips({ q }) {
   return (
     <>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:flex-wrap lg:px-0 [scrollbar-width:none]">
-        {shown.map(f => <button key={f.id} onClick={() => q.toggle(f.id)} aria-pressed={q.active.has(f.id)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[13.5px] font-semibold ring-1 transition', q.active.has(f.id) ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{f.label(f.v)}</button>)}
-        {q.active.size > 0 && <button onClick={q.clear} className="shrink-0 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-slate-500">초기화</button>}
-        <button onClick={() => setEdit(true)} aria-label="빠른 필터 설정" className="shrink-0 rounded-full bg-white px-2.5 py-1.5 text-[13.5px] text-slate-500 ring-1 ring-slate-200"><Ico n="settings" /></button>
+        {shown.map(f => <button key={f.id} onClick={() => q.toggle(f.id)} aria-pressed={q.active.has(f.id)} className={cx('hit shrink-0 rounded-full px-3 py-1.5 text-[13.5px] font-semibold ring-1 transition', q.active.has(f.id) ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{f.label(f.v)}</button>)}
+        {q.active.size > 0 && <button onClick={q.clear} className="hit shrink-0 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-slate-500">초기화</button>}
+        <button onClick={() => setEdit(true)} aria-label="빠른 필터 설정" className="hit shrink-0 rounded-full bg-white px-2.5 py-1.5 text-[13.5px] text-slate-500 ring-1 ring-slate-200"><Ico n="settings" /></button>
       </div>
       <Sheet open={edit} onClose={() => setEdit(false)} title="빠른 필터 설정">
         <p className="text-[13.5px] text-slate-600">기준값을 바꾸고, 목록 위에 보일 버튼을 고르세요. 이 기기에만 저장돼요.</p>

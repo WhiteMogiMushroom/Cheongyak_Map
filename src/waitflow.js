@@ -34,3 +34,27 @@ export function waitRate(id) {
 }
 export const monthsFor = (no, rate) => rate?.perMonth > 0 ? Math.ceil(no / rate.perMonth) : null;
 
+
+// 자동 수집분(data/wait.json) 얹기: 고정 자료와 합쳐 WAIT·WAIT_POSTS를 그 자리에서 바꾼다
+import { mergeWait } from './waitparse.js';
+export function applyWait(live) {
+  if (!live?.rows) return 0;
+  const m = mergeWait(WAIT, live);
+  for (const k of Object.keys(m)) WAIT[k] = m[k];
+  Object.assign(WAIT_POSTS, live.posts || {});
+  return Object.keys(live.posts || {}).length;
+}
+
+// 예비번호 알림: 내 예비번호가 있는 단지에 아직 안 본 게시(seq)가 있으면 그 게시의 줄들
+// extra = { id: { waitNo } }, seen = { id: 마지막으로 본 seq }
+export function waitNews(extra, seen = {}) {
+  const out = [];
+  for (const [id, ex] of Object.entries(extra || {})) {
+    const no = ex?.waitNo, rows = WAIT[id];
+    if (!(no > 0) || !rows?.length) continue;
+    const seq = Math.max(...rows.map(r => r[4]));
+    if (seq <= (seen[id] || 0)) continue;
+    out.push({ id, no, seq, date: WAIT_POSTS[seq] || '', rows: rows.filter(r => r[4] === seq) });
+  }
+  return out.sort((a, b) => b.seq - a.seq);
+}

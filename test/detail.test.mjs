@@ -278,3 +278,47 @@ test('SH 공고 일정은 같은 회차·같은 해 SH 행복주택 단지에만
   assert.ok(applyFixed(list[0]) && !applyFixed(list[1]) && !applyFixed(list[2]) && !applyFixed(list[3]));
   assert.equal(applySHSched(n, list), 0);       // 두 번 적용하지 않음
 });
+
+import { parseSHFiles, shFileUrl } from '../scripts/fetch-notices.mjs';
+import { shSection, inSection } from '../src/overlay.js';
+test('SH 첨부파일 목록·다운로드 주소', () => {
+  const html = fs.readFileSync(new URL('./fixtures/sh-view.html', import.meta.url), 'utf8');
+  const fs0 = parseSHFiles(html);
+  assert.equal(fs0[0].name, '2026년 2차 행복주택 공고문(2026_08_28_ 공고).pdf');
+  assert.equal(shFileUrl(fs0[0]), 'https://www.i-sh.co.kr/app/com/file/innoFD.do?brdId=GS0401&seq=309337&fileTp=A&fileSeq=1');
+});
+test('SH 공고문 공급 표에서 단지 찾기 (이름 · alias · pdfKeys)', () => {
+  const sec = shSection(fs.readFileSync(new URL('./fixtures/sh-supply.txt', import.meta.url), 'utf8'));
+  const C = id => COMPLEXES.find(c => c.id === id);
+  assert.equal(inSection(C('crosscity'), sec), true);        // '공덕동 크로시티' alias
+  assert.equal(inSection(C('sinchongrand'), sec), true);     // SH 표기 '마포그랑자이'
+  assert.equal(inSection(C('mapogrand'), sec), null);        // 이름이 겹쳐 판단 안 함
+  assert.equal(inSection({ name: '없는단지이름' }, sec), false);
+  assert.equal(inSection(C('crosscity'), null), null);
+});
+
+test('예비 공급순번: 파일 이름·줄 읽기·단지 연결·합치기', async () => {
+  const W = await import('../src/waitparse.js');
+  const { COMPLEXES } = await import('../src/data.js');
+  const { COMP } = await import('../src/comp.js');
+  assert.deepEqual(W.waitMeta('2025년 3차 행복주택 예비3차 공급순번.pdf'), { round: '2025-3', wave: 3 });
+  assert.equal(W.waitMeta('[참고] 상호전환 절차 안내.pdf'), null);
+  const rows = W.parseWaitText('          센터    단지명   공급유형(㎡)    공급순번\n          마포구             공덕동 크로시티              36      4번까지 공급\n          강동구           푸르내(서울리츠1호)             28S     3번까지 공급\n');
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], { gu: '마포구', name: '공덕동 크로시티', type: '36', n: 4 });
+  const out = W.waitRows(rows, { round: '2025-3', wave: 3 }, 313455, COMPLEXES, W.waitAliases(COMPLEXES, COMP));
+  assert.deepEqual(out, { crosscity: [['2025-3', 3, '36', 4, 313455]] });
+  const m = W.mergeWait({ crosscity: [['2025-3', 3, '36', 4, 313455]] }, { rows: { crosscity: [['2025-3', 3, '36', 4, 313455], ['2025-3', 4, '36', 7, 314000]] } });
+  assert.deepEqual(m.crosscity.map(r => r[4]), [314000, 313455]);
+});
+
+test('예비번호 알림: 내 번호 있는 단지의 안 본 게시만', async () => {
+  const F = await import('../src/waitflow.js');
+  F.applyWait({ posts: { 399999: '2027-01-05' }, rows: { nokbeon: [['2025-3', 4, '39', 13, 399999]] } });
+  const news = F.waitNews({ nokbeon: { waitNo: 20 }, hyochang: { waitNo: 0 } }, {});
+  assert.equal(news.length, 1);
+  assert.equal(news[0].seq, 399999);
+  assert.equal(news[0].date, '2027-01-05');
+  assert.deepEqual(news[0].rows, [['2025-3', 4, '39', 13, 399999]]);
+  assert.equal(F.waitNews({ nokbeon: { waitNo: 20 } }, { nokbeon: 399999 }).length, 0);
+});

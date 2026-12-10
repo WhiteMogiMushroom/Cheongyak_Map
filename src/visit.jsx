@@ -3,7 +3,7 @@
 //   사진: 이 기기 IndexedDB (용량이 커서 백업·공유에는 안 들어감)
 import { useEffect, useState } from 'react';
 import { ls } from './route.js';
-import { VISIT_ITEMS, visitAvg } from './flow.js';
+import { VISIT_ITEMS, visitPair } from './flow.js';
 import { cx, Ico } from './ui.jsx';
 
 export const useVisits = () => {
@@ -31,7 +31,7 @@ async function shrink(file) {
 
 function Stars({ value, onChange, label }) {
   return <div className="flex items-center justify-between py-1"><span className="text-[14px] text-slate-700">{label}</span>
-    <span className="flex">{[1, 2, 3, 4, 5].map(n => <button key={n} type="button" onClick={() => onChange(value === n ? 0 : n)} aria-label={`${label} ${n}점`} className={cx('p-0.5', n <= value ? 'text-amber-400' : 'text-slate-200')}><Ico n="star" className="size-6" /></button>)}</span></div>;
+    <span className="flex">{[1, 2, 3, 4, 5].map(n => <button key={n} type="button" onClick={() => onChange(value === n ? 0 : n)} aria-label={`${label} ${n}점`} className={cx('grid size-11 place-items-center', n <= value ? 'text-amber-400' : 'text-slate-200')}><Ico n="star" className="size-6" /></button>)}</span></div>;
 }
 
 export function VisitCard({ c }) {
@@ -46,21 +46,26 @@ export function VisitCard({ c }) {
     e.target.value = ''; load();
   };
   const del = async k => { if (!confirm('이 사진을 지울까요?')) return; await tx('readwrite', s => s.delete(k)); load(); };
-  const avg = visitAvg(v);
+  const [who, setWho] = useState('s');
+  const p = visitPair(v), sc = v[who] || {};
   return (
     <div>
       <div className="flex items-center gap-2">
         <label className="flex items-center gap-1.5 whitespace-nowrap text-[13.5px] text-slate-600">가 본 날 <input type="date" value={v.date || ''} onChange={e => setV(c.id, { date: e.target.value })} className="rounded-lg bg-white px-2 py-1.5 text-[14px] ring-1 ring-slate-200" /></label>
-        {avg != null && <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-[13.5px] font-bold text-amber-700">평균 {avg}점</span>}
+        {p.avg != null && <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-[13.5px] font-bold text-amber-700">{p.me != null && p.sp != null ? '둘 평균' : '평균'} {p.avg}점</span>}
+      </div>
+      <div role="tablist" aria-label="누가 매기나요" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+        {[['s', '나', p.me], ['s2', '배우자', p.sp]].map(([k, t, a]) =>
+          <button key={k} type="button" role="tab" aria-selected={who === k} onClick={() => setWho(k)} className={cx('min-h-[44px] rounded-lg text-[14px] font-semibold', who === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}>{t}{a != null ? ` · ${a}점` : ''}</button>)}
       </div>
       <div className="mt-2 divide-y divide-slate-100 rounded-xl bg-white px-3 ring-1 ring-slate-200">{VISIT_ITEMS.map(([k, t]) =>
-        <Stars key={k} label={t} value={v.s?.[k] || 0} onChange={n => setV(c.id, { s: { ...(v.s || {}), [k]: n } })} />)}</div>
+        <Stars key={k} label={t} value={sc[k] || 0} onChange={n => setV(c.id, { [who]: { ...sc, [k]: n } })} />)}</div>
       <textarea value={v.note || ''} onChange={e => setV(c.id, { note: e.target.value })} rows={3} placeholder="느낀 점 (경사·소음·주변 가게·밤 분위기 등)" className="mt-2 w-full rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
       <div className="mt-2 grid grid-cols-4 gap-1.5">
         {photos.map(([k, u]) => <button key={k} type="button" onClick={() => setBig([k, u])} className="aspect-square overflow-hidden rounded-lg bg-slate-100"><img src={u} alt="임장 사진" className="size-full object-cover" /></button>)}
         <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg bg-white text-[12px] font-semibold text-slate-500 ring-1 ring-dashed ring-slate-300"><Ico n="image" className="size-6" />사진 추가<input type="file" accept="image/*" multiple onChange={add} className="hidden" /></label>
       </div>
-      <p className="mt-1.5 text-[12px] text-slate-500">점수·메모는 백업과 배우자 공유에 들어가요. 사진은 이 기기에만 있어요.</p>
+      <p className="mt-1.5 text-[12px] text-slate-500">같이 가 봤다면 한 폰에서 '나'·'배우자'를 바꿔 가며 각자 매기세요. 점수·메모는 백업과 배우자 공유에 들어가고, 사진은 이 기기에만 있어요.</p>
       {big && <div className="fixed inset-0 z-[1100] flex flex-col items-center justify-center bg-black/85 p-4" onClick={() => setBig(null)}>
         <img src={big[1]} alt="" className="max-h-[80vh] max-w-full rounded-lg" />
         <button type="button" onClick={e => { e.stopPropagation(); setBig(null); del(big[0]); }} className="mt-3 rounded-full bg-white/15 px-4 py-2 text-[14px] font-semibold text-white">사진 지우기</button>

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { COMPLEXES } from './data.js';
 import { useMe } from './me.jsx';
-import { Card, Icon, cx, Ico } from './ui.jsx';
+import { Card, Icon, cx, Ico, EmptyState } from './ui.jsx';
 import { docsFor, DOCS_SRC } from './docs.js';
 import { WinPlan } from './winplan.jsx';
 
@@ -111,13 +111,14 @@ export function RecordList({ open }) {
           <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[12px] text-slate-600">{k}</div><div className={cx('text-[18px] font-extrabold', cls)}>{v}</div></div>)}
       </div>}
       <div className="mt-3 flex gap-1.5">
-        <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+        <select id="rec-pick" value={pick} onChange={e => setPick(e.target.value)} className="min-h-[44px] min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
           <option value="">신청한 단지 고르기…</option>
           {COMPLEXES.filter(c => c.pan !== '참고').map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <button disabled={!pick} onClick={() => { ops.add(pick); setPick(''); }} className="rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white disabled:opacity-40">기록</button>
       </div>
       {list.length ? <ul className="mt-3 space-y-2">{list.map(e => <Entry key={e.id} e={e} ops={ops} showName open={open} />)}</ul>
-        : <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600">아직 기록이 없어요. 신청할 때마다 남겨 두면 몇 번 넣었는지, 예비번호가 몇 번인지 한눈에 볼 수 있어요.</p>}
+        : <EmptyState icon="flag" title="아직 청약 기록이 없어요" action="첫 기록 시작하기" onAction={() => { const el = document.getElementById('rec-pick'); el?.focus(); try { el?.showPicker?.(); } catch { } }}>
+          신청할 때마다 남겨 두면 몇 번 넣었는지, 예비번호가 몇 번인지 한눈에 볼 수 있어요.</EmptyState>}
     </Card>);
 }

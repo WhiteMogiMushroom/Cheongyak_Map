@@ -135,3 +135,25 @@ test('오류 제보 주소: 개인정보 없이 단지·항목만', () => {
   assert.equal(q.get('title'), '[데이터] 테스트 · 일정');
   assert.match(q.get('body'), /`x`/);
 });
+
+test('임장 점수: 부부 각자 · 둘 평균', async () => {
+  const { visitPair, visitAvg, visitText } = await import('../src/flow.js');
+  const v = { s: { light: 4, noise: 4 }, s2: { light: 3, noise: 4, way: 4 } };
+  assert.deepEqual(visitPair(v), { me: 4, sp: 3.7, avg: 3.9 });
+  assert.equal(visitAvg(v, 'sp'), 3.7);
+  assert.equal(visitText(v), '3.9점 (나 4 · 배우자 3.7)');
+  assert.equal(visitText({ s: { light: 5 } }), '5점');
+  assert.equal(visitText({}), null);
+});
+
+test('월별 저축: 순서·속도·목표까지', async () => {
+  const { saveSeries, savePace, saveEta, addMonths } = await import('../src/flow.js');
+  const s = saveSeries({ '2026-12': 1600, '2026-09': 1000, bad: 5, '2026-10': 1200 });
+  assert.deepEqual(s.map(x => x[0]), ['2026-09', '2026-10', '2026-12']);
+  assert.equal(savePace(s), 200);
+  assert.equal(savePace(s.slice(0, 1)), null);
+  assert.equal(saveEta(1600, 2500, 200), 5);
+  assert.equal(saveEta(3000, 2500, 0), 0);
+  assert.equal(saveEta(1000, 2500, -10), null);
+  assert.equal(addMonths('2026-12', 5), '2027-05');
+});

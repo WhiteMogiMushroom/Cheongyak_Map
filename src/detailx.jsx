@@ -34,7 +34,7 @@ export function Fold({ id, title, sum, children, def = true }) {
   const toggle = () => { const n = { ...ls.get('fold', {}), [id]: !open }; set(n); ls.set('fold', n); };
   return (
     <section className="mt-3">
-      <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-center gap-2 rounded-xl px-1 py-1.5 text-left">
+      <button type="button" onClick={toggle} aria-expanded={open} className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-1 py-1.5 text-left">
         <b className="text-[15px]">{title}</b>{!open && sum && <span className="min-w-0 flex-1 truncate text-[13px] text-slate-500">{sum}</span>}
         <Ico n={open ? 'chevUp' : 'chevDown'} className="ml-auto text-slate-400" />
       </button>

@@ -4,7 +4,9 @@
 //   SH: 공식 API가 없어 SH 공고 게시판 첫 페이지를 읽음 (키 불필요)
 // 키·알림 설정은 모두 GitHub Secrets. 하나라도 실패하면 그 출처는 직전 결과를 그대로 둔다.
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-notices.mjs --dry
-import fs from 'fs'; import path from 'path';
+import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
+import { shSection } from '../src/overlay.js';
+import { waitMeta, parseWaitText, waitRows, waitAliases } from '../src/waitparse.js';
 import { dataDir, readJSON, writeJSON, ymd, today, loadComplexes, get } from './lib.mjs';
 import { fetchSupply, fetchDetail, fetchPlans, CODE_KEYS } from './lh-detail.mjs';
 import { notify } from './notify.mjs';
@@ -114,6 +116,54 @@ export function parseSHDetail(html, title = '') {
   return out.apply ? out : null;
 }
 
+// 첨부파일 목록: 페이지 안 JSON {"brdId":"GS0401","seq":"309337","fileSeq":"1","oriFileNm":"…pdf","fileTp":"A"}
+export function parseSHFiles(html) {
+  return [...html.matchAll(/\{[^{}]*"brdId":"(\w+)"[^{}]*"seq":"(\d+)"[^{}]*"fileSeq":"(\d+)"[^{}]*"oriFileNm":"([^"]+)"[^{}]*"fileTp":"(\w+)"[^{}]*\}/g)]
+    .map(m => ({ brdId: m[1], seq: m[2], fileSeq: m[3], name: m[4], fileTp: m[5] }));
+}
+export const shFileUrl = f => `https://www.i-sh.co.kr/app/com/file/innoFD.do?brdId=${f.brdId}&seq=${f.seq}&fileTp=${f.fileTp}&fileSeq=${f.fileSeq}`;
+// 공고문 PDF → 글자 (pdftotext 필요: 워크플로에서 poppler-utils 설치). 없으면 null
+async function pdfText(url, modes = ['-layout', '-raw']) {
+  try { execFileSync('pdftotext', ['-v'], { stdio: 'ignore' }); } catch { return null; }
+  const buf = Buffer.from(await (await get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } })).arrayBuffer());
+  if (buf.slice(0, 4).toString() !== '%PDF') throw new Error('PDF가 아님');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shpdf-')), f = path.join(dir, 'a.pdf');
+  fs.writeFileSync(f, buf);
+  const run = mode => execFileSync('pdftotext', [mode, f, '-'], { maxBuffer: 64 << 20 }).toString();
+  const t = modes.map(run).join('\n');
+  fs.rmSync(dir, { recursive: true, force: true });
+  return t;
+}
+
+// ---------- SH 예비당첨자 게시 → 공급순번 ----------
+// 게시판 검색으로 "행복주택 예비당첨자 게시" 글을 찾아, 새 글만 첨부 '공급순번' PDF를 읽는다 (재심사대상자 글은 제외)
+const WAIT_OUT = path.join(dataDir, 'wait.json');
+export const isWaitPost = t => /^\s*행복주택\s*예비당첨자\s*게시\s*$/.test(t);
+async function fetchWait(complexes, now) {
+  const prev = readJSON(WAIT_OUT, { posts: {}, rows: {} });
+  const { WAIT_POSTS } = await import('../src/waitflow.js');
+  const { COMP } = await import('../src/comp.js');
+  const alias = waitAliases(complexes, COMP), ua = { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } };
+  const html = await (await get(`${SH_LIST}&srchTp=0&srchWord=${encodeURIComponent('예비당첨자 게시')}`, ua)).text();
+  const posts = parseSH(html).filter(x => isWaitPost(x.title));
+  if (!posts.length) throw new Error('예비당첨자 게시 글을 못 찾음');
+  let added = 0;
+  for (const p of posts.slice(0, 4)) {
+    const seq = p.id.slice(3);
+    if (prev.posts[seq] || WAIT_POSTS[seq]) continue;
+    const view = await (await get(p.url, ua)).text();
+    const files = parseSHFiles(view).filter(f => /공급순번/.test(f.name) && /\.pdf$/i.test(f.name));
+    for (const f of files) {
+      const meta = waitMeta(f.name), t = meta && await pdfText(shFileUrl(f), ['-layout']);
+      if (!t) continue;
+      for (const [id, rows] of Object.entries(waitRows(parseWaitText(t), meta, +seq, complexes, alias))) (prev.rows[id] ||= []).push(...rows);
+    }
+    prev.posts[seq] = p.date; added++;
+    console.log(`  예비 공급순번 ${p.date} seq ${seq}: 파일 ${files.length}개`);
+  }
+  return { ...prev, at: now, added };
+}
+
 // ---------- 관련성·단지 연결 ----------
 const REL = /행복주택|신혼|장기전세|미리내집|매입임대|통합공공|청년안심|국민임대|공공임대/;
 // 모집 공고가 아닌 것(결과·발표·계약 안내 등)과 신혼 가구가 못 넣는 전용 공고는 빼고 본다
@@ -189,7 +239,12 @@ async function enrich(items, now) {
     try {
       const html = await (await get(x.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } })).text();
       const d = parseSHDetail(html, x.title);
-      if (d) x.detail = d; else x.detailErr = '본문에서 접수 일정을 못 찾음';
+      if (d) {
+        // 첨부 공고문 PDF의 공급 표(임대 대상 및 금액 ~ 신청자격) → 단지 이름 찾기용 글자
+        const f = parseSHFiles(html).find(f => /공고문/.test(f.name) && /\.pdf$/i.test(f.name));
+        if (f) try { const t = await pdfText(shFileUrl(f)); if (t) { d.sec = shSection(t); d.pdf = shFileUrl(f); } } catch (e) { d.secErr = e.message; }
+        x.detail = d;
+      } else x.detailErr = '본문에서 접수 일정을 못 찾음';
       console.log(`  SH 일정 ${x.title.slice(0, 30)}: ${d ? d.apply.join('~') : x.detailErr}`);
     } catch (e) { x.detailErr = e.message; console.warn('  SH 일정 실패', e.message); }
   }
@@ -233,9 +288,12 @@ async function main() {
   const names = Object.fromEntries(complexes.map(c => [c.id, c.name]));
   const sent = await notify({ new: alert, due, comp }, now, names, { dry: DRY });
   if (sent || !process.env.DISCORD_WEBHOOK_URL) for (const x of due) x.reminded = true;
+  let wait = null;
+  if (!FIX) try { wait = await fetchWait(complexes, now); } catch (e) { console.warn('예비 공급순번 실패:', e.message); }
   const out = { updated: now, sources, items };
   if (DRY) { console.log(`items ${items.length}, 새 공고 ${added.length}, 알림 새 ${alert.length} · 마감 ${due.length} · 경쟁률 ${comp.length}`); return; }
   writeJSON(OUT, out);
+  if (wait) { const { added, ...w } = wait; writeJSON(WAIT_OUT, w); console.log('저장', WAIT_OUT, '새 게시', added); }
   console.log('저장', OUT, items.length, '건 (새', added.length + ')');
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
