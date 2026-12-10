@@ -1,9 +1,9 @@
-// 단지 기본 정보: K-apt(공동주택관리정보시스템) 단지 기본정보·관리시설 화면에서 옮김 (2026-12-09 확인)
+// 단지 기본 정보: K-apt(공동주택관리정보시스템) 단지 기본정보·관리시설 화면에서 옮김 (2026-12-10 확인)
 // built 사용승인일, dong 동수, hh 세대수, heat 난방, hall 복도 유형, elev 승강기 대수, park 총 주차대수, parkUnder 지하 주차
 export const APT_SRC = { label: 'K-apt 공동주택관리정보시스템', url: 'https://www.k-apt.go.kr/' };
 export const APT = {
   "hyochang":{"kname":"용산롯데캐슬센터포레아파트","built":"2019-04-29","dong":7,"hh":478,"heat":"개별난방","hall":"계단식","builder":"롯데건설","elev":30,"park":521,"parkUnder":521},
-  "changjeon":{"kname":"마포 웨스트리버 태영데시앙아파트","built":"2019-05-24","dong":4,"hh":276,"heat":"개별난방","hall":"기타","builder":"태영건설"},
+  "changjeon":{"kname":"마포 웨스트리버 태영데시앙아파트","built":"2019-05-24","dong":4,"hh":276,"heat":"개별난방","hall":"기타","builder":"태영건설","elev":8,"park":331,"parkUnder":331},
   "sinchonsup":{"kname":"마포 아이파크 포레 아파트","built":"2019-08-29","dong":7,"hh":1015,"heat":"지역난방","hall":"혼합식","builder":"현대산업개발","elev":24,"park":1338,"parkUnder":1338},
   "mapogrand":{"kname":"마포그랑자이아파트","built":"2020-02-21","dong":18,"hh":1248,"heat":"개별난방","hall":"혼합식","builder":"GS건설","elev":43,"park":1437,"parkUnder":1437},
   "sinchongrand":{"kname":"마포그랑자이아파트","built":"2020-02-21","dong":18,"hh":1248,"heat":"개별난방","hall":"혼합식","builder":"GS건설","elev":43,"park":1437,"parkUnder":1437},
@@ -12,6 +12,7 @@ export const APT = {
   "dmccxi":{"kname":"DMC센트럴자이","built":"2023-01-12","dong":13,"hh":1256,"heat":"개별난방","hall":"혼합식","builder":"GS건설","elev":40,"park":1541,"parkUnder":1541},
   "dmcecoxi":{"kname":"DMC에코자이","built":"2019-12-27","dong":11,"hh":1047,"heat":"지역난방","hall":"혼합식","builder":"GS건설","elev":35,"park":1353,"parkUnder":1353},
   "dmccipark":{"kname":"DMC센트럴아이파크","built":"2018-12-31","dong":13,"hh":1061,"heat":"개별난방","hall":"복도식","builder":"HDC현대산업개발"},
+  "nokbeon":{"kname":"녹번역e편한세상캐슬","built":"2021-05-27","dong":32,"hh":2569,"heat":"개별난방","hall":"혼합식","builder":"대림산업, 롯데건설","elev":93,"park":2974,"parkUnder":2974},
   "verahills":{"kname":"래미안베라힐즈","built":"2019-08-01","dong":20,"hh":1305,"heat":"개별난방","hall":"계단식","builder":"삼성물산","elev":54,"park":1395,"parkUnder":1395},
   "eungam":{"kname":"응암역효성해링턴플레이스","built":"2019-03-14","dong":6,"hh":380,"heat":"개별난방","hall":"계단식","builder":"효성중공업","elev":18,"park":418,"parkUnder":418},
   "singil":{"kname":"신길센트럴아이파크","built":"2019-02-28","dong":6,"hh":612,"heat":"개별난방","hall":"혼합식","builder":"HDC현대산업개발","elev":16,"park":673,"parkUnder":673},

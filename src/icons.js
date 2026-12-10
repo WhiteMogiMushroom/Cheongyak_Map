@@ -24,6 +24,9 @@ export const ICONS = {
   check: '<path d="M5 12.5L9.5 17L19 7.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>',
   external: '<path d="M20 10V4H14M20 4L11 13M18 14V18.5C18 18.8978 17.842 19.2794 17.5607 19.5607C17.2794 19.842 16.8978 20 16.5 20H5.5C5.10218 20 4.72064 19.842 4.43934 19.5607C4.15804 19.2794 4 18.8978 4 18.5V7.5C4 7.10218 4.15804 6.72064 4.43934 6.43934C4.72064 6.15804 5.10218 6 5.5 6H10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>',
   // 설정·보내기·시계: 기존 아이콘과 같은 24px · 선 2 규칙
+  search: '<circle cx="11" cy="11" r="6.5" stroke-width="2" stroke="currentColor"/><path d="M16 16L20 20" stroke-width="2" stroke-linecap="round" stroke="currentColor"/>',
+  qr: '<path d="M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4Z" stroke-width="2" stroke-linejoin="round" stroke="currentColor"/><path d="M14 14H16M20 14V16M14 18V20H16M18 18H20V20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="2" stroke-width="2" stroke="currentColor"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><path d="M4 16L9 13L13 16L16 14L20 17" stroke-width="2" stroke-linejoin="round" stroke="currentColor"/>',
   settings: '<path d="M4 7H14M18 7H20M4 17H8M12 17H20" stroke-width="2" stroke-linecap="round" stroke="currentColor"/><circle cx="16" cy="7" r="2" stroke-width="2" stroke="currentColor"/><circle cx="10" cy="17" r="2" stroke-width="2" stroke="currentColor"/>',
   share: '<path d="M12 15V4M12 4L8 8M12 4L16 8M5 12V19H19V12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>',
   clock: '<circle cx="12" cy="12" r="8.5" stroke-width="2" stroke="currentColor"/><path d="M12 7.5V12L15 14" stroke-width="2" stroke-linecap="round" stroke="currentColor"/>',

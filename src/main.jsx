@@ -10,13 +10,16 @@ import { MeCtx, useMeState, PlanPage } from './me.jsx';
 import { LiveCtx, useLiveState } from './live.jsx';
 import { applyShareHash } from './backup.jsx';
 import { SettingsCtx } from './prefs.js';
-import { SharedSheet, ShareButton } from './sharex.jsx';
+import { SharedSheet } from './sharex.jsx';
+import { Onboard, shouldOnboard } from './onboard.jsx';
 
 import { ls } from './route.js';
 const TABS = [['home', '홈', Icon.home], ['list', '목록', Icon.list], ['map', '지도', Icon.map], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won], ['plan', '계획', Icon.flag]];
 
 function App({ shared0 }) {
   const [shared, setShared] = useState(shared0);
+  const [onb, setOnb] = useState(() => !shared0 && shouldOnboard());
+  useEffect(() => { const f = () => setOnb(true); addEventListener('cy-onboard', f); return () => removeEventListener('cy-onboard', f); }, []);
   const init = (location.hash || '').slice(1);
   const [tab, setTab] = useState(TABS.some(t => t[0] === init) ? init : 'home');
   const [S, setS0] = useState(() => ({ ...DEFAULTS, ...ls.get('settings', {}) }));
@@ -67,7 +70,8 @@ function App({ shared0 }) {
             <span className={cx('flex h-8 w-12 items-center justify-center rounded-full transition lg:h-auto lg:w-auto', tab === k && 'bg-brand-50')}><I className="size-[22px]" /></span>{label}</button>)}</div>
       </nav>
       <Sheet wide open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
-      <Sheet wide open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><div className="mb-2 flex justify-end"><ShareButton ids={[...cmp]} memo={memo} label="이 비교 보내기" /></div><Compare ids={[...cmp]} R={R} /></Sheet>
+      <Sheet wide open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} memo={memo} /></Sheet>
+      <Onboard open={onb} onClose={() => setOnb(false)} go={go} />
       <SharedSheet shared={shared} onClose={() => setShared(null)} fav={fav} open={id => { setShared(null); setOpenId(id); }}
         addFav={ids => setFav(f => { const n = new Set([...f, ...ids]); ls.set('fav', [...n]); return n; })}
         compare={ids => { setCmp(new Set(ids)); setShared(null); go('list'); setCmpOpen(true); }} />

@@ -8,13 +8,15 @@ import { NearbyCard } from './nearbyui.jsx';
 import { CompCard, compText, latestComp } from './compui.jsx';
 import { KeyNumbers, Fold, RateBox, ReviewLinks } from './detailx.jsx';
 import { ls } from './route.js';
-import { ShareButton } from './sharex.jsx';
+import { searchMatch } from './flow.js';
+import { ShareButton, QrButton } from './sharex.jsx';
+import { compareCanvas, shareCanvas } from './cmpimg.js';
 import { WaitCard, waitRate } from './waitui.jsx';
 import { TodoCard } from './todo.jsx';
 import { QuickChips, useQuick, qfPass } from './quick.jsx';
 import { AptCard, builtText, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
-import { NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
+import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { PAN_ICON } from './panicons.js';
 import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch } from './ui.jsx';
@@ -28,8 +30,11 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
     <div>
       <div className="flex items-start gap-2">
         <PanBadge pan={c.pan} />
-        <div className="min-w-0 flex-1"><h2 className="text-xl font-bold tracking-tight">{c.name}</h2><p className="text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p></div>
+        <div className="min-w-0 flex-1"><h2 className="break-keep text-xl font-bold tracking-tight">{c.name}</h2><p className="break-keep text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p></div>
+        <div className="flex shrink-0 items-center gap-1">
         <ShareButton ids={[c.id]} memo={{ [c.id]: memo }} label="" title="이 단지 보내기" className="!rounded-full !p-2" />
+        <QrButton ids={[c.id]} memo={{ [c.id]: memo }} className="!rounded-full !p-2" />
+        </div>
         <button onClick={onFav} className={fav ? 'text-amber-400' : 'text-slate-200'} aria-label="관심"><Icon.star className="size-7" /></button>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} /></div>
@@ -186,6 +191,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
           <Card key={i} className="!p-3 text-center"><div className={cx('text-2xl font-extrabold', c)}>{v}</div><div className="text-[13px] text-slate-600">{k}</div></Card>)}
       </div>
 
+      <FeedWarn />
       <TodoCard R={R} fav={fav} open={open} go={go} heroDate={next?.apply} />
       <NewNotices open={open} />
 
@@ -226,6 +232,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
 // ---------- 목록 ----------
 export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const [F, setF] = useState({ pan: '전체', group: '전체', feas: '전체', fav: false, sort: 'rank' });
+  const [qs, setQs] = useState('');
   const q = useQuick();
   const [more, setMore] = useState(false);
   const nMore = (F.pan !== '전체') + (F.group !== '전체') + (F.feas !== '전체');
@@ -233,17 +240,22 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const list = useMemo(() => {
     const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9, space: c => -realArea(c), perm2: c => perM2(c, R[c.id]) ?? 1e9 }[F.sort];
     return COMPLEXES.filter(c => (F.pan === '전체' || c.pan === F.pan) && (F.group === '전체' || R[c.id].group === F.group)
-      && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)) && qfPass(q.cfg, q.active, c, R[c.id]))
+      && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)) && qfPass(q.cfg, q.active, c, R[c.id]) && searchMatch(c, qs))
       .sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
-  }, [F, R, fav, q.cfg, q.active]);
+  }, [F, R, fav, q.cfg, q.active, qs]);
   return (
     <div>
       <div className="sticky top-[57px] z-20 -mx-4 space-y-1.5 bg-slate-100/95 px-4 pb-2 pt-1 backdrop-blur lg:top-0 lg:-mx-8 lg:px-8 lg:pt-3">
+        <label className="flex items-center gap-2 rounded-full bg-white px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
+          <Ico n="search" className="text-slate-400" />
+          <input type="search" value={qs} onChange={e => setQs(e.target.value)} placeholder="단지 이름 · 동네 · 역 검색" aria-label="단지 검색" className="min-w-0 flex-1 bg-transparent py-2 text-[14.5px] focus:outline-none" />
+          {qs && <button type="button" onClick={() => setQs('')} aria-label="검색어 지우기" className="-mr-1 p-1 text-slate-400"><Icon.close className="size-4" /></button>}
+        </label>
         <QuickChips q={q} />
         <div className="flex items-center gap-1.5">
           <button onClick={() => setMore(v => !v)} aria-expanded={more} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', more || nMore ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}>판정·면적·가능{nMore ? ` ${nMore}` : ''} <Ico n={more ? 'chevUp' : 'chevDown'} /></button>
           <button onClick={() => set('fav', !F.fav)} className={cx('shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
-          <select value={F.sort} onChange={e => set('sort', e.target.value)} className="ml-auto rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
+          <select value={F.sort} onChange={e => set('sort', e.target.value)} aria-label="정렬" className="ml-auto min-w-0 max-w-[48%] shrink truncate rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option>
           </select>
         </div>
@@ -256,12 +268,13 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
         <div className="flex justify-end px-1"><AsmLegend /></div>
       </div>
       <div className="mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
-        {!list.length && <p className="py-10 text-center text-sm text-slate-600">조건에 맞는 후보가 없어요.</p>}</div>
+        {!list.length && <p className="py-10 text-center text-sm text-slate-600">{qs ? `'${qs}'에 맞는 단지가 없어요. 필터가 켜져 있으면 꺼 보세요.` : '조건에 맞는 후보가 없어요.'}</p>}</div>
     </div>
   );
 }
 
-export function Compare({ ids, R }) {
+export function Compare({ ids, R, memo = {} }) {
+  const [imgMsg, setImgMsg] = useState('');
   const { places } = useRoute();
   const cs = ids.map(id => COMPLEXES.find(c => c.id === id));
   const live = c => !!c.liveFrom;
@@ -292,8 +305,20 @@ export function Compare({ ids, R }) {
   const Rows = ({ rows }) => rows.map(([k, f, asm, num]) => { const b = best(num); return (
     <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-[14px] text-slate-600">{k}</td>
       {cs.map(c => { const top = b != null && num(c) === b; return <td key={c.id} className={cx('px-1.5 py-2 text-[14px] font-semibold', asm?.(c) && 'asm', top && 'text-emerald-700')}>{top && <Ico n="best" className="mr-0.5" />}{String(f(c))}</td>; })}</tr>); });
+  const saveImg = async () => {
+    setImgMsg('만드는 중…');
+    const rows = core.map(([k, f, asm, num]) => { const b = best(num); return { k, v: cs.map(c => String(f(c))), asm: cs.map(c => !!asm?.(c)), best: cs.map(c => b != null && num(c) === b) }; });
+    const r = await shareCanvas(await compareCanvas(cs.map(c => c.name), rows), `청약맵-비교-${cs.length}곳.png`);
+    setImgMsg(r === 'saved' ? '그림을 내려받았어요' : ''); setTimeout(() => setImgMsg(''), 2500);
+  };
   return (
     <div className="overflow-x-auto">
+      <div className="mb-2 flex flex-wrap items-center justify-end gap-1.5">
+        {imgMsg && <span className="mr-auto text-[13px] font-semibold text-green-600">{imgMsg}</span>}
+        <button type="button" onClick={saveImg} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-700 ring-1 ring-slate-200"><Ico n="image" />이미지로</button>
+        <QrButton ids={ids} memo={memo} />
+        <ShareButton ids={ids} memo={memo} label="링크 보내기" />
+      </div>
       <table className="w-full">
         <thead><tr><th className="w-20" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom text-[14px] font-bold leading-tight">{c.name}</th>)}</tr></thead>
         <tbody>
@@ -377,6 +402,7 @@ export function Money({ R, S, setS, open }) {
         <span className="w-8 text-[13px] text-slate-600">{unit}</span></span></label>);
   return (
     <div>
+      <div className="mb-2 flex justify-end"><button type="button" onClick={() => dispatchEvent(new Event('cy-onboard'))} className="text-[13px] font-semibold text-brand-600">처음 설정 다시 하기</button></div>
       <ProfileCard />
       <ScoreCard />
       <KidScenario R={R} />

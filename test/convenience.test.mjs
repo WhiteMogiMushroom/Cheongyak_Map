@@ -66,3 +66,40 @@ test('지난 경쟁률 요약 문구', async () => {
   assert.equal(compText({ id: 'nope' }), '자료 없음');
   assert.equal(roundLabel('2024-1R'), '2024년 서울리츠');
 });
+
+// ---- 시작 안내 · 이름 검색 · 갱신 상태 · 당첨 뒤 일정 ----
+import { searchMatch, feedHealth, winSteps, winIcs, needsOnboard } from '../src/flow.js';
+test('이름 검색: 띄어쓰기·역 이름·동네', () => {
+  const c = { name: '녹번역e편한세상캐슬', sub: '녹번동 · 은평로 220', area: '서울 은평', st: '녹번', type: 'SH 행복주택' };
+  assert.ok(searchMatch(c, '녹번 e편한'));
+  assert.ok(searchMatch(c, '녹번역'));
+  assert.ok(searchMatch(c, '은평'));
+  assert.ok(searchMatch(c, ''));
+  assert.ok(!searchMatch(c, '마포'));
+});
+test('갱신 상태: 3일 넘으면 멈춤, 출처 실패 표시', () => {
+  const day = n => new Date(Date.now() + 9 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
+  assert.equal(feedHealth(null), null);
+  assert.equal(feedHealth({ updated: day(0), sources: { LH: { ok: true } } }).bad, false);
+  assert.equal(feedHealth({ updated: day(5), sources: {} }).stale, true);
+  assert.deepEqual(feedHealth({ updated: day(0), sources: { LH: { ok: false }, SH: { ok: true } } }).failed, ['LH']);
+});
+test('당첨 뒤 일정: 날짜순 · 전입신고는 입주 14일 뒤 · ics', () => {
+  const c = { id: 'x', name: '테스트', contract: '2027-11-16', movein: '2027-12-01', dep: 10000 };
+  const s = winSteps(c, { contractCash: 2000, loanAmt: 6400, balance: 8000, balanceCash: 1600 });
+  assert.deepEqual(s.map(x => x.d), [...s.map(x => x.d)].sort());
+  assert.equal(s.find(x => x.k === 'jeonip').d, '2027-12-15');
+  assert.equal(s.find(x => x.k === 'contract').money, 2000);
+  assert.ok(s.find(x => x.k === 'loan').d > c.contract);   // 대출은 계약서가 있어야 신청
+  assert.ok(s.every(x => x.est));             // 공고 확정 전이면 모두 추정
+  const ics = winIcs(c, s);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, s.length);
+  assert.deepEqual(winSteps({}, {}), []);
+});
+test('시작 안내: 처음이면 보이고, 정보가 있거나 끝냈으면 안 보임', () => {
+  const st = o => ({ get: (k, d) => k in o ? o[k] : d });
+  assert.equal(needsOnboard(st({})), true);
+  assert.equal(needsOnboard(st({ profile: { inc1: 4000 } })), false);
+  assert.equal(needsOnboard(st({ onboarded: true })), false);
+  assert.equal(needsOnboard(st({ log: [{ id: 1 }] })), false);
+});

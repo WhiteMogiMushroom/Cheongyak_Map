@@ -5,6 +5,8 @@ import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive } from './overlay.js';
+import { feedHealth } from './flow.js';
+import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
 
 export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0 });
@@ -37,6 +39,22 @@ export function marketCompare(c, m) {
 const SrcBadge = ({ src }) => <span className={cx('shrink-0 rounded px-1.5 py-0.5 text-[11.5px] font-bold', src === 'LH' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700')}>{src}</span>;
 
 // ---------- 홈: 새 공고 ----------
+// 자동 갱신이 며칠째 멈췄거나 출처가 실패하면 홈 맨 위에 알림 (멈추면 새 공고를 놓칠 수 있어서)
+export function FeedWarn() {
+  const { notices: n } = useLive();
+  const h = feedHealth(n);
+  if (!h?.bad) return null;
+  return (
+    <div role="status" className="mt-3 flex gap-2.5 rounded-2xl bg-amber-50 px-4 py-3 text-amber-900 ring-1 ring-amber-200">
+      <Ico n="warning" className="mt-0.5 size-5 shrink-0 text-amber-600" />
+      <div className="text-[13.5px] leading-relaxed">
+        <b className="block text-[14.5px]">{h.stale ? `공고 자동 확인이 ${h.age}일째 멈췄어요` : `${h.failed.join('·')} 공고를 못 가져왔어요`}</b>
+        마지막 확인 {n.updated}. 그동안 나온 공고는 여기 안 보일 수 있으니 <a href={APPLY_SITES.SH} target="_blank" rel="noopener" className="font-semibold underline">SH</a>·<a href={APPLY_SITES.LH} target="_blank" rel="noopener" className="font-semibold underline">LH 청약센터</a>에서 직접 확인하세요.
+        <span className="block text-[12.5px] text-amber-800/80">운영자: 저장소 Actions의 update-data 작업 기록을 확인하세요.</span>
+      </div>
+    </div>);
+}
+
 export function NewNotices({ open }) {
   const { notices: n } = useLive();
   if (!n) return null;

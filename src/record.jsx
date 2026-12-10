@@ -4,6 +4,7 @@ import { COMPLEXES } from './data.js';
 import { useMe } from './me.jsx';
 import { Card, Icon, cx, Ico } from './ui.jsx';
 import { docsFor, DOCS_SRC } from './docs.js';
+import { WinPlan } from './winplan.jsx';
 
 export const STAGES = [
   ['applied', '신청함', 'bg-brand-600 text-white ring-brand-600'],
@@ -78,6 +79,7 @@ function Entry({ e, ops, showName, open }) {
       <div className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">{STAGES.map(([k, t, cls]) =>
         <button key={k} type="button" onClick={() => ops.upd(e.id, { stage: k })} className={cx('rounded-lg py-1.5 text-[13px] font-semibold ring-1', e.stage === k ? cls : 'bg-white text-slate-600 ring-slate-200')}>{t}</button>)}</div>
       {e.stage === 'reserve' && <label className="mt-2 flex items-center gap-2"><span className="text-[13px] text-slate-600">예비번호</span><input type="number" inputMode="numeric" min={0} value={e.waitNo || ''} placeholder="0" onChange={x => ops.upd(e.id, { waitNo: Math.max(0, +x.target.value || 0) })} className={cx(inp, 'w-24')} /><span className="text-[13px] text-slate-500">번</span></label>}
+      {e.stage === 'win' && <WinPlan c={c} e={e} ops={ops} />}
       {(e.stage === 'docs' || e.stage === 'win') && <Checklist e={e} c={c} ops={ops} />}
       <input value={e.note} placeholder="메모 (접수번호, 서류 마감일 등)" onChange={x => ops.upd(e.id, { note: x.target.value })} className={cx(inp, 'mt-2 w-full')} />
     </li>);
