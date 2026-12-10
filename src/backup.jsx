@@ -2,6 +2,7 @@
 //   파일 백업은 기기에 내려받고, 공유 링크는 내용을 주소의 # 뒤에 담는다 (# 뒤는 서버로 전송되지 않음).
 import { useState } from 'react';
 import { Card, cx } from './ui.jsx';
+import { QrSheet } from './qr.jsx';
 
 import { ALL, SHARE, collect, restore, encZ, decZ } from './share.js';
 
@@ -44,7 +45,9 @@ export function BackupCard() {
   };
   const [withKey, setWithKey] = useState(false);
   const share = async () => sendLink('청약맵 내 정보', `${location.origin}${location.pathname}#import=${await encZ(collect(SHARE))}`, say);
-  const move = async () => sendLink('청약맵 옮기기', `${location.origin}${location.pathname}#import=${await encZ(collect(withKey ? [...SHARE, 'odsay'] : SHARE))}`, say);
+  const moveUrl = async () => `${location.origin}${location.pathname}#import=${await encZ(collect(withKey ? [...SHARE, 'odsay'] : SHARE))}`;
+  const move = async () => sendLink('청약맵 옮기기', await moveUrl(), say);
+  const [qr, setQr] = useState(false);
   const B = ({ onClick, children, primary }) => <button type="button" onClick={onClick} className={cx('flex-1 rounded-xl py-2.5 text-[14px] font-bold', primary ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-slate-200')}>{children}</button>;
   return (
     <Card className="mt-3">
@@ -56,10 +59,11 @@ export function BackupCard() {
         <B onClick={share} primary>공유 링크</B>
       </div>
       <div className="mt-2 rounded-xl bg-slate-50 p-3">
-        <div className="flex items-center gap-2"><b className="flex-1 text-[14px]">다른 기기로 옮기기</b><button type="button" onClick={move} className="rounded-lg bg-brand-600 px-3 py-1.5 text-[13.5px] font-bold text-white">나에게 보내기</button></div>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">링크를 카톡 '나와의 채팅'이나 메모로 보내고, 새 폰·PC에서 그 링크를 열면 그대로 옮겨져요.</p>
+        <div className="flex items-center gap-2"><b className="flex-1 text-[14px]">다른 기기로 옮기기</b><button type="button" onClick={() => setQr(true)} className="rounded-lg bg-white px-3 py-1.5 text-[13.5px] font-bold ring-1 ring-slate-200">QR 코드</button><button type="button" onClick={move} className="rounded-lg bg-brand-600 px-3 py-1.5 text-[13.5px] font-bold text-white">나에게 보내기</button></div>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">새 폰 카메라로 QR을 찍거나, 링크를 카톡 '나와의 채팅'으로 보내 새 기기에서 열면 그대로 옮겨져요.</p>
         <label className="mt-1.5 flex items-center gap-2 text-[13px] text-slate-600"><input type="checkbox" checked={withKey} onChange={e => setWithKey(e.target.checked)} className="size-4 accent-brand-600" />ODsay 키도 같이 옮기기 (내 기기끼리만)</label>
       </div>
+      <QrSheet open={qr} onClose={() => setQr(false)} make={moveUrl} title="다른 기기로 옮기기" />
       <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공유 링크에는 내 정보·계획·청약 기록·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
     </Card>
   );
