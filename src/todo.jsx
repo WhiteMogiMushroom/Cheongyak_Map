@@ -1,15 +1,16 @@
 // 홈 "다음 할 일" + 접수 모드 (접수 기간 앞뒤로 필요한 것만 한 화면에)
 import { useState } from 'react';
 import { COMPLEXES } from './data.js';
-import { daysUntil, won, fmt, ym } from './calc.js';
+import { daysUntil, won, fmt, ym, today, noticeOf } from './calc.js';
 import { APPLY_MODE_DAYS, APPLY_SITES } from './config.js';
 import { docsFor, DOCS_SRC } from './docs.js';
 import { ls } from './route.js';
-import { useMe, VerdictChip, ScoreLine, Ref } from './me.jsx';
+import { useMe, VerdictChip, ScoreLine, Ref, usePayLog } from './me.jsx';
 import { ELIG_REFS } from './elig.js';
 import { useLogOps } from './record.jsx';
 import { CritChange } from './critnote.jsx';
-import { targetsOf, nextApply } from './todof.js';
+import { targetsOf, nextApply, noticeTasks, docWarn } from './todof.js';
+import { winIcs } from './flow.js';
 import { applyFixed } from './overlay.js';
 export { targetsOf, nextApply };
 import { Card, Sheet, cx, Ico, PanBadge } from './ui.jsx';
@@ -28,6 +29,13 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
   const waiting = log.filter(x => x.stage === 'applied' || x.stage === 'docs');
   const t1 = T.list.filter(c => R[c.id].hasPrice).sort((a, b) => (R[a.id].rank ?? 99) - (R[b.id].rank ?? 99))[0];
   const soon = N && N.d <= APPLY_MODE_DAYS;
+  const pay = usePayLog(), tasks = noticeTasks(T.list, today());
+  const md = d => d.slice(5).replace('-', '.');
+  const icsAll = () => {
+    const ev = tasks.map(x => winIcs(x.c, x.steps.map(s => ({ ...s, sub: `${s.t} ${s.d}${s.sub}` }))).match(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g).join('')).join('');
+    const txt = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//cheongyak_map//KO\r\nCALSCALE:GREGORIAN\r\n${ev}END:VCALENDAR\r\n`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = '청약맵-확정-일정.ics'; a.click();
+  };
   const Row = ({ icon, tone, title, sub, onClick, right }) => (
     <button onClick={onClick} className="flex w-full items-center gap-3 border-t border-slate-100 py-2.5 text-left first:border-t-0">
       <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl', tone)}><Ico n={icon} className="size-5" /></span>
@@ -41,6 +49,10 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
         {N && !(T.from === 'auto' && N.date === heroDate && N.d > APPLY_MODE_DAYS) && <Row icon="cal" tone={soon ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'} onClick={() => soon ? setMode(true) : open(N.list[0].id)}
           title={`${N.d > 0 ? `D-${N.d}` : N.d === 0 ? '오늘' : '접수 중'} · ${N.list[0].name}${N.list.length > 1 ? ` 외 ${N.list.length - 1}곳` : ''} 청약`}
           sub={`${N.date}${N.list.some(c => !applyFixed(c)) ? ' · 예년 기준 추정' : ' · 공고 확정'}${soon ? ' · 눌러서 접수 모드' : ''}`} />}
+        {tasks.slice(0, 2).map(x => <Row key={x.c.id} icon="notice" tone="bg-emerald-50 text-emerald-700" onClick={() => open(x.c.id)} title={`공고 확정 · ${x.c.name}`}
+          sub={x.steps.map(s => `${s.t.replace('청약 ', '').replace('당첨자 ', '')} ${md(s.d)}${s.sub}`).join(' · ')} />)}
+        {tasks.length > 0 && <button type="button" onClick={icsAll} className="mb-1 ml-12 flex min-h-[44px] items-center gap-1 text-[13.5px] font-semibold text-emerald-700"><Ico n="cal" /> 확정 일정 캘린더에 넣기 (3일 전 알림)</button>}
+        {!pay.log.includes(pay.now) && <Row icon="won" tone="bg-sky-50 text-sky-700" onClick={() => pay.toggle(pay.now)} title={`${+pay.now.slice(5)}월 청약통장 납입 체크`} sub={`눌러서 납입했다고 기록 · 배점 납입 횟수 ${P.payCount || 0}회 → ${(P.payCount || 0) + 1}회`} />}
         <Row icon="check" tone="bg-green-50 text-green-600" onClick={() => setMode(true)} title={`신청 서류 미리 준비 ${done}/${docs.length}`} sub={done === docs.length ? '다 챙겼어요' : `다음: ${docs.find(x => !prep[x.id])?.t}`}
           right={<span className="mr-1 h-1.5 w-14 overflow-hidden rounded-full bg-slate-100"><span className="block h-full bg-green-500" style={{ width: `${done / Math.max(1, docs.length) * 100}%` }} /></span>} />
         {t1 && R[t1.id].need > 0 && <Row icon="won" tone="bg-amber-50 text-amber-600" onClick={() => go('money')} title={`매달 ${fmt(R[t1.id].need)}만 원씩 더 모으기`} sub={`${t1.name} 계약·입주 현금 ${won(R[t1.id].cashTotal)} 기준`} />}
@@ -58,6 +70,7 @@ export function ApplyMode({ open, onClose, R, list, openC }) {
   const [prep, setPrep] = usePrep();
   const ops = useLogOps();
   const groups = docsFor(P, 'docs');
+  const now = today(), notice = list.length ? list.map(noticeOf).sort()[0] : null;
   const sameNotice = list.length > 1 && new Set(list.map(c => c.next)).size === 1;
   return (
     <Sheet open={open} onClose={onClose} title="접수 모드" wide>
@@ -80,9 +93,15 @@ export function ApplyMode({ open, onClose, R, list, openC }) {
       })}</ul>
       <h3 className="mt-4 text-[15px] font-bold">미리 준비할 서류</h3>
       <p className="text-[12.5px] text-slate-500">당첨자 발표 뒤 서류 제출 기간이 짧아요. 발급처를 미리 확인해 두세요. 공고일 이후 발급분만 인정돼요.</p>
-      {groups.map(g => <ul key={g.step} className="mt-2 space-y-1">{g.items.map(x => <li key={x.id}><label className="flex cursor-pointer gap-2 text-[14px]">
-        <input type="checkbox" checked={!!prep[x.id]} onChange={e => setPrep({ ...prep, [x.id]: e.target.checked })} className="mt-0.5 size-4 shrink-0 accent-brand-600" />
-        <span className={cx('min-w-0', prep[x.id] && 'text-slate-400 line-through')}>{x.t} <span className="text-[12px] text-slate-500">· {x.from}</span></span></label></li>)}</ul>)}
+      {notice && <p className="mt-1 text-[12.5px] text-slate-600">기준 공고일 <b>{notice}</b>{list.some(c => !applyFixed(c)) ? ' (예상)' : ''} · {list[0]?.name}</p>}
+      {groups.map(g => <ul key={g.step} className="mt-2 space-y-1">{g.items.map(x => { const w = docWarn(x.id, prep[x.id], notice, now);
+        return <li key={x.id}><label className="flex min-h-[44px] cursor-pointer items-start gap-2 py-1 text-[14px]">
+        <input type="checkbox" checked={!!prep[x.id]} onChange={e => setPrep({ ...prep, [x.id]: e.target.checked ? now : false })} className="mt-1 size-5 shrink-0 accent-brand-600" />
+        <span className="min-w-0"><span className={cx(prep[x.id] && !w && 'text-slate-400 line-through')}>{x.t} <span className="text-[12px] text-slate-500">· {x.from}</span></span>
+          {typeof prep[x.id] === 'string' && <span className="block text-[12px] text-slate-500">{prep[x.id]} 준비</span>}
+          {w === 'early' && <span className="block text-[12.5px] font-semibold text-red-600"><Ico n="warning" /> 공고일({notice}) 전에 뗀 서류예요. 공고일 이후에 다시 떼야 인정돼요.</span>}
+          {w === 'wait' && <span className="block text-[12.5px] text-amber-700">공고일({notice}) 이후에 떼세요. 지금 떼면 인정 안 돼요.</span>}
+        </span></label></li>; })}</ul>)}
       <a href={DOCS_SRC[1]} target="_blank" rel="noopener" className="mt-2 inline-flex items-center gap-1 text-[12.5px] text-brand-600">{DOCS_SRC[0]} <Ico n="external" /></a>
     </Sheet>);
 }

@@ -26,6 +26,9 @@ body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-col
 .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; }
 .pin span { transform: rotate(45deg); color: #fff; font-size: 12px; font-weight: 800; }
 .pin.dim { opacity: .4; }
+.pin-m { position: absolute; top: 31px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #0f172a; font-size: 11px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.25); pointer-events: none; }
+.pin-m.dim { opacity: .55; }
+.zoom-lo .pin-m, .zoom-mid .pin-m.dim { display: none; } /* 멀리서는 가능한 단지만 */
 .pin.sel { outline: 3px solid #111827; outline-offset: 1px; }
 .dest { display:flex; align-items:center; justify-content:center; width: 26px; height: 26px; border-radius: 9px; background: #111827; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 @keyframes up { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }

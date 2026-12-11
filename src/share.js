@@ -1,7 +1,7 @@
 // 백업·공유용 직렬화 (브라우저·Node 테스트 공용)
 const P = 'cy_';
-export const ALL = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'odsay', 'routes', 'qf', 'prep', 'fold', 'visit', 'ui', 'waitseen', 'savelog', 'brief'];
-export const SHARE = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'qf', 'prep', 'visit', 'savelog']; // API 키·경로 캐시는 공유하지 않음
+export const ALL = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'odsay', 'routes', 'qf', 'prep', 'fold', 'visit', 'ui', 'waitseen', 'savelog', 'brief', 'paylog', 'alertseen', 'tour'];
+export const SHARE = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'qf', 'prep', 'visit', 'savelog', 'paylog']; // API 키·경로 캐시는 공유하지 않음
 
 export function collect(keys, store = localStorage) {
   const o = {};
@@ -29,4 +29,15 @@ export async function encZ(o) {
 export async function decZ(s) {
   if (!s.startsWith('z')) return dec(s);
   return JSON.parse(new TextDecoder().decode(await pipe(unb64u(s.slice(1)), new DecompressionStream('deflate-raw'))));
+}
+
+// 배우자 폰에서 보낸 임장 점수 합치기: 보낸 사람의 '나'(s) 점수·메모를 받는 쪽 '배우자'(s2) 칸에 넣는다. 받는 쪽 자기 점수(s)는 그대로
+export const visitPayload = visit => Object.fromEntries(Object.entries(visit || {}).filter(([, v]) => v?.s && Object.values(v.s).some(x => x > 0)).map(([id, v]) => [id, { s: v.s, note: v.note || '', date: v.date || '' }]));
+export function mergeSpouseVisit(mine, theirs) {
+  const out = { ...(mine || {}) };
+  for (const [id, v] of Object.entries(theirs || {})) {
+    if (!v?.s) continue;
+    out[id] = { ...(out[id] || {}), s2: v.s, ...(v.note ? { note2: v.note } : {}), ...(!out[id]?.date && v.date ? { date: v.date } : {}) };
+  }
+  return out;
 }

@@ -37,8 +37,10 @@ export const monthsFor = (no, rate) => rate?.perMonth > 0 ? Math.ceil(no / rate.
 
 // 자동 수집분(data/wait.json) 얹기: 고정 자료와 합쳐 WAIT·WAIT_POSTS를 그 자리에서 바꾼다
 import { mergeWait } from './waitparse.js';
+export const LH_WAIT = {};
 export function applyWait(live) {
-  if (!live?.rows) return 0;
+  if (live?.lh) Object.assign(LH_WAIT, live.lh);
+  if (!live?.rows) return live?.lh ? 1 : 0;
   const m = mergeWait(WAIT, live);
   for (const k of Object.keys(m)) WAIT[k] = m[k];
   Object.assign(WAIT_POSTS, live.posts || {});
@@ -57,4 +59,13 @@ export function waitNews(extra, seen = {}) {
     out.push({ id, no, seq, date: WAIT_POSTS[seq] || '', rows: rows.filter(r => r[4] === seq) });
   }
   return out.sort((a, b) => b.seq - a.seq);
+}
+
+// LH 단지: 예비입주자 모집 공고가 몇 달 간격으로 나왔는지 (순번 대신). 2번 이상 쌓여야 간격이 나와요
+export function lhWaitInfo(id, src = LH_WAIT) {
+  const xs = src[id] || [];
+  if (!xs.length) return null;
+  const mi = d => +d.slice(0, 4) * 12 + +d.slice(5, 7);
+  const gaps = xs.slice(1).map((x, i) => mi(x[0]) - mi(xs[i][0])).filter(g => g > 0);
+  return { list: xs, every: gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : null, last: xs[xs.length - 1][0] };
 }

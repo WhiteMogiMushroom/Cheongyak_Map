@@ -3,7 +3,9 @@ import { cx, Ico } from './ui.jsx';
 
 const age = (built, now = new Date()) => built ? Math.max(0, now.getFullYear() - +built.slice(0, 4)) : null;
 export const parkPer = a => a?.park && a?.hh ? Math.round(a.park / a.hh * 100) / 100 : null;
-export const builtText = c => { const a = APT[c.id]; return a?.built ? `${a.built.slice(0, 4)}년 (${age(a.built)}년차)` : '-'; };
+// K-apt에 사용승인일이 0000-00-00으로 비어 있는 단지가 있어 연도가 진짜일 때만 쓴다
+export const builtYear = c => { const y = +(APT[c.id]?.built || '').slice(0, 4); return y >= 1950 ? y : null; };
+export const builtText = c => { const a = APT[c.id]; return builtYear(c) ? `${a.built.slice(0, 4)}년 (${age(a.built)}년차)` : '-'; };
 export const parkText = c => { const p = parkPer(APT[c.id]); return p == null ? '-' : `세대당 ${p}대`; };
 
 // 상세 · 정보: 단지 기본 정보 (K-apt 공동주택관리정보시스템) + 단지 배치도 (SH·LH 팸플릿)

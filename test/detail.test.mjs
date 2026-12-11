@@ -322,3 +322,20 @@ test('예비번호 알림: 내 번호 있는 단지의 안 본 게시만', async
   assert.deepEqual(news[0].rows, [['2025-3', 4, '39', 13, 399999]]);
   assert.equal(F.waitNews({ nokbeon: { waitNo: 20 } }, { nokbeon: 399999 }).length, 0);
 });
+
+test('LH 예비 모집 간격: 공고 날짜 쌓기 · 평균 간격', async () => {
+  const { recordLHWait } = await import('../scripts/fetch-notices.mjs');
+  const { lhWaitInfo } = await import('../src/waitflow.js');
+  const w = { lh: { jichuk4: [['2025-04-07', '고양 행복주택 예비입주자 통합모집']] } };
+  const n = recordLHWait([
+    { src: 'LH', date: '2026-04-06', title: '고양시 행복주택 예비입주자 통합모집', match: [{ id: 'jichuk4' }] },
+    { src: 'LH', date: '2026-04-08', title: '[정정공고] 고양시 행복주택 예비입주자 통합모집', match: [{ id: 'jichuk4' }] },
+    { src: 'LH', date: '2026-04-06', title: '고양시 행복주택 예비입주자 통합모집', match: [{ id: 'jichuk4' }] },
+    { src: 'SH', date: '2026-04-06', title: '예비입주자', match: [{ id: 'x' }] },
+  ], w);
+  assert.equal(n, 1);
+  const info = lhWaitInfo('jichuk4', w.lh);
+  assert.equal(info.every, 12);
+  assert.equal(info.last, '2026-04-06');
+  assert.equal(lhWaitInfo('none', w.lh), null);
+});

@@ -1,4 +1,6 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { payToggle, lastMonths } from './todof.js';
+import { today } from './calc.js';
 import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
@@ -77,6 +79,29 @@ export function ProfileCard() {
   );
 }
 
+// ---------- 청약통장 납입 기록 (localStorage 'cy_paylog' = 납입한 달 목록) ----------
+export function usePayLog() {
+  const { P, setP } = useMe();
+  const [log, set0] = useState(() => ls.get('paylog', []));
+  useEffect(() => { const f = () => set0(ls.get('paylog', [])); addEventListener('cy-pay', f); return () => removeEventListener('cy-pay', f); }, []);
+  const toggle = ym => { const r = payToggle(ls.get('paylog', []), P.payCount, ym); ls.set('paylog', r.paylog); set0(r.paylog); setP({ ...P, payCount: r.count }); dispatchEvent(new Event('cy-pay')); };
+  return { log, toggle, now: today().slice(0, 7) };
+}
+function PayMonths() {
+  const { log, toggle, now } = usePayLog();
+  const ms = lastMonths(now, 12);
+  return (
+    <details className="mt-2 rounded-xl bg-slate-50 px-3" open={!log.length ? undefined : true}>
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-[14px] font-semibold text-slate-700">
+        <span>달마다 납입 체크</span><span className={cx('text-[13px]', log.includes(now) ? 'text-green-600' : 'text-amber-700')}>{log.includes(now) ? '이번 달 납입 ✓' : '이번 달 아직'}</span></summary>
+      <div className="grid grid-cols-6 gap-1.5 pb-3">{ms.map(m => { const on = log.includes(m);
+        return <button key={m} type="button" onClick={() => toggle(m)} aria-pressed={on} aria-label={`${m.replace('-', '년 ')}월 납입${on ? ' 취소' : ''}`}
+          className={cx('min-h-[44px] rounded-lg text-[13px] font-semibold ring-1', on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-500 ring-slate-200', m === now && !on && 'ring-2 ring-amber-400')}>
+          {+m.slice(5)}월{on && <span className="block text-[11px] font-normal">✓</span>}</button>; })}</div>
+      <p className="pb-2 text-[12px] text-slate-500">체크하면 위 납입 횟수가 1회 늘고, 풀면 1회 줄어요. 처음엔 지금까지 횟수를 위에 직접 넣어 두세요.</p>
+    </details>);
+}
+
 // ---------- 자금 탭: 우선공급 순위·배점 ----------
 export function ScoreCard() {
   const { P, setP } = useMe();
@@ -93,6 +118,7 @@ export function ScoreCard() {
         <Num label="서울 연속 거주" value={P.liveYears} onChange={u('liveYears')} suffix="년" />
         <Num label="청약통장 납입" value={P.payCount} onChange={u('payCount')} suffix="회" />
       </div>
+      <PayMonths />
       {mine && <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
         {[['거주기간', `${mine.live}점`, P.liveYears >= 3 ? '3년 이상' : '3년 미만'], ['납입 횟수', `${mine.pay}점`, `${P.payCount || 0}회`], ['SH 배점 합계', `${mine.total} / ${mine.max}`, '동점이면 추첨']].map(([k, v, sub]) =>
           <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[12px] text-slate-600">{k}</div><div className="text-[17px] font-extrabold">{v}</div><div className="text-[12px] text-slate-500">{sub}</div></div>)}

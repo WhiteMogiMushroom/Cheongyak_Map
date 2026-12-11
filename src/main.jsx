@@ -11,6 +11,8 @@ import { LiveCtx, useLiveState } from './live.jsx';
 import { applyShareHash } from './backup.jsx';
 import { SettingsCtx } from './prefs.js';
 import { SharedSheet } from './sharex.jsx';
+import { AlertsButton } from './alerts.jsx';
+import { Tour } from './tour.jsx';
 import { Onboard, shouldOnboard } from './onboard.jsx';
 import { applyScale } from './scale.jsx';
 
@@ -52,7 +54,7 @@ function App({ shared0 }) {
     <div className="mx-auto min-h-full max-w-xl lg:max-w-none lg:pl-[208px]">
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
-        <span className="text-[12.5px] text-slate-500">{TABS.find(t => t[0] === tab)[1]}</span>
+        <span className="flex items-center gap-1"><span className="text-[12.5px] text-slate-500">{TABS.find(t => t[0] === tab)[1]}</span><AlertsButton R={R} fav={fav} open={setOpenId} className="-mr-2" /></span>
       </header>
       <main className={cx('px-4 pb-28 pt-4 lg:mx-auto lg:px-8 lg:pb-12 lg:pt-6', tab === 'map' ? 'lg:max-w-none' : 'lg:max-w-6xl')}>
         <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} open={setOpenId} /></div>
@@ -65,7 +67,7 @@ function App({ shared0 }) {
       {tab === 'list' && cmp.size >= 2 && <button onClick={() => setCmpOpen(true)} className="fixed bottom-24 right-4 z-40 rounded-full lg:bottom-8 lg:right-8 bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-600/30">{cmp.size}곳 비교하기</button>}
       {/* 휴대폰: 아래 탭 / 넓은 화면(lg 이상): 왼쪽 메뉴 */}
       <nav className="safe-b fixed inset-x-0 bottom-0 z-[700] border-t border-slate-200/70 bg-white/95 backdrop-blur lg:inset-x-auto lg:top-0 lg:bottom-0 lg:left-0 lg:w-[208px] lg:border-t-0 lg:border-r">
-        <div className="hidden items-center gap-2 px-5 pb-4 pt-6 lg:flex"><img src="icons/icon.svg" alt="" className="size-8 rounded-lg" /><span className="text-[21px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
+        <div className="hidden items-center gap-2 px-5 pb-4 pt-6 lg:flex"><img src="icons/icon.svg" alt="" className="size-8 rounded-lg" /><span className="text-[21px] font-extrabold tracking-tight text-brand-600">청약맵</span><AlertsButton R={R} fav={fav} open={setOpenId} className="ml-auto -mr-2" /></div>
         <div className="mx-auto flex h-[68px] max-w-xl lg:mx-0 lg:h-auto lg:flex-col lg:gap-1 lg:px-3">{TABS.map(([k, label, I]) =>
           <button key={k} onClick={() => go(k)} className={cx('flex flex-1 flex-col items-center justify-center gap-1 text-[12px] font-semibold transition lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-[15px]', tab === k ? 'text-brand-600 lg:bg-brand-50' : 'text-slate-500 lg:hover:bg-slate-50')}>
             <span className={cx('flex h-8 w-12 items-center justify-center rounded-full transition lg:h-auto lg:w-auto', tab === k && 'bg-brand-50')}><I className="size-[22px]" /></span>{label}</button>)}</div>
@@ -73,6 +75,7 @@ function App({ shared0 }) {
       <Sheet wide open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
       <Sheet wide open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} memo={memo} /></Sheet>
       <Onboard open={onb} onClose={() => setOnb(false)} go={go} />
+      {!onb && !shared && <Tour go={go} />}
       <SharedSheet shared={shared} onClose={() => setShared(null)} fav={fav} open={id => { setShared(null); setOpenId(id); }}
         addFav={ids => setFav(f => { const n = new Set([...f, ...ids]); ls.set('fav', [...n]); return n; })}
         compare={ids => { setCmp(new Set(ids)); setShared(null); go('list'); setCmpOpen(true); }} />

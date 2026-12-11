@@ -1,6 +1,6 @@
 // 예비번호 흐름: SH 예비당첨자 게시의 공급순번으로 "몇 달에 몇 번씩 빠지는지" 보여준다
 import { useState } from 'react';
-import { waitRate, monthsFor, waitNews } from './waitflow.js';
+import { waitRate, monthsFor, waitNews, lhWaitInfo } from './waitflow.js';
 import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { useLive } from './live.jsx';
@@ -13,7 +13,9 @@ import { Ico, Est } from './ui.jsx';
 export function WaitCard({ c }) {
   const { extra } = useMe();
   const w = waitRate(c.id), no = extra[c.id]?.waitNo;
-  if (!w) return <p className="mt-1 rounded-2xl bg-slate-50 p-3.5 text-[14px] text-slate-600">이 단지·면적은 SH 예비자 공급순번 자료가 없어요{c.sup === 'LH' ? ' (LH는 단지별 공급순번을 게시하지 않아요)' : ''}.</p>;
+  useLive();
+  if (!w && c.sup === 'LH') return <LhWait c={c} />;
+  if (!w) return <p className="mt-1 rounded-2xl bg-slate-50 p-3.5 text-[14px] text-slate-600">이 단지·면적은 SH 예비자 공급순번 자료가 없어요.</p>;
   const m = no ? monthsFor(no, w) : null;
   return (
     <div className="mt-1 rounded-2xl bg-slate-50 p-3.5">
@@ -59,4 +61,17 @@ export function WaitNews({ open }) {
         </div>
       </div>);
   })}</div>;
+}
+
+// LH 단지: 순번이 공개되지 않아 "예비입주자 모집 공고가 몇 달마다 나왔는지"로 대신 본다
+function LhWait({ c }) {
+  const x = lhWaitInfo(c.id);
+  return (
+    <div className="mt-1 rounded-2xl bg-slate-50 p-3.5 text-[14px]">
+      {x ? <>
+        <ul className="space-y-1">{x.list.slice(-5).reverse().map(([d, t]) => <li key={d} className="flex justify-between gap-2"><span className="min-w-0 truncate text-slate-700">{t}</span><b className="shrink-0">{d.slice(0, 7).replace('-', '.')}</b></li>)}</ul>
+        <div className="mt-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">{x.every ? <>예비입주자 모집이 약 <b>{x.every}개월</b>마다 나왔어요 <Est /></> : <>지금까지 기록된 예비 모집 공고는 {x.list.length}번이에요. 2번 이상 쌓이면 간격을 계산해요.</>}</div>
+      </> : <p className="text-slate-600">아직 이 단지와 연결된 LH 예비입주자 모집 공고 기록이 없어요. 매일 갱신 때 새 공고가 나오면 날짜를 쌓아 간격을 계산해요{c.next ? ` · 다음 예상: ${c.next}` : ''}.</p>}
+      <p className="mt-1.5 text-[12.5px] leading-snug text-slate-500">LH는 단지별 예비 순번(몇 번까지 불렀는지)을 공개하지 않아요. 예비입주자 모집 공고가 나오는 간격으로 대신 보여 드려요.</p>
+    </div>);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
 import { PhotoRow, PlanThumb, PlanViewer } from './plan.jsx';
@@ -115,9 +115,39 @@ export function KeyInfo({ c, r, big }) {
 }
 
 // 목록 카드 = 1차 선정용: 위치 · 도면 · 면적 · 총 보증금 · 입주 시기 · 월 주거비. 나머지는 눌러서 상세(2차)에서.
+// 길게 누르기(0.5초) · 오른쪽 클릭 → 빠른 메뉴. 움직이면(스크롤) 취소
+function useLongPress(fn) {
+  const t = useRef(null), at = useRef(null), fired = useRef(false);
+  const stop = () => { clearTimeout(t.current); t.current = null; };
+  return {
+    onPointerDown: e => { if (e.button > 0) return; fired.current = false; at.current = [e.clientX, e.clientY]; stop(); t.current = setTimeout(() => { fired.current = true; navigator.vibrate?.(15); fn(); }, 500); },
+    onPointerMove: e => { if (t.current && at.current && Math.hypot(e.clientX - at.current[0], e.clientY - at.current[1]) > 10) stop(); },
+    onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop,
+    onContextMenu: e => { e.preventDefault(); stop(); fired.current = true; fn(); },
+    onClickCapture: e => { if (fired.current && e.currentTarget.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } fired.current = false; },
+  };
+}
+function QuickMenu({ c, fav, onFav, onOpen, compare, onCompare, onClose }) {
+  const [msg, setMsg] = useState('');
+  const share = async () => { const { viewLink } = await import('./sharex.jsx'); const { sendLink } = await import('./backup.jsx'); sendLink(`청약맵 · ${c.name}`, await viewLink([c.id]), t => setMsg(t)); };
+  const Item = ({ icon, children, onClick }) => <button type="button" onClick={onClick} className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold hover:bg-slate-50"><Ico n={icon} className="size-5 text-slate-500" />{children}</button>;
+  return (
+    <Sheet open onClose={onClose} title={c.name}>
+      <div className="-mx-2">
+        <Item icon="star" onClick={() => { onFav(); onClose(); }}>{fav ? '관심 빼기' : '관심 단지로'}</Item>
+        {compare !== undefined && <Item icon="list" onClick={() => { onCompare(); onClose(); }}>{compare ? '비교에서 빼기' : '비교에 넣기'}</Item>}
+        <Item icon="share" onClick={share}>이 단지 보내기</Item>
+        <Item icon="chev" onClick={() => { onClose(); onOpen?.(); }}>상세 보기</Item>
+      </div>
+      {msg && <p className="mt-1 text-center text-[13px] font-semibold text-green-600">{msg}</p>}
+    </Sheet>);
+}
+
 export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
   const [big, setBig] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const lp = useLongPress(() => setMenu(true));
   const [svcOn] = useSvc();
   const a = k => c.assumed?.[k];
   const rm = roomsOf(c), live = !!c.liveFrom, pa = a('price') || c.depAsm;
@@ -128,7 +158,8 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       {sub && <div className="truncate text-[13px] text-slate-600">{sub}</div>}
     </div>);
   return (
-    <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-70')} onClick={onOpen}>
+    <Card className={cx('cursor-pointer select-none transition active:scale-[.99] [-webkit-touch-callout:none]', dim && 'opacity-70')} onClick={onOpen} {...lp}>
+      {menu && <span onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}><QuickMenu c={c} fav={fav} onFav={onFav} onOpen={onOpen} compare={compare} onCompare={onCompare} onClose={() => setMenu(false)} /></span>}
       <div className="flex items-center gap-2">
         {compare !== undefined && <label onClick={e => e.stopPropagation()} className="-my-2 -ml-2 grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label="비교에 추가" /></label>}
         {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[12.5px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}

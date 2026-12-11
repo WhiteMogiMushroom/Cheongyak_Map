@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react';
 import { ls } from './route.js';
 import { VISIT_ITEMS, visitPair } from './flow.js';
+import { encZ, visitPayload } from './share.js';
+import { sendLink } from './backup.jsx';
 import { cx, Ico } from './ui.jsx';
 
 export const useVisits = () => {
@@ -60,12 +62,15 @@ export function VisitCard({ c }) {
       </div>
       <div className="mt-2 divide-y divide-slate-100 rounded-xl bg-white px-3 ring-1 ring-slate-200">{VISIT_ITEMS.map(([k, t]) =>
         <Stars key={k} label={t} value={sc[k] || 0} onChange={n => setV(c.id, { [who]: { ...sc, [k]: n } })} />)}</div>
+      {who === 's2' && v.note2 && <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[13.5px] text-slate-700"><b className="text-slate-500">배우자 메모</b> {v.note2}</p>}
       <textarea value={v.note || ''} onChange={e => setV(c.id, { note: e.target.value })} rows={3} placeholder="느낀 점 (경사·소음·주변 가게·밤 분위기 등)" className="mt-2 w-full rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
       <div className="mt-2 grid grid-cols-4 gap-1.5">
         {photos.map(([k, u]) => <button key={k} type="button" onClick={() => setBig([k, u])} className="aspect-square overflow-hidden rounded-lg bg-slate-100"><img src={u} alt="임장 사진" className="size-full object-cover" /></button>)}
         <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg bg-white text-[12px] font-semibold text-slate-500 ring-1 ring-dashed ring-slate-300"><Ico n="image" className="size-6" />사진 추가<input type="file" accept="image/*" multiple onChange={add} className="hidden" /></label>
       </div>
-      <p className="mt-1.5 text-[12px] text-slate-500">같이 가 봤다면 한 폰에서 '나'·'배우자'를 바꿔 가며 각자 매기세요. 점수·메모는 백업과 배우자 공유에 들어가고, 사진은 이 기기에만 있어요.</p>
+      <button type="button" onClick={async () => { const p = visitPayload(ls.get('visit', {})); if (!Object.keys(p).length) return alert("'나' 칸에 매긴 점수가 아직 없어요"); sendLink('청약맵 내 임장 점수', `${location.origin}${location.pathname}#visit=${await encZ(p)}`); }}
+        className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white text-[14px] font-semibold text-slate-700 ring-1 ring-slate-200"><Ico n="share" /> 배우자에게 내 점수 보내기</button>
+      <p className="mt-1.5 text-[12px] text-slate-500">각자 폰으로 매겼다면 '내 점수 보내기' 링크를 배우자가 열면 배우자 폰의 '배우자' 칸에 들어가요(그쪽 점수는 그대로). 같이 가 봤다면 한 폰에서 '나'·'배우자'를 바꿔 가며 각자 매기세요. 점수·메모는 백업과 배우자 공유에 들어가고, 사진은 이 기기에만 있어요.</p>
       {big && <div className="fixed inset-0 z-[1100] flex flex-col items-center justify-center bg-black/85 p-4" onClick={() => setBig(null)}>
         <img src={big[1]} alt="" className="max-h-[80vh] max-w-full rounded-lg" />
         <button type="button" onClick={e => { e.stopPropagation(); setBig(null); del(big[0]); }} className="mt-3 rounded-full bg-white/15 px-4 py-2 text-[14px] font-semibold text-white">사진 지우기</button>

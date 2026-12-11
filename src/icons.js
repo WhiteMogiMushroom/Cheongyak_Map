@@ -29,5 +29,6 @@ export const ICONS = {
   image: '<rect x="4" y="5" width="16" height="14" rx="2" stroke-width="2" stroke="currentColor"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><path d="M4 16L9 13L13 16L16 14L20 17" stroke-width="2" stroke-linejoin="round" stroke="currentColor"/>',
   settings: '<path d="M4 7H14M18 7H20M4 17H8M12 17H20" stroke-width="2" stroke-linecap="round" stroke="currentColor"/><circle cx="16" cy="7" r="2" stroke-width="2" stroke="currentColor"/><circle cx="10" cy="17" r="2" stroke-width="2" stroke="currentColor"/>',
   share: '<path d="M12 15V4M12 4L8 8M12 4L16 8M5 12V19H19V12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>',
+  bell: '<path d="M6 10a6 6 0 1 1 12 0c0 3.5 1 5.5 2 6.5H4c1-1 2-3 2-6.5Z" stroke-width="2" stroke-linejoin="round" stroke="currentColor"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0" stroke-width="2" stroke-linecap="round" stroke="currentColor"/>',
   clock: '<circle cx="12" cy="12" r="8.5" stroke-width="2" stroke="currentColor"/><path d="M12 7.5V12L15 14" stroke-width="2" stroke-linecap="round" stroke="currentColor"/>',
 };

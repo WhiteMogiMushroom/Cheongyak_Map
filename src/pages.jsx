@@ -19,9 +19,10 @@ import { ShareButton, QrButton } from './sharex.jsx';
 import { compareCanvas, shareCanvas } from './cmpimg.js';
 import { WaitCard, WaitNews, waitRate } from './waitui.jsx';
 import { SaveLog } from './savelog.jsx';
+import { lhWaitInfo } from './waitflow.js';
 import { TodoCard } from './todo.jsx';
 import { QuickChips, useQuick, qfPass } from './quick.jsx';
-import { AptCard, builtText, parkText, parkPer } from './aptui.jsx';
+import { AptCard, builtText, builtYear, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
 import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
@@ -70,7 +71,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         <DiagnosisCard c={c} r={r} />
         <Fold id="comp" title="지난 경쟁률" sum={compText(c)}><CompCard c={c} /></Fold>
         <Fold id="visit" title="임장 노트" sum={visitText(visits[c.id]) ? `임장 ${visitText(visits[c.id])}` : '아직 안 가 봄'} def={false}><VisitCard c={c} /></Fold>
-        <Fold id="wait" title="예비번호 흐름" sum={waitRate(c.id) ? `월 약 ${Math.round(waitRate(c.id).perMonth * 10) / 10}번씩` : '자료 없음'} def={false}><WaitCard c={c} /></Fold>
+        <Fold id="wait" title="예비번호 흐름" sum={waitRate(c.id) ? `월 약 ${Math.round(waitRate(c.id).perMonth * 10) / 10}번씩` : c.sup === 'LH' ? (lhWaitInfo(c.id)?.every ? `약 ${lhWaitInfo(c.id).every}개월마다 모집` : 'LH 예비 모집 기록') : '자료 없음'} def={false}><WaitCard c={c} /></Fold>
         <RecordCard c={c} />
       </>}
       {tab === 'money' && (r.hasPrice ? <>
@@ -305,7 +306,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           <Seg items={['전체', '◎', '○', '△', '후순위', '✕']} label={v => v === '전체' ? v : <span className="inline-flex items-center gap-1"><svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PAN_ICON[v] }} />{PAN[v].label}</span>} value={F.pan} onChange={v => set('pan', v)} />
           <Seg items={['전체', '36~43㎡', '44~54㎡', '55㎡ 이상', '공공임대']} value={F.group} onChange={v => set('group', v)} />
         </div>}
-        <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교</span>{F.fav && list.length > 0 && <ShareButton ids={list.map(c => c.id)} memo={ls.get('memo', {})} label="★ 보내기" className="!py-1 !text-[12.5px]" />}<SvcSwitch /></div>
+        <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교 · 길게 누르면 빠른 메뉴</span>{F.fav && list.length > 0 && <ShareButton ids={list.map(c => c.id)} memo={ls.get('memo', {})} label="★ 보내기" className="!py-1 !text-[12.5px]" />}<SvcSwitch /></div>
         <div className="flex justify-end px-1"><AsmLegend /></div>
       </div>
       <div className="mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
@@ -336,7 +337,7 @@ export function Compare({ ids, R, memo = {} }) {
     ['㎡당 월 주거비', c => perM2(c, R[c.id]) ? fmt(perM2(c, R[c.id])) + '원' : '-', c => c.assumed?.price || c.mgmtAsm, c => perM2(c, R[c.id])],
     ['최근 경쟁률', c => compText(c), () => false, c => latestComp(c)?.mine ? latestComp(c).ratio : null],
     ['방 구성', c => roomsOf(c).text, () => false],
-    ['준공', c => builtText(c), () => false, c => APT[c.id]?.built ? -+APT[c.id].built.slice(0, 4) : null],
+    ['준공', c => builtText(c), () => false, c => builtYear(c) ? -builtYear(c) : null],
     ['주차', c => parkText(c), () => false, c => parkPer(APT[c.id]) == null ? null : -parkPer(APT[c.id])],
     ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
     ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],
@@ -353,7 +354,7 @@ export function Compare({ ids, R, memo = {} }) {
   ];
   const best = f => { if (!f || cs.length < 2) return null; const v = cs.map(c => f(c)).filter(x => x != null && !isNaN(x)); return v.length > 1 && new Set(v).size > 1 ? Math.min(...v) : null; };
   const Rows = ({ rows }) => rows.map(([k, f, asm, num]) => { const b = best(num); return (
-    <tr key={k} className="border-t border-slate-100"><td className="py-2 pr-2 text-[14px] text-slate-600">{k}</td>
+    <tr key={k} className="border-t border-slate-100"><th scope="row" className="sticky left-0 z-[1] bg-white py-2 pr-2 text-left text-[14px] font-normal text-slate-600 shadow-[6px_0_6px_-6px_rgba(15,23,42,.15)]">{k}</th>
       {cs.map(c => { const top = b != null && num(c) === b; return <td key={c.id} className={cx('px-1.5 py-2 text-[14px] font-semibold', asm?.(c) && 'asm', top && 'text-emerald-700')}>{top && <Ico n="best" className="mr-0.5" />}{String(f(c))}</td>; })}</tr>); });
   const saveImg = async () => {
     setImgMsg('만드는 중…');
@@ -362,22 +363,24 @@ export function Compare({ ids, R, memo = {} }) {
     setImgMsg(r === 'saved' ? '그림을 내려받았어요' : ''); setTimeout(() => setImgMsg(''), 2500);
   };
   return (
-    <div className="overflow-x-auto">
+    <div>
       <div className="mb-2 flex flex-wrap items-center justify-end gap-1.5">
         {imgMsg && <span className="mr-auto text-[13px] font-semibold text-green-600">{imgMsg}</span>}
         <button type="button" onClick={saveImg} className="hit inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-700 ring-1 ring-slate-200"><Ico n="image" />이미지로</button>
         <QrButton ids={ids} memo={memo} />
         <ShareButton ids={ids} memo={memo} label="링크 보내기" />
       </div>
-      <table className="w-full">
-        <thead><tr><th className="w-20" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom text-[14px] font-bold leading-tight">{c.name}</th>)}</tr></thead>
+      <div className="overflow-x-auto">
+      <table className="w-full" style={{ minWidth: 96 + cs.length * 130 }}>
+        <thead><tr><th className="sticky left-0 z-[1] w-24 bg-white" />{cs.map(c => <th key={c.id} className="px-1.5 pb-2 text-left align-bottom text-[14px] font-bold leading-tight">{c.name}</th>)}</tr></thead>
         <tbody>
-          <tr><td colSpan={cs.length + 1} className="pb-1 text-[13px] font-bold text-brand-600">1차 선정 · 핵심</td></tr>
+          <tr><td colSpan={cs.length + 1} className="pb-1 text-[13px] font-bold text-brand-600"><span className="sticky left-0">1차 선정 · 핵심</span></td></tr>
           <Rows rows={core} />
-          <tr><td colSpan={cs.length + 1} className="pb-1 pt-4 text-[13px] font-bold text-slate-600">2차 선정 · 자세히</td></tr>
+          <tr><td colSpan={cs.length + 1} className="pb-1 pt-4 text-[13px] font-bold text-slate-600"><span className="sticky left-0">2차 선정 · 자세히</span></td></tr>
           <Rows rows={more} />
         </tbody>
       </table>
+      </div>
       <p className="mt-3 text-[13.5px] text-slate-600"><Ico n="best" className="text-emerald-700" /> = 이 줄에서 가장 좋은 값 · 노란 칸 = 추정</p>
     </div>
   );
@@ -452,7 +455,7 @@ export function Money({ R, S, setS, open }) {
         <span className="w-8 text-[13px] text-slate-600">{unit}</span></span></label>);
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2"><TextScale /><button type="button" onClick={() => dispatchEvent(new Event('cy-onboard'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">처음 설정 다시</button></div>
+      <div className="mb-2 flex items-center justify-between gap-2"><TextScale /><span className="flex gap-3"><button type="button" onClick={() => dispatchEvent(new Event('cy-tour'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">화면 안내</button><button type="button" onClick={() => dispatchEvent(new Event('cy-onboard'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">처음 설정 다시</button></span></div>
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
       <div className="lg:[&>*:first-child]:mt-0">
       <ProfileCard />

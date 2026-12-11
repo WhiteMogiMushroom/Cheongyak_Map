@@ -157,3 +157,43 @@ test('월별 저축: 순서·속도·목표까지', async () => {
   assert.equal(saveEta(1000, 2500, -10), null);
   assert.equal(addMonths('2026-12', 5), '2027-05');
 });
+
+test('납입 기록·공고 할 일·서류 발급일', async () => {
+  const T = await import('../src/todof.js');
+  assert.deepEqual(T.payToggle(['2026-10'], 20, '2026-11'), { paylog: ['2026-10', '2026-11'], count: 21 });
+  assert.deepEqual(T.payToggle(['2026-10'], 20, '2026-10'), { paylog: [], count: 19 });
+  assert.deepEqual(T.lastMonths('2026-02-10', 3), ['2025-12', '2026-01', '2026-02']);
+  const c = { id: 'x', name: 'X', apply: '2026-12-20', applyEnd: '2026-12-22', docsDue: ['2027-01-10', '2027-01-14'], winner: '2027-03-02', schedFrom: { seq: 1 } };
+  const t = T.noticeTasks([c, { id: 'y', apply: '2027-01-01' }], '2026-12-21');
+  assert.equal(t.length, 1);
+  assert.deepEqual(t[0].steps.map(s => s.k), ['apply', 'docs', 'winner']);
+  assert.equal(T.noticeTasks([c], '2027-01-20')[0].steps.length, 1);
+  assert.equal(T.docWarn('resident', '2026-08-01', '2026-08-28', '2026-09-01'), 'early');
+  assert.equal(T.docWarn('resident', '2026-09-01', '2026-08-28', '2026-09-01'), null);
+  assert.equal(T.docWarn('resident', true, '2026-08-28', '2026-09-01'), null);
+  assert.equal(T.docWarn('resident', false, '2026-08-28', '2026-08-01'), 'wait');
+  assert.equal(T.docWarn('apply', '2026-08-01', '2026-08-28', '2026-09-01'), null);
+});
+
+test('알림 모아보기: 마감 임박·새 공고·예비·확정·납입', async () => {
+  const { collectAlerts } = await import('../src/todof.js');
+  const a = collectAlerts({
+    now: '2026-12-11',
+    news: [{ id: 'nokbeon', no: 14, seq: 9, date: '2026-12-10', rows: [['2025-3', 4, '39', 12, 9]] }],
+    notices: [{ id: 'a', rel: true, title: 'A', src: 'SH', close: '2026-12-13', seen: '2026-12-01' }, { id: 'b', match: [{ id: 'x' }], title: 'B', src: 'LH', seen: '2026-12-09' }, { id: 'c', rel: true, title: 'C', seen: '2026-11-01' }, { id: 'd', title: 'D', seen: '2026-12-10' }],
+    tasks: [{ c: { id: 'x', name: 'X' }, steps: [{ k: 'apply', t: '청약 접수', d: '2026-12-20', sub: '' }] }],
+    payDue: '2026-12', names: { nokbeon: '녹번' },
+  });
+  assert.deepEqual(a.map(x => x.kind), ['due', 'wait', 'task', 'new', 'pay']);
+  assert.equal(a[0].title, '마감 D-2 · A');
+  assert.equal(a[1].title, '녹번 예비 12번까지 불렀어요');
+  assert.equal(a[3].id, 'x');
+});
+
+test('배우자 임장 점수 합치기: 내 점수는 그대로, 배우자 칸에만', async () => {
+  const { visitPayload, mergeSpouseVisit } = await import('../src/share.js');
+  const theirs = visitPayload({ a: { s: { light: 3 }, note: '밝음', date: '2026-12-01' }, b: { s: {} }, c: { note: 'x' } });
+  assert.deepEqual(Object.keys(theirs), ['a']);
+  const m = mergeSpouseVisit({ a: { s: { light: 5 }, note: '내 메모' } }, theirs);
+  assert.deepEqual(m.a, { s: { light: 5 }, note: '내 메모', s2: { light: 3 }, note2: '밝음', date: '2026-12-01' });
+});

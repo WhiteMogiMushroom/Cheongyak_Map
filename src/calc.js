@@ -15,6 +15,8 @@ export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate:
 export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
 export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
 export function daysUntil(ds) { const d = new Date(ds + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
+// 오늘 (한국 시간) YYYY-MM-DD
+export const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 export function crit(size) { let c = null; for (const x of CRITERIA) if (size >= x.min) c = x; return c; }
 
 // 대출 비율(ratio)일 때 돈 계산. 계약금은 계약 때 현금(SH 20%, LH 5%), 대출은 입주(잔금) 때만 실행

@@ -139,8 +139,7 @@ async function pdfText(url, modes = ['-layout', '-raw']) {
 // 게시판 검색으로 "행복주택 예비당첨자 게시" 글을 찾아, 새 글만 첨부 '공급순번' PDF를 읽는다 (재심사대상자 글은 제외)
 const WAIT_OUT = path.join(dataDir, 'wait.json');
 export const isWaitPost = t => /^\s*행복주택\s*예비당첨자\s*게시\s*$/.test(t);
-async function fetchWait(complexes, now) {
-  const prev = readJSON(WAIT_OUT, { posts: {}, rows: {} });
+async function fetchWait(complexes, now, prev) {
   const { WAIT_POSTS } = await import('../src/waitflow.js');
   const { COMP } = await import('../src/comp.js');
   const alias = waitAliases(complexes, COMP), ua = { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } };
@@ -162,6 +161,17 @@ async function fetchWait(complexes, now) {
     console.log(`  예비 공급순번 ${p.date} seq ${seq}: 파일 ${files.length}개`);
   }
   return { ...prev, at: now, added };
+}
+
+// LH는 예비 순번을 공개하지 않아, 단지와 연결된 "예비입주자 모집" 공고 날짜를 계속 쌓아 간격을 본다 (notices.json은 180일만 보관)
+export function recordLHWait(items, wait) {
+  let n = 0;
+  wait.lh ||= {};
+  for (const x of items) {
+    if (x.src !== 'LH' || !/예비\s*입주자/.test(x.title) || /정정/.test(x.title) || !x.date) continue;
+    for (const m of x.match || []) { const a = wait.lh[m.id] ||= []; if (!a.some(e => e[0] === x.date)) { a.push([x.date, x.title.slice(0, 80)]); a.sort((p, q) => p[0].localeCompare(q[0])); n++; } }
+  }
+  return n;
 }
 
 // ---------- 관련성·단지 연결 ----------
@@ -288,12 +298,13 @@ async function main() {
   const names = Object.fromEntries(complexes.map(c => [c.id, c.name]));
   const sent = await notify({ new: alert, due, comp }, now, names, { dry: DRY });
   if (sent || !process.env.DISCORD_WEBHOOK_URL) for (const x of due) x.reminded = true;
-  let wait = null;
-  if (!FIX) try { wait = await fetchWait(complexes, now); } catch (e) { console.warn('예비 공급순번 실패:', e.message); }
+  let wait = { posts: {}, rows: {}, lh: {}, ...readJSON(WAIT_OUT, {}) }, waitAdded = 0;
+  if (!FIX) try { const w = await fetchWait(complexes, now, wait); waitAdded = w.added; delete w.added; wait = w; } catch (e) { console.warn('예비 공급순번 실패:', e.message); }
+  waitAdded += recordLHWait(items, wait);
   const out = { updated: now, sources, items };
   if (DRY) { console.log(`items ${items.length}, 새 공고 ${added.length}, 알림 새 ${alert.length} · 마감 ${due.length} · 경쟁률 ${comp.length}`); return; }
   writeJSON(OUT, out);
-  if (wait) { const { added, ...w } = wait; writeJSON(WAIT_OUT, w); console.log('저장', WAIT_OUT, '새 게시', added); }
+  if (!FIX) { writeJSON(WAIT_OUT, wait); console.log('저장', WAIT_OUT, '새 기록', waitAdded); }
   console.log('저장', OUT, items.length, '건 (새', added.length + ')');
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
