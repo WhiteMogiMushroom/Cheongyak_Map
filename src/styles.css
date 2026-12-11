@@ -26,12 +26,20 @@ body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-col
 .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; }
 .pin span { transform: rotate(45deg); color: #fff; font-size: 12px; font-weight: 800; }
 .pin.dim { opacity: .4; }
+.pin-m { position: absolute; top: 31px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #0f172a; font-size: 11px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.25); pointer-events: none; }
+.pin-m.dim { opacity: .55; }
+.zoom-lo .pin-m, .zoom-mid .pin-m.dim { display: none; } /* 멀리서는 가능한 단지만 */
 .pin.sel { outline: 3px solid #111827; outline-offset: 1px; }
 .dest { display:flex; align-items:center; justify-content:center; width: 26px; height: 26px; border-radius: 9px; background: #111827; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 @keyframes up { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-up { animation: up .22s ease-out; }
 
 /* ---------- 다크 모드: 기기(브라우저) 설정을 따라 자동 전환 ---------- */
+.dot-ring { stroke: #fff; }
+/* 작은 버튼의 누르는 영역만 44px로 넓힘 (보이는 크기는 그대로) */
+input[type=search]::-webkit-search-cancel-button { display: none; } /* 지우기 버튼은 앱 것만 */
+.hit { position: relative; }
+.hit::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } /* 그래프 점 둘레 = 카드 바탕 */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -59,6 +67,7 @@ body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-col
   }
   /* 흰 바탕만 어둡게 (흰 글씨 text-white 는 그대로) */
   .bg-white { background-color: #151e2e !important; }
+  .dot-ring { stroke: #151e2e; }
   [class*='bg-white/'] { background-color: rgb(21 30 46 / .92) !important; }
   .asm { background: #3a3110 !important; box-shadow: inset 0 0 0 1px #6b5a17; }
   .plan-img { background: #fff; border-radius: 6px; }
@@ -71,3 +80,7 @@ body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-col
 
 /* PC: 오른쪽 상세 패널(460px)과 지도 확대 버튼이 겹치지 않게 */
 @media (min-width: 1024px) { .leaflet-top.leaflet-right { right: 476px; } }
+
+/* 큰 글씨 모드: 화면 전체 배율. 지도는 되돌려서 터치·드래그 좌표가 맞게 */
+html.zoomed body { zoom: var(--app-zoom, 1); }
+html.zoomed .leaflet-container { zoom: calc(1 / var(--app-zoom, 1)); }

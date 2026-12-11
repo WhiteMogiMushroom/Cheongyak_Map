@@ -83,6 +83,26 @@ export function buildICS(items, now = today()) {
     ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 }
 
+// 후보 단지 예상 일정 (청약·계약·입주). 공고가 붙은 단지는 실제 날짜, 나머지는 예년 일정 기준 추정
+export function buildScheduleICS(complexes, now = today()) {
+  const stamp = now.replace(/-/g, '') + 'T000000Z';
+  const from = new Date(Date.parse(now) - 30 * 864e5).toISOString().slice(0, 10);
+  const ev = [];
+  for (const c of complexes) {
+    if (c.pan === '✕' || c.pan === '참고') continue;
+    for (const [k, t, alarms] of [['apply', '청약', ['-P14D', '-P3D']], ['winner', '당첨 발표', []], ['contract', '계약', []], ['movein', '입주', []]]) {
+      const d = c[k]; if (!d || d < from) continue;
+      // SH 정기공고 본문으로 접수·발표일만 확정된 단지는 계약·입주가 여전히 추정
+      const est = c.liveFrom || (c.schedFrom && (k === 'apply' || k === 'winner')) ? '' : ' (추정)';
+      ev.push(['BEGIN:VEVENT', `UID:${c.id}-${k}@cheongyak-map-plan`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d)}`, `DTEND;VALUE=DATE:${d8(next(d))}`,
+        `SUMMARY:${esc(`[${t}${est}] ${c.name}`)}`, `DESCRIPTION:${esc(`${c.type || ''} · ${c.next || ''}${est ? ' · 예년 일정 기준 추정이라 실제 공고일을 확인하세요' : ''}`)}`,
+        ...alarms.flatMap(a => ['BEGIN:VALARM', `TRIGGER:${a}`, 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${c.name} 청약 ${a === '-P3D' ? '3일' : '2주'} 전`)}`, 'END:VALARM']), 'END:VEVENT']);
+    }
+  }
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//cheongyak-map//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:청약맵 후보 단지 일정', 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
+    ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+
 async function main() {
   const n = readJSON(path.join(dataDir, 'notices.json'), { items: [] });
   const complexes = await loadComplexes();
@@ -101,9 +121,12 @@ async function main() {
   }
   const cand = { updated: now, items };
   const ics = buildICS(n.items || [], now);
+  const { applyLive, applySHSched } = await import('../src/overlay.js'); applyLive(n, complexes); applySHSched(n, complexes);
+  const plan = buildScheduleICS(complexes, now);
   if (DRY) { console.log(JSON.stringify(cand, null, 1).slice(0, 1500)); console.log(ics.slice(0, 600)); return; }
   writeJSON(path.join(dataDir, 'candidates.json'), cand);
   fs.writeFileSync(path.join(dataDir, 'calendar.ics'), ics);
+  fs.writeFileSync(path.join(dataDir, 'schedule.ics'), plan);
   console.log('후보', items.length, '곳 · 캘린더 일정', (ics.match(/BEGIN:VEVENT/g) || []).length, '개');
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });

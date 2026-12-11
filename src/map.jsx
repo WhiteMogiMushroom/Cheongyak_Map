@@ -2,16 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { COMPLEXES, STATIONS, LINES, BUS } from './data.js';
 import { useRoute } from './commute.jsx';
 import { routeKey, membersOf } from './route.js';
-import { PAN, crit } from './calc.js';
+import { PAN, crit, fmt1 } from './calc.js';
 import { Detail } from './pages.jsx';
 import { Icon, cx, PanBadge, ComplexCard, Ico } from './ui.jsx';
 import { ICONS } from './icons.js';
+import { useIso, IsoPanel } from './iso.jsx';
 
 export function MapView({ R, selId, setSelId, detailProps, active }) {
   const box = useRef(null), map = useRef(null), mk = useRef(null), rt = useRef(null), dl = useRef(null);
   const { places, cache } = useRoute();
   const [legend, setLegend] = useState(false);
+  const [money, setMoney] = useState(true); // 핀 아래 월 주거비
   const L = window.L;
+  const iso = useIso(L, map, R, active);
 
   useEffect(() => {
     if (!L || map.current || !box.current) return;
@@ -21,6 +24,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     mk.current = L.layerGroup().addTo(m); rt.current = L.layerGroup().addTo(m); dl.current = L.layerGroup().addTo(m);
     m.on('click', () => setSelId(null));
+    const zc = () => { box.current?.classList.toggle('zoom-lo', m.getZoom() < 12); box.current?.classList.toggle('zoom-mid', m.getZoom() < 13); }; m.on('zoomend', zc); zc();
     map.current = m;
     } catch (e) { console.error('map init', e); }
   }, [L]);
@@ -39,11 +43,11 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     mk.current.clearLayers();
     COMPLEXES.filter(c => c.lat && c.pan !== '✕').forEach(c => {
       const r = R[c.id], dim = r.hasPrice && !r.feasible;
-      L.marker([c.lat, c.lng], { icon: L.divIcon({ className: '', html: `<div class="pin${dim ? ' dim' : ''}${selId === c.id ? ' sel' : ''}" style="background:${PAN[c.pan].color}"><span>${r.rank ?? ''}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30] }), zIndexOffset: selId === c.id ? 900 : 0 })
+      L.marker([c.lat, c.lng], { icon: L.divIcon({ className: '', html: `<div class="pin${dim ? ' dim' : ''}${selId === c.id ? ' sel' : ''}" style="background:${PAN[c.pan].color}"><span>${r.rank ?? ''}</span></div>${money && r.hasPrice ? `<b class="pin-m${dim ? ' dim' : ''}">${fmt1(r.monthly)}만</b>` : ''}`, iconSize: [30, 30], iconAnchor: [15, 30] }), zIndexOffset: selId === c.id ? 900 : 0 })
         .bindTooltip(c.name, { direction: 'top', offset: [0, -28], className: 'lbl' })
         .on('click', e => { L.DomEvent.stopPropagation(e); setSelId(c.id); }).addTo(mk.current);
     });
-  }, [R, selId, L]);
+  }, [R, selId, L, money]);
 
   // 경로 (상세 시트에서 고른 직장·경로를 이벤트로 받음)
   const [rsel, setRsel] = useState({});
@@ -102,11 +106,17 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     <div className="relative -mx-4 -mt-4 h-[calc(100dvh-57px-68px)] lg:-mx-8 lg:-mt-6 lg:-mb-12 lg:h-[100dvh]">
       {!L && <div className="p-6 text-sm text-slate-600">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
       <div ref={box} className="h-full w-full" />
-      <button onClick={() => setLegend(v => !v)} className="absolute left-3 top-3 z-[500] rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold shadow ring-1 ring-slate-200">범례 <Ico n={legend ? 'chevUp' : 'chevDown'} /></button>
-      {legend && <div className="absolute left-3 top-12 z-[500] w-52 rounded-2xl bg-white/95 p-3 text-[13px] shadow-lg ring-1 ring-slate-200">
+      <div className="absolute left-3 top-3 z-[500] flex gap-1.5">
+        <button onClick={() => { setLegend(v => !v); iso.setOn(false); }} className="rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold shadow ring-1 ring-slate-200">범례 <Ico n={legend ? 'chevUp' : 'chevDown'} /></button>
+        <button onClick={() => setMoney(v => !v)} aria-pressed={money} className={cx('rounded-xl px-3 py-2 text-[13px] font-bold shadow ring-1', money ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white/95 ring-slate-200')}>월 주거비</button>
+        <button onClick={() => { iso.setOn(v => !v); setLegend(false); }} aria-pressed={iso.on} className={cx('rounded-xl px-3 py-2 text-[13px] font-bold shadow ring-1', iso.on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white/95 ring-slate-200')}><Ico n="clock" /> 출퇴근 범위</button>
+      </div>
+      {iso.on && <IsoPanel iso={iso} />}
+      {legend && !iso.on && <div className="absolute left-3 top-12 z-[500] w-52 rounded-2xl bg-white/95 p-3 text-[13px] shadow-lg ring-1 ring-slate-200">
         <div className="mb-1 font-bold">판정</div>
         <div className="flex flex-wrap gap-1">{['◎', '○', '△', '후순위'].map(p => <PanBadge key={p} pan={p} size="sm" />)}</div>
         <div className="flex items-center gap-2 py-0.5 text-slate-600"><span className="size-3 rounded-full bg-slate-300 opacity-50" />흐림 = 패스</div>
+        <div className="flex items-center gap-2 py-0.5 text-slate-600"><b className="rounded bg-white px-1 text-[11px] ring-1 ring-slate-300">72만</b>핀 아래 = 월 주거비 (확대할수록 더 많이 보여요)</div>
         <div className="mb-1 mt-2 font-bold">경로</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dotted border-slate-500" />도보</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dashed" style={{ borderColor: '#3D5BAB' }} />버스 (간선·지선·광역 색)</div>

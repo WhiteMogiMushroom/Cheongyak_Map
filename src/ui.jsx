@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
 import { PhotoRow, PlanThumb, PlanViewer } from './plan.jsx';
 import { PAN_ICON } from './panicons.js';
@@ -77,7 +78,7 @@ export function KeyInfo({ c, r, big }) {
     </div>);
   const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}</span>
     <span className="mt-1.5 block rounded-lg bg-teal-50 px-2 py-1.5 text-teal-900 ring-1 ring-teal-200/70"><span className="text-[12px]">서비스 면적</span> <b className="text-[14px]">{svcText(c) ? svcText(c) + '㎡' : '확인 전'}</b>{c.svc && <span className="block text-[11.5px] leading-snug text-teal-800/80">{svcNote(c)}</span>}</span></>;
-  const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡ · ${Math.round(py(c.exArea || c.size))}평`} sub={areaSub} asm={a('size')} />;
+  const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡`} sub={<><span className="font-semibold text-slate-700">{Math.round(py(c.exArea || c.size))}평</span> · {areaSub}</>} asm={a('size')} />;
   const live = !!c.liveFrom;
   const when = (
     <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[13.5px]', live ? 'bg-emerald-50' : 'bg-slate-50')}>
@@ -114,9 +115,39 @@ export function KeyInfo({ c, r, big }) {
 }
 
 // 목록 카드 = 1차 선정용: 위치 · 도면 · 면적 · 총 보증금 · 입주 시기 · 월 주거비. 나머지는 눌러서 상세(2차)에서.
+// 길게 누르기(0.5초) · 오른쪽 클릭 → 빠른 메뉴. 움직이면(스크롤) 취소
+function useLongPress(fn) {
+  const t = useRef(null), at = useRef(null), fired = useRef(false);
+  const stop = () => { clearTimeout(t.current); t.current = null; };
+  return {
+    onPointerDown: e => { if (e.button > 0) return; fired.current = false; at.current = [e.clientX, e.clientY]; stop(); t.current = setTimeout(() => { fired.current = true; navigator.vibrate?.(15); fn(); }, 500); },
+    onPointerMove: e => { if (t.current && at.current && Math.hypot(e.clientX - at.current[0], e.clientY - at.current[1]) > 10) stop(); },
+    onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop,
+    onContextMenu: e => { e.preventDefault(); stop(); fired.current = true; fn(); },
+    onClickCapture: e => { if (fired.current && e.currentTarget.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } fired.current = false; },
+  };
+}
+function QuickMenu({ c, fav, onFav, onOpen, compare, onCompare, onClose }) {
+  const [msg, setMsg] = useState('');
+  const share = async () => { const { viewLink } = await import('./sharex.jsx'); const { sendLink } = await import('./backup.jsx'); sendLink(`청약맵 · ${c.name}`, await viewLink([c.id]), t => setMsg(t)); };
+  const Item = ({ icon, children, onClick }) => <button type="button" onClick={onClick} className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold hover:bg-slate-50"><Ico n={icon} className="size-5 text-slate-500" />{children}</button>;
+  return (
+    <Sheet open onClose={onClose} title={c.name}>
+      <div className="-mx-2">
+        <Item icon="star" onClick={() => { onFav(); onClose(); }}>{fav ? '관심 빼기' : '관심 단지로'}</Item>
+        {compare !== undefined && <Item icon="list" onClick={() => { onCompare(); onClose(); }}>{compare ? '비교에서 빼기' : '비교에 넣기'}</Item>}
+        <Item icon="share" onClick={share}>이 단지 보내기</Item>
+        <Item icon="chev" onClick={() => { onClose(); onOpen?.(); }}>상세 보기</Item>
+      </div>
+      {msg && <p className="mt-1 text-center text-[13px] font-semibold text-green-600">{msg}</p>}
+    </Sheet>);
+}
+
 export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const dim = r.excluded || (r.hasPrice && !r.feasible);
   const [big, setBig] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const lp = useLongPress(() => setMenu(true));
   const [svcOn] = useSvc();
   const a = k => c.assumed?.[k];
   const rm = roomsOf(c), live = !!c.liveFrom, pa = a('price') || c.depAsm;
@@ -127,15 +158,18 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       {sub && <div className="truncate text-[13px] text-slate-600">{sub}</div>}
     </div>);
   return (
-    <Card className={cx('cursor-pointer transition active:scale-[.99]', dim && 'opacity-70')} onClick={onOpen}>
+    <Card className={cx('cursor-pointer select-none transition active:scale-[.99] [-webkit-touch-callout:none]', dim && 'opacity-70')} onClick={onOpen} {...lp}>
+      {menu && <span onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}><QuickMenu c={c} fav={fav} onFav={onFav} onOpen={onOpen} compare={compare} onCompare={onCompare} onClose={() => setMenu(false)} /></span>}
       <div className="flex items-center gap-2">
-        {compare !== undefined && <input type="checkbox" checked={compare} onClick={e => e.stopPropagation()} onChange={onCompare} className="size-5 shrink-0 accent-brand-600" aria-label="비교에 추가" />}
+        {compare !== undefined && <label onClick={e => e.stopPropagation()} className="-my-2 -ml-2 grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label="비교에 추가" /></label>}
         {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[12.5px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
+        <h3 className="min-w-0 flex-1 text-[16px] font-bold leading-snug tracking-tight break-keep line-clamp-2">{c.name}</h3>
+        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-my-2 -mr-2 grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-6" /></button>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <PanBadge pan={c.pan} size="sm" />
-        <h3 className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{c.name}</h3>
         <VerdictChip c={c} r={r} />
         {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}
-        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-m-1 shrink-0 p-1', fav ? 'text-amber-400' : 'text-slate-200')} aria-label="관심"><Icon.star className="size-6" /></button>
       </div>
       <p className="mt-1 truncate text-[14px] text-slate-600">
         <Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}{a('walk') && '(추정)'}
@@ -183,7 +217,8 @@ function Row({ color, dashed, icon, tag, title, sub, min }) {
 export function Sheet({ open, onClose, children, title, wide }) {
   useEffect(() => { if (!open) return; const f = e => e.key === 'Escape' && onClose(); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [open, onClose]);
   if (!open) return null;
-  return (
+  // body 로 띄운다: 부모에 backdrop-blur·transform 이 있으면 fixed 가 그 안에 갇혀 잘리기 때문
+  return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40 lg:items-center lg:p-6" onClick={onClose}>
       <div className={cx('anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3 lg:max-h-[88vh] lg:rounded-3xl lg:px-7 lg:pb-8', wide && 'lg:max-w-3xl')} onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
@@ -191,7 +226,7 @@ export function Sheet({ open, onClose, children, title, wide }) {
         {children}
       </div>
     </div>
-  );
+  , document.body);
 }
 
 export const Seg = ({ items, value, onChange, label = v => v }) => (
@@ -214,4 +249,21 @@ export function QuickLinks({ c }) {
   return <div className="mt-2 grid gap-1.5 sm:grid-cols-2">{L.map(([t, u, sub]) =>
     <a key={u} href={u} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 hover:bg-slate-50">
       <span className="min-w-0 flex-1"><b className="block text-[14px] text-slate-800">{t}</b><span className="block truncate text-[12.5px] text-slate-500">{sub}</span></span><Ico n="external" className="text-slate-400" /></a>)}</div>;
+}
+
+// 빈 화면: 동그란 바탕 위 아이콘 + 제목·설명 + "시작하기" 버튼 (그림은 코드로 그린 선 아이콘)
+export function EmptyState({ icon = 'search', title, children, action, onAction, className }) {
+  return (
+    <div className={cx('flex flex-col items-center px-4 py-8 text-center', className)}>
+      <div className="relative grid size-20 place-items-center" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full bg-brand-50" />
+        <span className="absolute inset-2 rounded-full bg-white ring-1 ring-brand-100" />
+        <span className="absolute -right-0.5 top-2 size-3 rounded-full bg-amber-300" />
+        <span className="absolute bottom-3 left-0 size-2 rounded-full bg-brand-500/40" />
+        {(() => { const I = Icon[icon]; return <I className="relative size-8 text-brand-600" />; })()}
+      </div>
+      <b className="mt-3 text-[15.5px] text-slate-800">{title}</b>
+      {children && <p className="mt-1 max-w-xs text-[13.5px] leading-relaxed text-slate-600">{children}</p>}
+      {action && <button type="button" onClick={onAction} className="mt-3 min-h-[44px] rounded-xl bg-brand-600 px-5 text-[14px] font-bold text-white">{action}</button>}
+    </div>);
 }

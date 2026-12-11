@@ -1,0 +1,74 @@
+import { COMPLEXES } from './data.js';
+import { daysUntil } from './calc.js';
+
+// 관심(★) 단지 → 없으면 순위 안 단지·최우선(◎)
+export function targetsOf(R, fav) {
+  const ok = c => !R[c.id].excluded && !['✕', '참고'].includes(c.pan);
+  const f = COMPLEXES.filter(c => fav.has(c.id) && ok(c));
+  return f.length ? { list: f, from: 'fav' } : { list: COMPLEXES.filter(c => ok(c) && (R[c.id].rank || c.pan === '◎')), from: 'auto' };
+}
+// 접수일이 가장 가까운 묶음 (같은 날 접수하는 단지들)
+export function nextApply(list) {
+  const up = list.filter(c => c.apply && daysUntil(c.apply) >= -3).sort((a, b) => a.apply.localeCompare(b.apply));
+  if (!up.length) return null;
+  return { date: up[0].apply, d: daysUntil(up[0].apply), list: up.filter(c => c.apply === up[0].apply) };
+}
+
+
+// ---------- 청약통장 납입 기록 ----------
+// paylog = ['YYYY-MM', ...] 납입한 달. 체크하면 배점의 납입 횟수(P.payCount)도 +1, 풀면 -1
+export function payToggle(paylog, count, ym) {
+  const on = paylog.includes(ym);
+  return { paylog: on ? paylog.filter(x => x !== ym) : [...paylog, ym].sort(), count: Math.max(0, (count || 0) + (on ? -1 : 1)) };
+}
+// 최근 n개월 (오래된 달 → 이번 달)
+export function lastMonths(now, n = 12) {
+  const [y, m] = now.slice(0, 7).split('-').map(Number), out = [];
+  for (let i = n - 1; i >= 0; i--) { const k = y * 12 + m - 1 - i; out.push(`${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}`); }
+  return out;
+}
+
+// ---------- 공고가 확정되면 할 일 ----------
+// 관심 단지 중 공고 일정이 확정(LH 공고 · SH 공고 본문)된 곳 → 아직 안 지난 일정들
+import { applyFixed } from './overlay.js';
+export function noticeTasks(list, today) {
+  const out = [];
+  for (const c of list) {
+    if (!applyFixed(c)) continue;
+    const steps = [
+      ['apply', '청약 접수', c.apply, c.applyEnd && c.applyEnd !== c.apply ? `~${c.applyEnd.slice(5)}` : ''],
+      ['docs', '서류 제출', c.docsDue?.[0], c.docsDue?.[1] ? `~${c.docsDue[1].slice(5)}` : ''],
+      ['winner', '당첨자 발표', c.winner, ''],
+    ].filter(([, , d, ], i) => d && (i === 0 ? (c.applyEnd || d) : d) >= today).map(([k, t, d, sub]) => ({ k, t, d, sub }));
+    if (steps.length) out.push({ c, steps });
+  }
+  return out.sort((a, b) => a.steps[0].d.localeCompare(b.steps[0].d));
+}
+
+// ---------- 서류 발급일 ----------
+// 발급받는 서류는 공고일 이후 발급분만 인정. prep[id] = 'YYYY-MM-DD'(준비한 날) 또는 true(예전 기록, 날짜 모름)
+export const ISSUED = new Set(['family', 'resident', 'abstract', 'marriage', 'marriage2', 'seal', 'preg']);
+export function docWarn(id, val, notice, today) {
+  if (!ISSUED.has(id) || !notice) return null;
+  if (!val) return today < notice ? 'wait' : null;
+  if (typeof val === 'string' && val < notice) return 'early';
+  return null;
+}
+
+// ---------- 알림 모아보기 ----------
+// 여러 곳에서 오는 알림을 한 목록으로. key가 같으면 같은 알림 (본 것 표시용)
+// news: waitNews 결과, notices: data/notices.json items, tasks: noticeTasks 결과, payDue: 이번 달 납입 체크 안 함
+export function collectAlerts({ news = [], notices = [], tasks = [], payDue = null, now, names = {} }) {
+  const out = [], ago = d => (Date.parse(now) - Date.parse(d)) / 864e5, left = d => (Date.parse(d) - Date.parse(now)) / 864e5;
+  for (const x of news) out.push({ key: `wait:${x.id}:${x.seq}`, kind: 'wait', icon: 'notice', title: `${names[x.id] || x.id} 예비 ${x.rows.map(r => r[3] + '번').join('·')}까지 불렀어요`, sub: `내 예비 ${x.no}번 · ${x.date || ''} 게시`, id: x.id, seq: x.seq, d: x.date || now });
+  for (const n of notices) {
+    const rel = n.rel || n.match?.length;
+    if (!rel) continue;
+    if (n.close && left(n.close) >= 0 && left(n.close) <= 3) out.push({ key: `due:${n.id}`, kind: 'due', icon: 'clock', title: `마감 ${Math.round(left(n.close)) ? `D-${Math.round(left(n.close))}` : '오늘'} · ${n.title}`, sub: `${n.src} · 마감 ${n.close}`, url: n.url, d: n.close });
+    else if (ago(n.seen || n.date) <= 7) out.push({ key: `new:${n.id}`, kind: 'new', icon: 'notice', title: n.title, sub: `${n.src} 새 공고 · ${n.date || ''}`, url: n.url, id: n.match?.[0]?.id, d: n.seen || n.date });
+  }
+  for (const t of tasks) out.push({ key: `task:${t.c.id}:${t.steps[0].k}:${t.steps[0].d}`, kind: 'task', icon: 'cal', title: `공고 확정 · ${t.c.name}`, sub: t.steps.map(s => `${s.t} ${s.d.slice(5).replace('-', '.')}${s.sub}`).join(' · '), id: t.c.id, d: t.steps[0].d });
+  if (payDue) out.push({ key: `pay:${payDue}`, kind: 'pay', icon: 'won', title: `${+payDue.slice(5)}월 청약통장 납입 체크`, sub: '납입했으면 눌러서 기록', d: now });
+  const rank = { due: 0, wait: 1, task: 2, new: 3, pay: 4 };
+  return out.sort((a, b) => rank[a.kind] - rank[b.kind] || String(b.d).localeCompare(String(a.d)));
+}

@@ -100,3 +100,14 @@ test('법정동·날짜 정규화', () => {
   assert.equal(umdOf('대흥동 (위치 가정)'), '대흥동');
   assert.equal(ymd('2026.4.1'), '2026-04-01');
 });
+
+test('후보 단지 예상 일정 캘린더: ✕ 제외, 청약 알림 2개, 추정 표시', async () => {
+  const { buildScheduleICS } = await import('../scripts/derive.mjs');
+  const cs = [{ id: 'a', name: '가단지', pan: '◎', apply: '2027-03-02', contract: '2027-05-01', movein: '2027-07-01' },
+    { id: 'b', name: '나단지', pan: '✕', apply: '2027-03-02', contract: '2027-05-01', movein: '2027-07-01' },
+    { id: 'c', name: '다단지', pan: '○', apply: '2026-01-01', contract: '2027-02-01', movein: '2027-04-01', liveFrom: { id: 'x' } }];
+  const s = buildScheduleICS(cs, '2026-12-09');
+  assert.equal((s.match(/BEGIN:VEVENT/g) || []).length, 5);
+  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 2);
+  assert.match(s, /\[청약 \(추정\)\] 가단지/); assert.match(s, /\[계약\] 다단지/); assert.doesNotMatch(s, /나단지/);
+});

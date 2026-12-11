@@ -4,7 +4,10 @@ import { COMPLEXES } from './data.js';
 import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
-import { applyLive } from './overlay.js';
+import { applyLive, applySHSched } from './overlay.js';
+import { feedHealth } from './flow.js';
+import { applyWait } from './waitflow.js';
+import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
 
 export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0 });
@@ -12,9 +15,11 @@ export const useLive = () => useContext(LiveCtx);
 export function useLiveState() {
   const [d, setD] = useState({ notices: null, market: null, candidates: null, ver: 0 });
   useEffect(() => {
+    fetch('data/wait.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
       fetch(`data/${k}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-        .then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
+        .then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
   }, []);
   return d;
 }
@@ -37,6 +42,22 @@ export function marketCompare(c, m) {
 const SrcBadge = ({ src }) => <span className={cx('shrink-0 rounded px-1.5 py-0.5 text-[11.5px] font-bold', src === 'LH' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700')}>{src}</span>;
 
 // ---------- 홈: 새 공고 ----------
+// 자동 갱신이 며칠째 멈췄거나 출처가 실패하면 홈 맨 위에 알림 (멈추면 새 공고를 놓칠 수 있어서)
+export function FeedWarn() {
+  const { notices: n } = useLive();
+  const h = feedHealth(n);
+  if (!h?.bad) return null;
+  return (
+    <div role="status" className="mt-3 flex gap-2.5 rounded-2xl bg-amber-50 px-4 py-3 text-amber-900 ring-1 ring-amber-200">
+      <Ico n="warning" className="mt-0.5 size-5 shrink-0 text-amber-600" />
+      <div className="text-[13.5px] leading-relaxed">
+        <b className="block text-[14.5px]">{h.stale ? `공고 자동 확인이 ${h.age}일째 멈췄어요` : `${h.failed.join('·')} 공고를 못 가져왔어요`}</b>
+        마지막 확인 {n.updated}. 그동안 나온 공고는 여기 안 보일 수 있으니 <a href={APPLY_SITES.SH} target="_blank" rel="noopener" className="font-semibold underline">SH</a>·<a href={APPLY_SITES.LH} target="_blank" rel="noopener" className="font-semibold underline">LH 청약센터</a>에서 직접 확인하세요.
+        <span className="block text-[12.5px] text-amber-800/80">운영자: 저장소 Actions의 update-data 작업 기록을 확인하세요.</span>
+      </div>
+    </div>);
+}
+
 export function NewNotices({ open }) {
   const { notices: n } = useLive();
   if (!n) return null;
@@ -165,20 +186,30 @@ export function CandidateList() {
 }
 
 // ---------- 일정: 캘린더 구독 ----------
+// 두 가지 피드: 실제 공고 일정(data/calendar.ics) · 후보 단지 예상 일정(data/schedule.ics). 둘 다 매일 아침 Actions가 갱신
 export function CalendarSubscribe() {
   const [msg, setMsg] = useState('');
-  const base = `${location.origin}${location.pathname.replace(/index\.html$/, '')}data/calendar.ics`;
-  const webcal = base.replace(/^https?:/, 'webcal:');
-  const copy = () => navigator.clipboard?.writeText(base).then(() => { setMsg('복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', base));
+  const dir = `${location.origin}${location.pathname.replace(/index\.html$/, '')}data/`;
+  const feeds = [
+    ['calendar.ics', '실제 공고 일정', '관련 공고의 공고일·접수·발표·계약·마감. 마감 3일 전 알림'],
+    ['schedule.ics', '후보 단지 예상 일정', '목록의 단지들 청약·계약·입주 예정일. 청약 2주 전·3일 전 알림. 공고가 나오면 실제 날짜로 바뀌어요'],
+  ];
+  const copy = u => navigator.clipboard?.writeText(u).then(() => { setMsg('주소를 복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', u));
   return (
     <Card className="mb-3">
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold"><Ico n="cal" className="text-brand-600" /> 실제 공고 일정 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">관련 공고의 공고일·접수·발표·계약·마감이 휴대폰 캘린더에 자동으로 들어와요. 매일 아침 갱신되고, 마감 3일 전에 알림이 떠요.</p>
-      <div className="mt-2.5 flex gap-1.5">
-        <a href={webcal} className="flex-1 rounded-xl bg-brand-600 py-2.5 text-center text-[14px] font-bold text-white">캘린더에 구독</a>
-        <button type="button" onClick={copy} className="flex-1 rounded-xl bg-white py-2.5 text-[14px] font-bold ring-1 ring-slate-200">주소 복사</button>
+      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold"><Ico n="cal" className="text-brand-600" /> 캘린더 구독</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">한 번 구독하면 휴대폰 캘린더에 자동으로 들어오고, 매일 아침 갱신돼요.</p>
+      <div className="mt-2.5 space-y-2">
+        {feeds.map(([f, t, d]) => { const u = dir + f; return (
+          <div key={f} className="rounded-xl bg-slate-50 p-3">
+            <div className="text-[14px] font-bold">{t}</div><div className="mt-0.5 text-[12.5px] leading-snug text-slate-600">{d}</div>
+            <div className="mt-2 flex gap-1.5">
+              <a href={u.replace(/^https?:/, 'webcal:')} className="flex-1 rounded-lg bg-brand-600 py-2 text-center text-[13.5px] font-bold text-white">구독</a>
+              <button type="button" onClick={() => copy(u)} className="flex-1 rounded-lg bg-white py-2 text-[13.5px] font-bold ring-1 ring-slate-200">주소 복사</button>
+            </div>
+          </div>); })}
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "캘린더에 구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요. 아래 달력의 추정 일정과는 별개예요.</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요.</p>
     </Card>
   );
 }

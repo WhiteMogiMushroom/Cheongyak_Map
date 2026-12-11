@@ -15,6 +15,8 @@ export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate:
 export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
 export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
 export function daysUntil(ds) { const d = new Date(ds + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
+// 오늘 (한국 시간) YYYY-MM-DD
+export const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 export function crit(size) { let c = null; for (const x of CRITERIA) if (size >= x.min) c = x; return c; }
 
 // 대출 비율(ratio)일 때 돈 계산. 계약금은 계약 때 현금(SH 20%, LH 5%), 대출은 입주(잔금) 때만 실행
@@ -135,6 +137,10 @@ export const areaText = c => { const x = areaOf(c); return `${x.ex}㎡ (${Math.r
 // 서비스(발코니) 면적: '+7.2' (LH 표 실제값) / '+약 7.2' (도면 치수로 계산) / null (평면도 없음)
 export const svcText = c => c.svc ? `+${c.svc.real ? '' : '약 '}${c.svc.a}` : null;
 export const svcNote = c => !c.svc ? '평면도가 없어 확인 전' : (c.svc.real ? 'LH 팸플릿 발코니면적 표' : '평면도 치수로 계산 (±10%)') + (c.svc.ext ? ' · 확장형이라 남은 발코니만' : '');
+// 실제로 쓰는 넓이 = 전용 + 서비스(발코니). 서비스 모르면 전용만
+export const realArea = c => Math.round(((c.exArea || c.size) + (c.svc?.a || 0)) * 10) / 10;
+// ㎡당 월 주거비 (원): 같은 돈으로 얼마나 넓게 사는지
+export const perM2 = (c, r) => r?.hasPrice && r.monthly ? Math.round(r.monthly * 1e4 / realArea(c) / 100) * 100 : null;
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${x.supAsm ? Math.round(x.sup) : x.sup}㎡ (${Math.round(x.supPy)}평)`; };
 
 // 방 구성: 실제 평면도로 확인된 값(c.rooms = { beds, baths, layout })만. 없으면 '도면 확인 전'.

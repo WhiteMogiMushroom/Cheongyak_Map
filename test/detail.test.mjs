@@ -222,3 +222,120 @@ test('서비스(발코니) 면적: 평면도 있는 단지는 모두 값, LH는 
   const none = COMPLEXES.find(c => !c.planImg);
   assert.equal(svcText(none), null); assert.match(svcNote(none), /확인 전/);
 });
+
+test('지난 경쟁률 자료: 회차는 출처가 있고 앱 단지 id만', async () => {
+  const { COMP_HIST, COMP_HIST_SEQ } = await import('../src/comphist.js');
+  const ids = new Set(COMPLEXES.map(c => c.id));
+  assert.ok(Object.keys(COMP_HIST).length >= 25);
+  for (const [id, rows] of Object.entries(COMP_HIST)) {
+    assert.ok(ids.has(id), id);
+    for (const [round, , tier, hh, ratio] of rows) { assert.ok(COMP_HIST_SEQ[round], round); assert.ok(['신혼', '청년', '고령'].includes(tier)); assert.ok(hh > 0 && ratio >= 0); }
+  }
+  assert.deepEqual(COMP_HIST.dangsan.at(-1), ['2026-1', '46', '신혼', 5, 228]);
+});
+
+test('LH 여러 단지 공고: 자기 단지 줄만 반영', () => {
+  const mk = (id, site) => ({ id, site, name: id, size: 36, dep: 1, rent: 1, apply: '2027-01-01', contract: '2027-03-01', movein: '2027-06-01', assumed: {} });
+  const a = mk('a', '지축4'), b = mk('b', '삼송10'), z = mk('z');
+  const x = { id: 'L', title: '고양시 행복주택', url: 'u', match: [{ id: 'a', how: 'name' }, { id: 'b', how: 'name' }, { id: 'z', how: 'name' }],
+    supply: [{ name: '고양지축4', area: 36, dep: 3000, rent: 15 }, { name: '고양삼송10', area: 36, dep: 2500, rent: 12 }], plans: [{ type: '36형', img: 'p' }] };
+  applyLive({ items: [x] }, [a, b, z]);
+  assert.deepEqual([a.dep, b.dep, z.dep], [3000, 2500, 1]);
+  assert.equal(a.planImg, undefined);
+});
+
+test('단지 정보·배치도: 그림 파일이 있고 앱 단지 id만', async () => {
+  const { APT, SITE } = await import('../src/apt.js');
+  const ids = new Set(COMPLEXES.map(c => c.id));
+  assert.ok(Object.keys(APT).length >= 30 && Object.keys(SITE).length >= 30);
+  for (const [id, s] of Object.entries(SITE)) { assert.ok(ids.has(id), id); assert.ok(fs.existsSync(s.img), s.img); assert.ok(s.page > 0 && /^https:/.test(s.url)); }
+  for (const [id, a] of Object.entries(APT)) { assert.ok(ids.has(id), id); assert.match(a.built, /^\d{4}-\d{2}-\d{2}$/); }
+  assert.equal(APT.hyochang.hh, 478);
+});
+
+// ---- SH 행복주택 모집공고 본문 일정 ----
+import { parseSHDetail, isSHHappyCall } from '../scripts/fetch-notices.mjs';
+import { applySHSched, applyFixed } from '../src/overlay.js';
+test('SH 공고 본문에서 접수·서류·당첨 날짜를 읽는다', () => {
+  const html = fs.readFileSync(new URL('./fixtures/sh-view.html', import.meta.url), 'utf8');
+  const d = parseSHDetail(html, '2026년 2차 행복주택 입주자 모집공고 (2026. 8. 28. 공고)');
+  assert.deepEqual(d.apply, ['2026-09-09', '2026-09-11']);
+  assert.equal(d.notice, '2026-08-28');
+  assert.deepEqual(d.docs, ['2026-09-28', '2026-09-30']);
+  assert.equal(d.winner, '2027-01-29');
+  assert.deepEqual(d.round, { year: 2026, n: 2 });
+  assert.equal(parseSHDetail('<p>아무 내용</p>'), null);
+  assert.ok(isSHHappyCall('2027년 1차 행복주택 입주자 모집공고 (2027. 5. 28. 공고)'));
+  assert.ok(!isSHHappyCall('2026년 2차 행복주택 입주자 모집(2026.08.28.공고) 최종 청약 경쟁률 게시'));
+});
+test('SH 공고 일정은 같은 회차·같은 해 SH 행복주택 단지에만', () => {
+  const mk = (id, sched, apply, type = 'SH 행복주택') => ({ id, sup: 'SH', type, sched, apply, contract: '2027-11-16', movein: '2027-12-01' });
+  const list = [mk('a', 'SH1', '2027-06-15'), mk('b', 'SH2', '2027-09-08'), mk('c', 'SH1', '2028-06-15'), mk('d', 'ANY', '2027-06-15', 'SH 매입임대')];
+  const n = { items: [{ src: 'SH', id: 'SH-1', title: 't', url: 'u', detail: { round: { year: 2027, n: 1 }, apply: ['2027-06-09', '2027-06-11'], notice: '2027-05-28', winner: '2027-10-29' } }] };
+  assert.equal(applySHSched(n, list), 1);
+  assert.equal(list[0].apply, '2027-06-09');
+  assert.equal(list[0].winner, '2027-10-29');
+  assert.ok(applyFixed(list[0]) && !applyFixed(list[1]) && !applyFixed(list[2]) && !applyFixed(list[3]));
+  assert.equal(applySHSched(n, list), 0);       // 두 번 적용하지 않음
+});
+
+import { parseSHFiles, shFileUrl } from '../scripts/fetch-notices.mjs';
+import { shSection, inSection } from '../src/overlay.js';
+test('SH 첨부파일 목록·다운로드 주소', () => {
+  const html = fs.readFileSync(new URL('./fixtures/sh-view.html', import.meta.url), 'utf8');
+  const fs0 = parseSHFiles(html);
+  assert.equal(fs0[0].name, '2026년 2차 행복주택 공고문(2026_08_28_ 공고).pdf');
+  assert.equal(shFileUrl(fs0[0]), 'https://www.i-sh.co.kr/app/com/file/innoFD.do?brdId=GS0401&seq=309337&fileTp=A&fileSeq=1');
+});
+test('SH 공고문 공급 표에서 단지 찾기 (이름 · alias · pdfKeys)', () => {
+  const sec = shSection(fs.readFileSync(new URL('./fixtures/sh-supply.txt', import.meta.url), 'utf8'));
+  const C = id => COMPLEXES.find(c => c.id === id);
+  assert.equal(inSection(C('crosscity'), sec), true);        // '공덕동 크로시티' alias
+  assert.equal(inSection(C('sinchongrand'), sec), true);     // SH 표기 '마포그랑자이'
+  assert.equal(inSection(C('mapogrand'), sec), null);        // 이름이 겹쳐 판단 안 함
+  assert.equal(inSection({ name: '없는단지이름' }, sec), false);
+  assert.equal(inSection(C('crosscity'), null), null);
+});
+
+test('예비 공급순번: 파일 이름·줄 읽기·단지 연결·합치기', async () => {
+  const W = await import('../src/waitparse.js');
+  const { COMPLEXES } = await import('../src/data.js');
+  const { COMP } = await import('../src/comp.js');
+  assert.deepEqual(W.waitMeta('2025년 3차 행복주택 예비3차 공급순번.pdf'), { round: '2025-3', wave: 3 });
+  assert.equal(W.waitMeta('[참고] 상호전환 절차 안내.pdf'), null);
+  const rows = W.parseWaitText('          센터    단지명   공급유형(㎡)    공급순번\n          마포구             공덕동 크로시티              36      4번까지 공급\n          강동구           푸르내(서울리츠1호)             28S     3번까지 공급\n');
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], { gu: '마포구', name: '공덕동 크로시티', type: '36', n: 4 });
+  const out = W.waitRows(rows, { round: '2025-3', wave: 3 }, 313455, COMPLEXES, W.waitAliases(COMPLEXES, COMP));
+  assert.deepEqual(out, { crosscity: [['2025-3', 3, '36', 4, 313455]] });
+  const m = W.mergeWait({ crosscity: [['2025-3', 3, '36', 4, 313455]] }, { rows: { crosscity: [['2025-3', 3, '36', 4, 313455], ['2025-3', 4, '36', 7, 314000]] } });
+  assert.deepEqual(m.crosscity.map(r => r[4]), [314000, 313455]);
+});
+
+test('예비번호 알림: 내 번호 있는 단지의 안 본 게시만', async () => {
+  const F = await import('../src/waitflow.js');
+  F.applyWait({ posts: { 399999: '2027-01-05' }, rows: { nokbeon: [['2025-3', 4, '39', 13, 399999]] } });
+  const news = F.waitNews({ nokbeon: { waitNo: 20 }, hyochang: { waitNo: 0 } }, {});
+  assert.equal(news.length, 1);
+  assert.equal(news[0].seq, 399999);
+  assert.equal(news[0].date, '2027-01-05');
+  assert.deepEqual(news[0].rows, [['2025-3', 4, '39', 13, 399999]]);
+  assert.equal(F.waitNews({ nokbeon: { waitNo: 20 } }, { nokbeon: 399999 }).length, 0);
+});
+
+test('LH 예비 모집 간격: 공고 날짜 쌓기 · 평균 간격', async () => {
+  const { recordLHWait } = await import('../scripts/fetch-notices.mjs');
+  const { lhWaitInfo } = await import('../src/waitflow.js');
+  const w = { lh: { jichuk4: [['2025-04-07', '고양 행복주택 예비입주자 통합모집']] } };
+  const n = recordLHWait([
+    { src: 'LH', date: '2026-04-06', title: '고양시 행복주택 예비입주자 통합모집', match: [{ id: 'jichuk4' }] },
+    { src: 'LH', date: '2026-04-08', title: '[정정공고] 고양시 행복주택 예비입주자 통합모집', match: [{ id: 'jichuk4' }] },
+    { src: 'LH', date: '2026-04-06', title: '고양시 행복주택 예비입주자 통합모집', match: [{ id: 'jichuk4' }] },
+    { src: 'SH', date: '2026-04-06', title: '예비입주자', match: [{ id: 'x' }] },
+  ], w);
+  assert.equal(n, 1);
+  const info = lhWaitInfo('jichuk4', w.lh);
+  assert.equal(info.every, 12);
+  assert.equal(info.last, '2026-04-06');
+  assert.equal(lhWaitInfo('none', w.lh), null);
+});

@@ -9,6 +9,7 @@ const R = {
   happy939: ['행복주택 맞벌이 신혼 763만 → 939만 (YTN)', 'https://www.ytn.co.kr/_ln/0102_202606091655554007'],
   base: ['2026 도시근로자 월평균소득표·행복주택 2인 110% (주거나침반)', 'https://jugeo.co.kr/blog/guide/gonggong-imdae-sodeuk-jasan-gijun'],
   base3: ['3인 100% 816만 8,429원 (2026 LH 공고 정리)', 'https://incomeflow.co.kr/%ED%96%89%EB%B3%B5%EC%A3%BC%ED%83%9D/'],
+  assetDef: ['총자산 = 부동산+자동차+금융+기타 − 부채 (마이홈포털)', 'https://www.myhome.go.kr/hws/portal/cont/selectNationalRentalHouseView.do'],
   asset: ['신혼 총자산 3억4,500만·자동차 4,542만 (2026 2차 공고 분석)', 'https://30miju.com/sh-happy-housing-2026-second-notice/'],
   maeip: ['매입임대Ⅱ 130%(맞벌이 200%)·자산 3억6,200만 (서울시)', 'https://mediahub.seoul.go.kr/archives/2019069'],
   jeonse: ['미리내집 60㎡ 이하 120%(맞벌이 180%)·자산 6억6,200만 (서울시)', 'https://news.seoul.go.kr/citybuild/archives/525640'],
@@ -27,6 +28,9 @@ const R = {
 };
 export const ELIG_REFS = R;
 
+// 판정 기준 판: 소득·자산 표를 새 연도/새 공고 값으로 바꿀 때 id와 label을 같이 바꾸면
+// 앱이 '기준이 바뀌었어요' 알림과 함께 바뀌기 전후 판정을 보여준다.
+export const CRIT_VER = { id: '2026-2', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 2차 공고', since: '2026-08-28' };
 // 2026 도시근로자 가구원수별 월평균소득 100% (만원/월)
 const BASE = { 2: 586.627, 3: 816.8429 };
 const base = hh => hh <= 2 ? BASE[2] : BASE[3]; // 4인 이상은 3인 값으로 보수적으로
@@ -80,8 +84,9 @@ export function checkElig(c, P) {
   // 자산·차량
   const A = ASSET[prog];
   if (A) {
-    const tot = (P.assets || 0) + (A[1] == null ? (P.car || 0) : 0);
-    checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])}${A[1] == null ? ' (자동차 포함)' : ''}`, refs: [A[2]] });
+    // 총자산 = 부동산 + 자동차 + 금융자산 + 기타자산 − 부채 → 자동차도 총자산에 들어감 (자동차 상한은 따로 한 번 더)
+    const tot = (P.assets || 0) + (P.car || 0);
+    checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])} (자동차 포함)${tot <= A[0] ? ` · 여유 ${won(A[0] - tot)}` : ''}`, refs: [A[2], R.assetDef] });
     if (A[1] != null) checks.push({ k: '자동차', ok: (P.car || 0) <= A[1], text: `${won(P.car || 0)} / 상한 ${won(A[1])}`, refs: [A[2]] });
   }
   if (prog === 'youth') checks.push({ k: '참고', ok: null, text: '청년안심주택 공공임대분은 공고마다 기준이 달라 행복주택 기준으로 대신 계산했어요.', est: true });
@@ -162,3 +167,13 @@ export function kidDiff(complexes, P) {
   }
   return { P2, rows, loanNow: checkLoan(P), loanKid: checkLoanNewborn(P) };
 }
+
+// 기준판 비교용: 제도별 판정 결과 한 벌 (list = 단지 목록)
+export function snapshot(P, list) {
+  const o = {};
+  for (const c of list) { const p = progOf(c); if (p === 'sale' || o[p] !== undefined) continue; o[p] = checkElig(c, P).ok; }
+  return o;
+}
+// 새 연도 소득표는 보통 봄에 나온다: 기준 연도보다 해가 바뀌고 3월이 지나면 확인 권유
+export const yearStale = (now = new Date()) => now.getFullYear() > CRIT_VER.year && now.getMonth() >= 2;
+
