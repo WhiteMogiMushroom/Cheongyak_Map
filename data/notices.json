@@ -1,18 +1,32 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "sources": {
   "LH": {
    "ok": true,
    "n": 41,
-   "at": "2026-12-13"
+   "at": "2026-12-14"
   },
   "SH": {
    "ok": true,
    "n": 10,
-   "at": "2026-12-13"
+   "at": "2026-12-14"
   }
  },
  "items": [
+  {
+   "src": "SH",
+   "id": "SH-314674",
+   "title": "[청년형] 특화형 매입임대주택(서초구) 입주자 모집 공고(운영기관 : 한지붕 협동조합)",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-14",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=314674",
+   "seen": "2026-12-14",
+   "match": [],
+   "rel": false
+  },
   {
    "src": "LH",
    "id": "LH-2015122300021201",
