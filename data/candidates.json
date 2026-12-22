@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-21",
  "items": [
   {
    "key": "서울삼전",
@@ -37,7 +37,7 @@
     "close": "2026-12-01"
    },
    "first": "2026-12-07",
-   "triedAt": "2026-12-07",
+   "triedAt": "2026-12-21",
    "lat": null,
    "lng": null,
    "q": null,
@@ -58,7 +58,7 @@
     "close": "2026-12-01"
    },
    "first": "2026-12-07",
-   "triedAt": "2026-12-07",
+   "triedAt": "2026-12-21",
    "lat": null,
    "lng": null,
    "q": null,
@@ -79,7 +79,7 @@
     "close": "2026-12-01"
    },
    "first": "2026-12-07",
-   "triedAt": "2026-12-07",
+   "triedAt": "2026-12-21",
    "lat": null,
    "lng": null,
    "q": null,
