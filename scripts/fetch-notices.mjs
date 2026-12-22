@@ -219,10 +219,29 @@ export function merge(prev, fresh, now, complexes) {
     const title = v.title.replace(/^(NEW|N)\s+/i, '').replace(/\s+(NEW|N)$/i, '');
     map.set(k, { ...v, title, match: matchComplexes({ ...v, title }, complexes), rel: relevant({ ...v, title }) });
   }
+  linkFixes([...map.values()]);
   const cut = new Date(Date.parse(now) - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
   const items = [...map.values()].filter(x => (x.date || x.seen) >= cut)
     .sort((a, b) => (b.date || b.seen).localeCompare(a.date || a.seen)).slice(0, 300);
   return { items, added };
+}
+
+// 정정공고 → 원래 공고 찾기: 제목에서 "정정" 표시를 지운 글자가 같은(또는 포함하는) 같은 출처 공고.
+// 원래 공고가 관련 공고이거나 단지와 이어져 있으면 그 연결을 정정공고에도 붙인다 (fix = 원래 공고 id)
+export const isFix = t => /정정/.test(t);
+const unfix = t => norm(t.replace(/\[?\s*정정\s*공고\s*\]?|\(\s*정정\s*\)|정정/g, ''));
+export function linkFixes(items) {
+  for (const x of items) {
+    if (!isFix(x.title)) continue;
+    const base = unfix(x.title);
+    if (base.length < 8) continue;
+    const o = items.find(y => y !== x && y.src === x.src && !isFix(y.title) && (unfix(y.title) === base || unfix(y.title).includes(base) || base.includes(unfix(y.title))));
+    if (!o) continue;
+    x.fix = o.id;
+    if (o.match?.length && !x.match?.length) x.match = o.match;
+    if (o.rel) x.fixRel = true;
+  }
+  return items;
 }
 
 export function alertsFor(prev, added) {

@@ -61,7 +61,7 @@ export function FeedWarn() {
 export function NewNotices({ open }) {
   const { notices: n } = useLive();
   if (!n) return null;
-  const list = (n.items || []).filter(x => (x.rel || x.match?.length) && ago(x.date || x.seen) <= 45).slice(0, 6);
+  const list = (n.items || []).filter(x => (x.rel || x.match?.length || x.fixRel) && ago(x.date || x.seen) <= 45).slice(0, 6);
   const src = n.sources || {};
   const status = ['LH', 'SH'].map((k, i) => <span key={k}>{i ? ' · ' : ''}{k} {src[k]?.ok ? <Ico n="check" className="text-green-600" /> : src[k] ? <Ico n="close" className="text-red-500" /> : '-'}</span>);
   return (
@@ -73,7 +73,7 @@ export function NewNotices({ open }) {
           return <li key={x.id} className="px-4 py-3">
             <a href={x.url} target="_blank" rel="noopener" className="flex items-start gap-2">
               <SrcBadge src={x.src} />
-              <span className="min-w-0 flex-1 text-[14.5px] font-semibold leading-snug">{x.title}{fresh && <span className="ml-1 rounded bg-red-500 px-1 text-[10px] font-bold text-white">N</span>}</span>
+              <span className="min-w-0 flex-1 text-[14.5px] font-semibold leading-snug">{x.fix && <span className="mr-1 rounded bg-amber-100 px-1 text-[11.5px] font-bold text-amber-800">정정</span>}{x.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')}{fresh && <span className="ml-1 rounded bg-red-500 px-1 text-[10px] font-bold text-white">N</span>}</span>
               <span className="shrink-0 text-[12.5px] text-slate-500">{x.date?.slice(5).replace('-', '.')}</span>
             </a>
             {(x.close || cs.length > 0) && <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-8 text-[12.5px]">
@@ -100,7 +100,8 @@ export function NoticeBox({ c }) {
       <ul className="mt-1.5 space-y-1.5">{list.slice(0, 4).map(x => {
         const how = x.match.find(m => m.id === c.id)?.how;
         return <li key={x.id}><a href={x.url} target="_blank" rel="noopener" className="block text-[14px] leading-snug text-emerald-900 underline-offset-2 hover:underline">
-          <SrcBadge src={x.src} /> {x.title} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
+          <SrcBadge src={x.src} /> {x.fix && <span className="rounded bg-amber-100 px-1 text-[11.5px] font-bold text-amber-800">정정</span>} {x.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
+          {x.fix && <span className="mt-0.5 block text-[12.5px] font-semibold text-amber-800">정정공고예요. 일정·자격·금액이 바뀌었을 수 있으니 공고문을 다시 확인하세요.</span>}
           {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800/70">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
           <NoticeFacts x={x} /></li>;
       })}</ul>

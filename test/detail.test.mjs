@@ -339,3 +339,16 @@ test('LH 예비 모집 간격: 공고 날짜 쌓기 · 평균 간격', async () 
   assert.equal(info.last, '2026-04-06');
   assert.equal(lhWaitInfo('none', w.lh), null);
 });
+
+test('정정공고 → 원래 공고 연결', async () => {
+  const { linkFixes } = await import('../scripts/fetch-notices.mjs');
+  const items = [
+    { id: 'o', src: 'LH', title: '서울삼전,강동천호,LH수서1,LH수서2 행복주택 예비입주자 모집공고', rel: true, match: [{ id: 'x', how: 'name' }] },
+    { id: 'f', src: 'LH', title: '[정정공고]서울삼전,강동천호,LH수서1,LH수서2 행복주택 예비입주자 모집공고', rel: false, match: [] },
+    { id: 'g', src: 'SH', title: '[정정공고]서울삼전,강동천호,LH수서1,LH수서2 행복주택 예비입주자 모집공고', match: [] },
+    { id: 'h', src: 'LH', title: '[정정공고] 정정', match: [] },
+  ];
+  linkFixes(items);
+  assert.equal(items[1].fix, 'o'); assert.equal(items[1].fixRel, true); assert.deepEqual(items[1].match, [{ id: 'x', how: 'name' }]);
+  assert.equal(items[2].fix, undefined); assert.equal(items[3].fix, undefined);
+});

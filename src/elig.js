@@ -1,4 +1,5 @@
 import { won as fmtWon } from './calc.js';
+import { latestComp } from './comphist.js';
 import { compFor, COMP_SRC } from './comp.js';
 // 자격·가능성 판정. 내 정보(P)는 localStorage에만 저장되고 저장소에는 없음.
 // 금액 단위: 만원. 소득은 세전 연봉 합 ÷ 12 를 월평균소득으로 근사.
@@ -177,3 +178,35 @@ export function snapshot(P, list) {
 // 새 연도 소득표는 보통 봄에 나온다: 기준 연도보다 해가 바뀌고 3월이 지나면 확인 권유
 export const yearStale = (now = new Date()) => now.getFullYear() > CRIT_VER.year && now.getMonth() >= 2;
 
+
+// ---------- 당첨 가능성 한 줄 요약 ----------
+// 자격 → 순위·배점 → 경쟁률 → 판정을 한 줄로. parts: [{t, tone, est}] (tone: ok|warn|bad|info)
+export function oneLine(c, r, P, extra) {
+  const v = verdict(c, r, P, extra), s = score(c, P), parts = [];
+  if (v.key === 'na') return null;
+  const bad = v.e.checks.find(x => x.ok === false);
+  parts.push(bad ? { t: `${bad.k} 미달`, tone: 'bad' } : v.e.ok === null ? { t: '자격 확인 필요', tone: 'warn' } : { t: '자격 충족', tone: 'ok' });
+  if (s) parts.push({ t: `${s.rank === 1 ? '우선 1순위 · ' : s.rank === 2 ? '우선 2순위 · ' : s.rank === 3 ? '일반공급 · ' : ''}배점 ${s.total}/${s.max}`, tone: s.rank === 1 ? 'ok' : 'info', est: s.est });
+  // 숫자는 상세 맨 위 "최근 경쟁률"과 같은 값 (기록이 없으면 판정에 쓴 대신값)
+  const l = latestComp(c);
+  if (l) parts.push({ t: `최근 경쟁률 ${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1${l.mine ? '' : ` (${l.tier})`}`, tone: 'info' });
+  else if (v.ch?.ratio) parts.push({ t: `경쟁률 ${Math.round(v.ch.ratio * 10) / 10}:1 참고`, tone: 'info', est: v.ch.est });
+  const tone = v.key === 'no' || v.key === 'money' ? 'bad' : v.key === '높음' ? 'ok' : v.key === '보통' ? 'info' : 'warn';
+  return { parts, result: { t: v.t + (v.pending ? '?' : ''), tone }, est: parts.some(p => p.est) };
+}
+
+// ---------- 소득·자산 기준까지 여유 ----------
+// 제도별 기준 하나씩 (전세Ⅱ는 60㎡ 이하 기준). left > 0 이면 여유, < 0 이면 초과. 연봉으로는 left×12
+export function margins(P) {
+  if (!filled(P)) return null;
+  const mon = ((P.inc1 || 0) + (P.inc2 || 0)) / 12, tot = (P.assets || 0) + (P.car || 0);
+  return ['happy', 'jeonse', 'maeip', 'tonghap'].map(prog => {
+    const L = incomeLimit(prog, P, { size: 59 }), A = ASSET[prog];
+    return {
+      prog, name: PROG_NAME[prog],
+      inc: L?.lim != null ? { now: mon, lim: L.lim, left: L.lim - mon, why: L.why, est: L.est } : null,
+      asset: A ? { now: tot, lim: A[0], left: A[0] - tot } : null,
+      car: A?.[1] != null ? { now: P.car || 0, lim: A[1], left: A[1] - (P.car || 0) } : null,
+    };
+  });
+}

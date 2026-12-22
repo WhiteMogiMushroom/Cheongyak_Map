@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2 } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
-import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip } from './me.jsx';
+import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip, OneLine, MarginCard } from './me.jsx';
 import { RecordCard } from './record.jsx';
 import { NearbyCard } from './nearbyui.jsx';
 import { CompCard, compText, latestComp } from './compui.jsx';
@@ -49,6 +49,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <h2 className="mt-1 break-keep text-xl font-bold tracking-tight [overflow-wrap:anywhere]">{c.name}</h2>
       <p className="break-keep text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p>
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} /></div>
+      <OneLine c={c} r={r} />
       <label className="mt-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 text-[14px] font-semibold text-slate-700">
         <span>핵심만 보기 <span className="font-normal text-slate-500">· 숫자와 판정만</span></span>
         <input type="checkbox" role="switch" checked={brief} onChange={e => setBrief(e.target.checked)} className="peer sr-only" />
@@ -459,6 +460,7 @@ export function Money({ R, S, setS, open }) {
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
       <div className="lg:[&>*:first-child]:mt-0">
       <ProfileCard />
+      <MarginCard />
       <NowHomeCard />
       <ScoreCard />
       <KidScenario R={R} />

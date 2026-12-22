@@ -5,6 +5,7 @@ import { useMe } from './me.jsx';
 import { Card, Icon, cx, Ico, EmptyState } from './ui.jsx';
 import { docsFor, DOCS_SRC } from './docs.js';
 import { WinPlan } from './winplan.jsx';
+import { logStats } from './todof.js';
 
 export const STAGES = [
   ['applied', '신청함', 'bg-brand-600 text-white ring-brand-600'],
@@ -117,8 +118,29 @@ export function RecordList({ open }) {
         </select>
         <button disabled={!pick} onClick={() => { ops.add(pick); setPick(''); }} className="rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white disabled:opacity-40">기록</button>
       </div>
+      {s.total > 1 && <LogStats log={ops.log} />}
       {list.length ? <ul className="mt-3 space-y-2">{list.map(e => <Entry key={e.id} e={e} ops={ops} showName open={open} />)}</ul>
         : <EmptyState icon="flag" title="아직 청약 기록이 없어요" action="첫 기록 시작하기" onAction={() => { const el = document.getElementById('rec-pick'); el?.focus(); try { el?.showPicker?.(); } catch { } }}>
           신청할 때마다 남겨 두면 몇 번 넣었는지, 예비번호가 몇 번인지 한눈에 볼 수 있어요.</EmptyState>}
     </Card>);
+}
+
+// 결과 통계: 반기별 신청·결과, 결과 나온 것 중 당첨·예비 비율, 단지별 예비번호 변화
+function LogStats({ log }) {
+  const st = logStats(log), names = Object.fromEntries(COMPLEXES.map(c => [c.id, c.name]));
+  const waits = Object.entries(st.waits).filter(([, w]) => w.length > 0);
+  return (
+    <details className="mt-3 rounded-xl bg-slate-50 px-3">
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-[14px] font-semibold text-slate-700">
+        <span>결과 통계</span><span className="text-[13px] font-normal text-slate-500">{st.hit == null ? '결과 기다리는 중' : `결과 ${st.done}건 중 당첨·예비 ${st.win + st.reserve}건 (${Math.round(st.hit * 100)}%)`}</span></summary>
+      <table className="mb-2 w-full text-[13.5px]">
+        <thead><tr className="text-[12px] text-slate-500"><th className="py-1 text-left font-medium">기간</th><th className="text-right font-medium">신청</th><th className="text-right font-medium">당첨</th><th className="text-right font-medium">예비</th><th className="text-right font-medium">낙첨</th><th className="text-right font-medium">대기</th></tr></thead>
+        <tbody>{st.rows.map(r => <tr key={r.k} className="border-t border-slate-200/70"><td className="py-1.5">{r.k}</td><td className="text-right font-semibold">{r.n}</td><td className="text-right text-green-700">{r.win || '-'}</td><td className="text-right text-amber-700">{r.reserve || '-'}</td><td className="text-right text-slate-500">{r.lose || '-'}</td><td className="text-right text-brand-600">{r.open || '-'}</td></tr>)}</tbody>
+      </table>
+      {waits.length > 0 && <div className="pb-2">
+        <div className="text-[12.5px] font-semibold text-slate-600">예비번호 변화</div>
+        <ul className="mt-1 space-y-1">{waits.map(([cid, w]) => <li key={cid} className="text-[13.5px]"><span className="text-slate-600">{names[cid] || cid}</span> {w.map(([at, n, round], i) => <span key={at}>{i > 0 && <span className="text-slate-400"> → </span>}<b>{n}번</b><span className="text-[12px] text-slate-500">({round || at.slice(0, 7).replace('-', '.')})</span></span>)}</li>)}</ul>
+      </div>}
+      <p className="pb-2 text-[12px] text-slate-500">각 기록의 마지막 결과로 세요.</p>
+    </details>);
 }

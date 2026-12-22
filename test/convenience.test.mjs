@@ -197,3 +197,25 @@ test('배우자 임장 점수 합치기: 내 점수는 그대로, 배우자 칸�
   const m = mergeSpouseVisit({ a: { s: { light: 5 }, note: '내 메모' } }, theirs);
   assert.deepEqual(m.a, { s: { light: 5 }, note: '내 메모', s2: { light: 3 }, note2: '밝음', date: '2026-12-01' });
 });
+
+test('청약 결과 통계: 반기별 · 당첨·예비 비율 · 예비번호 변화', async () => {
+  const { logStats } = await import('../src/todof.js');
+  const s = logStats([
+    { cid: 'a', at: '2026-03-02', stage: 'lose' }, { cid: 'b', at: '2026-04-10', stage: 'reserve', waitNo: 30 },
+    { cid: 'b', at: '2026-09-10', stage: 'reserve', waitNo: 12, round: '2026-2' }, { cid: 'c', at: '2026-09-11', stage: 'applied' },
+  ]);
+  assert.deepEqual(s.rows.map(r => [r.k, r.n, r.reserve, r.open]), [['2026 하반기', 2, 1, 1], ['2026 상반기', 2, 1, 0]]);
+  assert.equal(s.done, 3); assert.equal(Math.round(s.hit * 100), 67);
+  assert.deepEqual(s.waits.b, [['2026-04-10', 30, ''], ['2026-09-10', 12, '2026-2']]);
+  assert.equal(logStats([]).hit, null);
+});
+
+test('알림: 정정공고는 원래 공고가 관련일 때만', async () => {
+  const { collectAlerts } = await import('../src/todof.js');
+  const a = collectAlerts({ now: '2026-12-11', notices: [
+    { id: 'f', fix: 'o', fixRel: true, src: 'LH', title: '[정정공고]서울삼전 행복주택 예비입주자 모집공고', seen: '2026-12-08', match: [] },
+    { id: 'g', fix: 'p', src: 'LH', title: '[정정공고]부천 모집', seen: '2026-12-08', match: [] },
+  ] });
+  assert.equal(a.length, 1); assert.equal(a[0].kind, 'fix');
+  assert.equal(a[0].title, '정정공고가 나왔어요 · 서울삼전 행복주택 예비입주자 모집공고');
+});

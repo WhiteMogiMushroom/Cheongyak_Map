@@ -4,7 +4,7 @@ import { today } from './calc.js';
 import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
-import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff } from './elig.js';
+import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff, oneLine, margins } from './elig.js';
 import { Card, Icon, cx, Ico } from './ui.jsx';
 import { RecordList } from './record.jsx';
 import { IncomeHelper, AssetHelper } from './helpers.jsx';
@@ -171,6 +171,52 @@ export function VerdictChip({ c, r }) {
   const v = verdict(c, r, P, extra[c.id]);
   if (v.key === 'na') return null;
   return <span className={cx('rounded-full px-2 py-0.5 text-[12.5px] font-bold', v.cls)}>{v.t}{v.pending ? '?' : ''}</span>;
+}
+
+// ---------- 상세 맨 위: 당첨 가능성 한 줄 ----------
+const TONE = { ok: 'text-green-700', warn: 'text-amber-700', bad: 'text-red-600', info: 'text-slate-700' };
+export function OneLine({ c, r }) {
+  const { P, extra } = useMe();
+  const o = oneLine(c, r, P, extra[c.id]);
+  if (!o) return null;
+  return (
+    <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[13.5px] leading-relaxed ring-1 ring-slate-200/70">
+      {o.parts.map((x, i) => <span key={i}>{i > 0 && <span className="text-slate-400"> · </span>}<span className={cx('font-semibold', TONE[x.tone])}>{x.t}</span></span>)}
+      <span className="text-slate-400"> → </span><b className={cx('rounded px-1', TONE[o.result.tone], o.est && 'asm')}>{o.result.t}</b>
+      {o.est && <span className="ml-1 text-[12px] text-slate-500">(추정 포함)</span>}
+    </div>);
+}
+
+// ---------- 자금 탭: 기준까지 여유 ----------
+export function MarginCard() {
+  const { P } = useMe();
+  const m = margins(P);
+  if (!m) return null;
+  const Bar = ({ k, x, unit }) => {
+    if (!x) return null;
+    const over = x.left < 0, pct = Math.min(100, x.now / x.lim * 100);
+    return <div className="py-1">
+      <div className="flex items-baseline justify-between gap-2 text-[13px]"><span className="text-slate-600">{k}</span>
+        <span className={cx('font-semibold', over ? 'text-red-600' : x.left / x.lim < 0.1 ? 'text-amber-700' : 'text-green-700', x.est && 'asm rounded px-1')}>{over ? `${won(Math.round(-x.left))} 초과` : `${won(Math.round(x.left))} 여유`}{unit}</span></div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${k} 기준의 ${Math.round(pct)}%`}><div className={cx('h-full rounded-full', over ? 'bg-red-500' : pct > 90 ? 'bg-amber-500' : 'bg-green-500')} style={{ width: `${pct}%` }} /></div>
+    </div>;
+  };
+  return (
+    <Card className="mt-3">
+      <h2 className="text-[15px] font-bold">기준까지 남은 여유</h2>
+      <p className="text-[12.5px] text-slate-500">소득은 세대 월평균, 자산은 자동차 포함 총자산 기준이에요.</p>
+      <div className="mt-2 space-y-2.5">{m.map(x => {
+        const yr = x.inc && x.inc.left > 0 ? Math.floor(x.inc.left * 12 / 10) * 10 : null;
+        return <div key={x.prog} className="rounded-xl bg-slate-50 px-3 py-2">
+          <b className="text-[14px]">{x.name}</b>
+          <Bar k={`소득 (월 상한 ${won(Math.round(x.inc?.lim || 0))})`} x={x.inc} unit="/월" />
+          {yr != null && <p className="text-[12.5px] text-slate-500">두 사람 연봉 합이 약 {won(yr)} 더 오르면 넘어요.</p>}
+          <Bar k={`총자산 (상한 ${won(x.asset?.lim || 0)})`} x={x.asset} />
+          <Bar k={`자동차 (상한 ${won(x.car?.lim || 0)})`} x={x.car} />
+          {!x.inc && <p className="text-[12.5px] text-slate-500">소득 상한은 공고마다 달라 공고문 확인이 필요해요.</p>}
+        </div>; })}</div>
+      <Ref refs={[ELIG_REFS.base, ELIG_REFS.asset]} />
+    </Card>);
 }
 
 // ---------- 상세: 가능성 진단 ----------

@@ -62,6 +62,10 @@ export function collectAlerts({ news = [], notices = [], tasks = [], payDue = nu
   const out = [], ago = d => (Date.parse(now) - Date.parse(d)) / 864e5, left = d => (Date.parse(d) - Date.parse(now)) / 864e5;
   for (const x of news) out.push({ key: `wait:${x.id}:${x.seq}`, kind: 'wait', icon: 'notice', title: `${names[x.id] || x.id} 예비 ${x.rows.map(r => r[3] + '번').join('·')}까지 불렀어요`, sub: `내 예비 ${x.no}번 · ${x.date || ''} 게시`, id: x.id, seq: x.seq, d: x.date || now });
   for (const n of notices) {
+    if (n.fix && (n.fixRel || n.match?.length)) {
+      if (ago(n.seen || n.date) <= 14) out.push({ key: `fix:${n.id}`, kind: 'fix', icon: 'warning', title: `정정공고가 나왔어요 · ${n.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')}`, sub: `${n.src} · ${n.date || ''} · 일정·자격이 바뀌었을 수 있어요`, url: n.url, id: n.match?.[0]?.id, d: n.seen || n.date });
+      continue;
+    }
     const rel = n.rel || n.match?.length;
     if (!rel) continue;
     if (n.close && left(n.close) >= 0 && left(n.close) <= 3) out.push({ key: `due:${n.id}`, kind: 'due', icon: 'clock', title: `마감 ${Math.round(left(n.close)) ? `D-${Math.round(left(n.close))}` : '오늘'} · ${n.title}`, sub: `${n.src} · 마감 ${n.close}`, url: n.url, d: n.close });
@@ -69,6 +73,25 @@ export function collectAlerts({ news = [], notices = [], tasks = [], payDue = nu
   }
   for (const t of tasks) out.push({ key: `task:${t.c.id}:${t.steps[0].k}:${t.steps[0].d}`, kind: 'task', icon: 'cal', title: `공고 확정 · ${t.c.name}`, sub: t.steps.map(s => `${s.t} ${s.d.slice(5).replace('-', '.')}${s.sub}`).join(' · '), id: t.c.id, d: t.steps[0].d });
   if (payDue) out.push({ key: `pay:${payDue}`, kind: 'pay', icon: 'won', title: `${+payDue.slice(5)}월 청약통장 납입 체크`, sub: '납입했으면 눌러서 기록', d: now });
-  const rank = { due: 0, wait: 1, task: 2, new: 3, pay: 4 };
+  const rank = { due: 0, fix: 1, wait: 2, task: 3, new: 4, pay: 5 };
   return out.sort((a, b) => rank[a.kind] - rank[b.kind] || String(b.d).localeCompare(String(a.d)));
+}
+
+// ---------- 청약 결과 통계 ----------
+// log: [{cid, at, round, stage, waitNo}]. 반기(상·하반기)별 묶음 + 결과 나온 것 중 당첨·예비 비율 + 단지별 예비번호 변화
+export function logStats(log) {
+  const half = d => `${d.slice(0, 4)} ${+d.slice(5, 7) <= 6 ? '상반기' : '하반기'}`;
+  const by = {};
+  for (const e of log || []) {
+    const k = half(e.at || '0000-01'), g = by[k] ||= { k, n: 0, win: 0, reserve: 0, lose: 0, open: 0, cancel: 0 };
+    g.n++;
+    if (e.stage === 'win') g.win++; else if (e.stage === 'reserve') g.reserve++; else if (e.stage === 'lose') g.lose++;
+    else if (e.stage === 'cancel') g.cancel++; else g.open++;
+  }
+  const rows = Object.values(by).sort((a, b) => b.k.localeCompare(a.k));
+  const sum = f => rows.reduce((a, r) => a + r[f], 0);
+  const done = sum('win') + sum('reserve') + sum('lose');
+  const waits = {};
+  for (const e of [...(log || [])].filter(e => e.stage === 'reserve' && e.waitNo > 0).sort((a, b) => a.at.localeCompare(b.at))) (waits[e.cid] ||= []).push([e.at, e.waitNo, e.round || '']);
+  return { rows, total: sum('n'), done, hit: done ? (sum('win') + sum('reserve')) / done : null, win: sum('win'), reserve: sum('reserve'), waits };
 }

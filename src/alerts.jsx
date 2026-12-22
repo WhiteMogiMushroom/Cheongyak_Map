@@ -11,7 +11,7 @@ import { useLive } from './live.jsx';
 import { Sheet, cx, Ico, Icon, EmptyState } from './ui.jsx';
 
 const NAMES = Object.fromEntries(COMPLEXES.map(c => [c.id, c.name]));
-const TONE = { due: 'bg-red-50 text-red-600', wait: 'bg-violet-50 text-violet-600', task: 'bg-emerald-50 text-emerald-700', new: 'bg-brand-50 text-brand-600', pay: 'bg-sky-50 text-sky-700' };
+const TONE = { due: 'bg-red-50 text-red-600', fix: 'bg-amber-50 text-amber-700', wait: 'bg-violet-50 text-violet-600', task: 'bg-emerald-50 text-emerald-700', new: 'bg-brand-50 text-brand-600', pay: 'bg-sky-50 text-sky-700' };
 
 export function useAlerts(R, fav) {
   const { extra } = useMe();
@@ -50,7 +50,7 @@ export function AlertsButton({ R, fav, open, className }) {
             <span className="block text-[12.5px] text-slate-500">{x.sub}</span></span>
           <Ico n={x.url && x.kind !== 'wait' ? 'external' : x.kind === 'pay' ? 'check' : 'chev'} className="mt-1 text-slate-300" />
         </button></li>)}</ul>
-        : <EmptyState icon="bell" title="새 알림이 없어요">관심 단지 공고, 마감 3일 전, 예비번호 게시, 이번 달 납입 체크가 여기 모여요.</EmptyState>}
+        : <EmptyState icon="bell" title="새 알림이 없어요">관심 단지 공고, 정정공고, 마감 3일 전, 예비번호 게시, 이번 달 납입 체크가 여기 모여요.</EmptyState>}
       <p className="mt-2 text-[12px] text-slate-500">앱을 열 때 확인해요(자동 확인은 매일 아침). 푸시 알림은 보내지 않아요.</p>
     </Sheet>
   </>;

@@ -66,3 +66,20 @@ test('총자산에는 자동차도 들어감 (총자산 = 부동산+자동차+�
   const r = checkElig(c, { ...PROFILE0, inc1: 3000, assets: 33000, car: 2000 });
   assert.equal(r.checks.find(x => x.k === '총자산').ok, false);
 });
+
+test('한 줄 요약 · 기준까지 여유', async () => {
+  const { oneLine, margins, PROFILE0 } = await import('../src/elig.js');
+  const { COMPLEXES } = await import('../src/data.js');
+  const c = COMPLEXES.find(x => x.id === 'nokbeon');
+  const P = { ...PROFILE0, inc1: 4800, inc2: 4200, assets: 20000, car: 1000, seoul: true, gu: '은평', liveYears: 4, payCount: 30 };
+  const o = oneLine(c, { hasPrice: true, feasible: true }, P, {});
+  assert.equal(o.parts[0].t, '자격 충족');
+  assert.equal(o.parts[1].t, '우선 1순위 · 배점 6/6');
+  assert.match(o.parts[2].t, /^최근 경쟁률 [\d.]+:1$/);
+  const bad = oneLine(c, { hasPrice: true, feasible: true }, { ...P, inc1: 9000 }, {});
+  assert.equal(bad.parts[0].t, '소득 미달'); assert.equal(bad.result.tone, 'bad');
+  const m = margins(P), h = m.find(x => x.prog === 'happy');
+  assert.equal(h.inc.lim, 939); assert.equal(Math.round(h.inc.left), 189);
+  assert.equal(h.asset.left, 34500 - 21000);
+  assert.equal(margins(PROFILE0), null);
+});
