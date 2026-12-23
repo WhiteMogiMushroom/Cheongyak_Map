@@ -1,8 +1,9 @@
 import { Fragment, useMemo, useState } from 'react';
+import { openMine } from './minesheet.jsx';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2 } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
-import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, VerdictChip, OneLine, MarginCard, useMe } from './me.jsx';
+import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, IncomeScenario, VerdictChip, OneLine, MarginCard, useMe } from './me.jsx';
 import { verdict } from './elig.js';
 import { RecordCard } from './record.jsx';
 import { NearbyCard } from './nearbyui.jsx';
@@ -55,8 +56,9 @@ export function Detail({ c, r, R, fav, onFav, memo, setMemo, onMap, inMap }) {
       <h2 className="mt-1 break-keep text-xl font-bold tracking-tight [overflow-wrap:anywhere]">{c.name}</h2>
       <p className="break-keep text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p>
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} /></div>
+      {c.mine && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-violet-50 px-3 py-2 text-[13.5px] text-violet-900 ring-1 ring-violet-100"><span>직접 추가한 단지예요. 값은 넣은 그대로 계산해요.</span><button type="button" onClick={() => openMine(c.id)} className="min-h-[40px] shrink-0 rounded-lg bg-white px-3 font-semibold text-violet-800 ring-1 ring-violet-200">고치기</button></div>}
       <OneLine c={c} r={r} />
-      {R && <RoundButton c={c} R={R} />}
+      {R && !c.mine && <RoundButton c={c} R={R} />}
       <label className="mt-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 text-[14px] font-semibold text-slate-700">
         <span>핵심만 보기 <span className="font-normal text-slate-500">· 숫자와 판정만</span></span>
         <input type="checkbox" role="switch" checked={brief} onChange={e => setBrief(e.target.checked)} className="peer sr-only" />
@@ -344,6 +346,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           action={qs || nMore || F.fav || q.active.size ? '필터 모두 끄고 다시 보기' : null}
           onAction={() => { setQs(''); setF(f => ({ ...f, pan: '전체', group: '전체', feas: '전체', fav: false })); q.clear(); }}>
           {F.fav && !fav.size ? '단지 카드의 별을 누르면 여기 모여요.' : '검색어를 줄이거나 켜 둔 필터를 꺼 보세요.'}</EmptyState>}</div>
+      <button type="button" onClick={() => openMine()} className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-300 text-[14.5px] font-semibold text-slate-600 hover:border-brand-300 hover:text-brand-600">+ 앱에 없는 단지 직접 추가</button>
     </div>
   );
 }
@@ -494,6 +497,7 @@ export function Money({ R, S, setS, open }) {
       <NowHomeCard />
       <ScoreCard />
       <KidScenario R={R} />
+      <IncomeScenario />
       <BackupCard />
       </div>
       <div className="lg:[&>*:first-child]:mt-0">

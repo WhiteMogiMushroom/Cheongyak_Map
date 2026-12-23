@@ -210,3 +210,20 @@ export function margins(P) {
     };
   });
 }
+
+// ---------- 소득이 바뀌면 ----------
+// 한 사람 연봉을 새 금액으로 바꿔 자격·버팀목을 지금과 비교. who: 1|2, inc: 새 연봉(만원)
+export function withIncome(P, who, inc) { return { ...P, [who === 2 ? 'inc2' : 'inc1']: Math.max(0, Math.round(+inc || 0)) }; }
+export function incomeDiff(complexes, P, P2) {
+  const rows = [], seen = new Set();
+  for (const c of complexes) {
+    if (c.pan === '✕' || c.pan === '참고' || progOf(c) === 'sale') continue;
+    const a = checkElig(c, P).ok, b = checkElig(c, P2).ok;
+    if (a !== b) rows.push({ c, before: a, after: b });
+  }
+  // 제도별 한 줄 (같은 제도는 판정이 같아 단지 수만 센다)
+  const progs = [];
+  for (const x of rows) { const p = progOf(x.c); if (seen.has(p)) { progs.find(y => y.prog === p).n++; continue; } seen.add(p); progs.push({ prog: p, name: PROG_NAME[p], before: x.before, after: x.after, n: 1 }); }
+  const mon = Q => ((Q.inc1 || 0) + (Q.inc2 || 0)) / 12;
+  return { rows, progs, monNow: mon(P), monNew: mon(P2), loanNow: checkLoan(P), loanNew: checkLoan(P2) };
+}

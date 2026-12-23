@@ -4,7 +4,7 @@ import { today } from './calc.js';
 import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
-import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff, oneLine, margins } from './elig.js';
+import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff, oneLine, margins, withIncome, incomeDiff } from './elig.js';
 import { Card, Icon, cx, Ico } from './ui.jsx';
 import { RecordList } from './record.jsx';
 import { IncomeHelper, AssetHelper } from './helpers.jsx';
@@ -161,6 +161,50 @@ export function KidScenario() {
           <li>신생아 가구 우선공급, 매입임대Ⅱ 신생아 1순위처럼 순위가 오르는 효과는 이 비교에 빠져 있어요. 공고문에서 확인하세요.</li>
         </ul>
       </div>}
+    </Card>
+  );
+}
+
+// ---------- 자금 탭: 소득이 바뀌면 ----------
+// 한 사람 연봉만 바꿔 자격·버팀목을 지금과 나란히. 휴직·이직·연봉 인상 등
+export function IncomeScenario() {
+  const { P } = useMe();
+  const [on, setOn] = useState(false), [who, setWho] = useState(1), [inc, setInc] = useState('');
+  const cur = who === 2 ? P.inc2 || 0 : P.inc1 || 0;
+  const n = inc === '' ? cur : Math.max(0, +inc || 0);
+  const d = useMemo(() => on && (P.inc1 || P.inc2) ? incomeDiff(COMPLEXES, P, withIncome(P, who, n)) : null, [on, P, who, n]);
+  const t = ok => ok === true ? '가능' : ok === false ? '미달' : '미정';
+  const pick = v => setInc(String(Math.max(0, Math.round(v))));
+  const chip = 'rounded-full bg-slate-100 px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-brand-50';
+  return (
+    <Card className="mt-3">
+      <button type="button" onClick={() => setOn(!on)} className="flex w-full items-center justify-between text-left"><h2 className="text-[15px] font-bold"><Ico n="won" className="text-brand-600" /> 소득이 바뀌면?</h2><span className="text-[13.5px] font-semibold text-brand-600">{on ? '접기' : '비교해 보기'}</span></button>
+      {on && (!(P.inc1 || P.inc2) ? <p className="mt-2 text-[14px] text-slate-600">위 내 정보에 연봉을 먼저 넣어 주세요.</p> : <div className="mt-2 space-y-2 text-[14px]">
+        <div className="flex gap-1.5" role="radiogroup" aria-label="누구 연봉">
+          {[1, 2].map(k => <button key={k} type="button" role="radio" aria-checked={who === k} onClick={() => { setWho(k); setInc(''); }} className={cx('flex-1 whitespace-nowrap rounded-xl px-2 py-2 text-[13.5px] font-semibold', who === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700')}>{k === 1 ? '본인' : '배우자'} {won(k === 2 ? P.inc2 || 0 : P.inc1 || 0)}</button>)}
+        </div>
+        <label className="flex items-center gap-2"><span className="shrink-0 text-slate-600">바뀐 연봉</span>
+          <input inputMode="numeric" value={inc} placeholder={String(cur)} onChange={e => setInc(e.target.value.replace(/[^0-9]/g, ''))} className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-right" aria-label="바뀐 연봉 (만원)" /><span className="shrink-0 whitespace-nowrap text-slate-600">만</span></label>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className={chip} onClick={() => pick(0)}>0원 (휴직·퇴사)</button>
+          <button type="button" className={chip} onClick={() => pick(cur * 1.1)}>10% 오르면</button>
+          <button type="button" className={chip} onClick={() => pick(cur * 1.2)}>20% 오르면</button>
+          <button type="button" className={chip} onClick={() => pick(cur * 0.8)}>20% 줄면</button>
+        </div>
+        {d && <>
+          <p className="text-slate-600">세대 월소득 {won(Math.round(d.monNow))} → <b>{won(Math.round(d.monNew))}</b></p>
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="rounded-xl bg-slate-50 px-3 py-2"><div className="text-[12px] text-slate-600">지금 버팀목</div><div className="mt-0.5 text-[13.5px]">{d.loanNow.text}</div></div>
+            <div className="rounded-xl bg-brand-50 px-3 py-2"><div className="text-[12px] text-brand-700">바뀐 뒤</div><div className="mt-0.5 text-[13.5px]">{d.loanNew.text}</div></div>
+          </div>
+          {d.progs.length ? <ul className="space-y-1">{d.progs.map(x => <li key={x.prog} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5"><span className="min-w-0 truncate">{x.name} <span className="text-[12.5px] text-slate-500">{x.n}곳</span></span><span className="shrink-0 font-semibold">{t(x.before)} → <span className={x.after ? 'text-green-600' : 'text-red-600'}>{t(x.after)}</span></span></li>)}</ul>
+            : <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600">자격 판정이 달라지는 단지는 없어요.</p>}
+          <ul className="list-disc space-y-0.5 pl-4 text-[13px] text-slate-600">
+            <li>공고는 보통 공고일 기준 소득(전년도 또는 최근 소득)을 봐요. 언제 소득으로 보는지, 휴직 중 급여를 어떻게 세는지는 공고문에서 확인하세요.</li>
+            <li>자산·자동차는 그대로 두고 소득만 바꿨어요.</li>
+          </ul>
+        </>}
+      </div>)}
     </Card>
   );
 }
