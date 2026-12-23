@@ -234,3 +234,25 @@ test('이사 비용 합계', async () => {
   assert.equal(moveSum({ move: 150, clean: 40, appl: '300', etc: -5, bogus: 999 }), 490);
   assert.equal(moveSum(undefined), 0);
 });
+
+test('확인이 필요한 값: 추정 항목 · 오래된 확인일 · 관심 먼저', async () => {
+  const { checkList } = await import('../src/todof.js');
+  const C = [
+    { id: 'a', name: '가', checked: '2026-12-01', assumed: { walk: true, price: false } },
+    { id: 'b', name: '나', checked: '2026-06-01' },
+    { id: 'c', name: '다', checked: '2026-12-01', mgmtAsm: true, svc: { a: 5, real: false }, assumed: { walk: true } },
+    { id: 'd', name: '라', checked: '2026-12-01', svc: { a: 5, real: true } },
+    { id: 'x', name: '엑스', pan: '✕', assumed: { price: true } },
+  ];
+  const L = checkList(C, '2026-12-22', new Set(['a']));
+  assert.deepEqual(L.map(x => x.c.id), ['a', 'b', 'c']); assert.deepEqual(L.map(x => x.key), [false, true, true]);
+  assert.deepEqual(L[0].est, ['walk']); assert.equal(L[1].old, true); assert.equal(L[1].days, 204);
+  assert.deepEqual(L[2].est, ['walk', 'mgmtAsm', 'svc']);
+});
+
+test('노선 색 위 글자색: 대비 4.5:1', async () => {
+  const src = (await import('node:fs')).readFileSync('src/ui.jsx', 'utf8');
+  const fn = new Function(src.match(/export function inkOn\(hex\) \{[\s\S]*?\n\}/)[0].replace('export ', '') + '; return inkOn;')();
+  assert.equal(fn('#9ca3af'), '#111827'); assert.equal(fn('#cd7c2f'), '#111827');
+  assert.equal(fn('#0052a4'), '#fff'); assert.equal(fn('bad'), '#fff');
+});

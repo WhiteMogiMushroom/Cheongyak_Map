@@ -104,3 +104,22 @@ export function backupDue(now, at, hasData, days = 30) {
   const d = Math.floor((Date.parse(now) - Date.parse(at.slice(0, 10))) / 864e5);
   return d >= days ? { at, days: d } : null;
 }
+
+// ---------- 확인이 필요한 값 모아보기 ----------
+// 단지마다: 확인한 지 오래된 값(stale일 넘음) + 아직 추정인 항목. 관심 단지 먼저, 그다음 항목 많은 순
+export const ASM_LABEL = { price: '임대조건', depAsm: '보증금', mgmtAsm: '관리비', loc: '위치', walk: '역까지 도보', time: '출퇴근 시간', size: '면적', svc: '서비스 면적' };
+// 돈 계산에 바로 들어가는 추정 (월 주거비·필요 현금이 달라짐)
+export const MONEY_ASM = new Set(['price', 'depAsm', 'mgmtAsm']);
+export function checkList(complexes, now, fav = new Set(), stale = 90) {
+  const out = [];
+  for (const c of complexes) {
+    if (c.pan === '✕' || c.pan === '참고') continue;
+    const est = [...Object.keys(c.assumed || {}).filter(k => c.assumed[k]), ...(c.depAsm ? ['depAsm'] : []), ...(c.mgmtAsm ? ['mgmtAsm'] : []), ...(c.svc && !c.svc.real ? ['svc'] : [])]
+      .filter((k, i, a) => ASM_LABEL[k] && a.indexOf(k) === i);
+    const days = c.checked ? Math.floor((Date.parse(now) - Date.parse(c.checked)) / 864e5) : null;
+    const old = days == null || days > stale;
+    const key = old || est.some(k => MONEY_ASM.has(k));
+    if (est.length || old) out.push({ c, est, days, old, key, fav: fav.has(c.id) });
+  }
+  return out.sort((a, b) => b.fav - a.fav || b.key - a.key || b.old - a.old || b.est.length - a.est.length || a.c.name.localeCompare(b.c.name));
+}

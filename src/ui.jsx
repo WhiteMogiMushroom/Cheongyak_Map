@@ -33,7 +33,7 @@ export function SvcSwitch() {
 // '(+7.2)' 꼬리표
 export const SvcTag = ({ c, className }) => {
   const t = svcText(c);
-  return t ? <span className={cx('font-bold text-teal-600', className)}>({t})</span> : <span className={cx('font-semibold text-slate-400', className)}>(+?)</span>;
+  return t ? <span className={cx('font-bold text-teal-700', className)}>({t})</span> : <span className={cx('font-semibold text-slate-500', className)}>(+?)</span>;
 };
 
 // 아이콘: Figma에서 만든 SVG (src/icons.js)
@@ -158,12 +158,12 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       {sub && <div className="truncate text-[13px] text-slate-600">{sub}</div>}
     </div>);
   return (
-    <Card className={cx('cursor-pointer select-none transition active:scale-[.99] [-webkit-touch-callout:none]', dim && 'opacity-70')} onClick={onOpen} {...lp}>
+    <Card className={cx('cursor-pointer select-none transition active:scale-[.99] [-webkit-touch-callout:none]', dim && 'dim-card')} onClick={onOpen} {...lp}>
       {menu && <span onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}><QuickMenu c={c} fav={fav} onFav={onFav} onOpen={onOpen} compare={compare} onCompare={onCompare} onClose={() => setMenu(false)} /></span>}
       <div className="flex items-center gap-2">
         {compare !== undefined && <label onClick={e => e.stopPropagation()} className="-my-2 -ml-2 grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label="비교에 추가" /></label>}
         {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-extrabold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[12.5px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
-        <h3 className="min-w-0 flex-1 text-[16px] font-bold leading-snug tracking-tight break-keep line-clamp-2">{c.name}</h3>
+        <h3 className="min-w-0 flex-1 text-[16px] font-bold leading-snug tracking-tight break-keep line-clamp-2"><button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} className="text-left focus-visible:underline">{c.name}</button></h3>
         <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-my-2 -mr-2 grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-6" /></button>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -212,13 +212,13 @@ export function ComplexRow({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   const lp = useLongPress(() => setMenu(true));
   const dim = r.excluded || (r.hasPrice && !r.feasible), pa = c.assumed?.price || c.depAsm;
   return (
-    <div role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onOpen?.()} onClick={onOpen} {...lp}
-      className={cx('flex min-h-[52px] cursor-pointer select-none items-center gap-2 bg-white px-2 [-webkit-touch-callout:none] active:bg-slate-50', dim && 'opacity-70')}>
+    <div onClick={onOpen} {...lp}
+      className={cx('flex min-h-[52px] cursor-pointer select-none items-center gap-2 bg-white px-2 [-webkit-touch-callout:none] active:bg-slate-50', dim && 'dim-card')}>
       {menu && <span onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}><QuickMenu c={c} fav={fav} onFav={onFav} onOpen={onOpen} compare={compare} onCompare={onCompare} onClose={() => setMenu(false)} /></span>}
       {compare !== undefined && <label onClick={e => e.stopPropagation()} className="grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label={`${c.name} 비교에 넣기`} /></label>}
       <span className={cx('w-6 shrink-0 text-center font-extrabold', r.rank ? 'text-[15px] text-brand-600' : 'text-[11.5px] text-slate-500')}>{r.rank || (c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스')}</span>
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-[14.5px] leading-tight">{c.name}</b>
+        <button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} className="block max-w-full truncate text-left text-[14.5px] font-bold leading-tight focus-visible:underline">{c.name}</button>
         <span className="mt-0.5 flex items-center gap-1 overflow-hidden"><VerdictChip c={c} r={r} />{c.liveFrom && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11.5px] font-bold text-emerald-700">공고 확정</span>}</span>
       </span>
       <span className="shrink-0 text-right"><b className={cx('block text-[15px] font-extrabold text-brand-600', r.hasPrice && pa && 'asm rounded px-1')}>{r.hasPrice ? `${fmt1(r.monthly)}만` : '-'}</b><span className="block text-[11.5px] text-slate-500">월 주거비</span></span>
@@ -235,12 +235,19 @@ export function Leg({ l }) {
   const col = BUS[l[1]] || '#3D5BAB';
   return <Row color={col} dashed="dashed" icon={<Icon.bus className="size-4" />} tag={`${l[1]}버스`} title={`${l[3] === '@' ? '단지 앞' : l[3] + '역'} → ${l[4]}역`} sub={l[2]} min={l[5]} />;
 }
+// 노선 색 바탕 위 글자: 흰 글씨 대비가 4.5:1 안 되면 검은 글씨 (노선 색은 공식 색 그대로)
+export function inkOn(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#fff';
+  const L = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2];
+  return 1.05 / (lum + 0.05) >= 4.5 ? '#fff' : '#111827';
+}
 function Row({ color, dashed, icon, tag, title, sub, min }) {
   return (
     <li className="relative flex items-center gap-3 py-2 pl-7">
       <span className="absolute left-[11px] top-0 h-full" style={{ borderLeft: `4px ${dashed || 'solid'} ${color}` }} />
-      <span className="absolute left-0 flex size-[26px] items-center justify-center rounded-full text-white ring-2 ring-white" style={{ background: color }}>{icon}</span>
-      <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[12px] font-bold text-white" style={{ background: color }}>{tag}</span>
+      <span className="absolute left-0 flex size-[26px] items-center justify-center rounded-full ring-2 ring-white" style={{ background: color, color: inkOn(color) }}>{icon}</span>
+      <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[12px] font-bold" style={{ background: color, color: inkOn(color) }}>{tag}</span>
       <span className="min-w-0 flex-1 text-[14.5px]">{title}{sub && <span className="ml-1 text-[12.5px] text-slate-500">{sub}</span>}</span>
       <span className="text-sm font-bold">{min}분</span>
     </li>

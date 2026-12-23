@@ -26,6 +26,9 @@ function App({ shared0 }) {
   const init = (location.hash || '').slice(1);
   // 홈 화면 바로가기(manifest shortcuts): #todo = 홈의 할 일 카드, #alerts = 알림 창
   const [tab, setTab] = useState(TABS.some(t => t[0] === init) ? init : 'home');
+  // 탭은 처음 열 때 그린다 (앱을 열 때 안 보이는 탭까지 그리지 않게). 한 번 연 탭은 상태를 지키려고 계속 둔다
+  const [seen, setSeen] = useState(() => new Set([tab]));
+  useEffect(() => { if (!seen.has(tab)) setSeen(s => new Set([...s, tab])); }, [tab]);
   useEffect(() => {
     if (init !== 'todo' && init !== 'alerts') return;
     try { history.replaceState(null, '', '#home'); } catch { }
@@ -63,12 +66,13 @@ function App({ shared0 }) {
         <span className="flex items-center gap-1"><span className="text-[12.5px] text-slate-500">{TABS.find(t => t[0] === tab)[1]}</span><AlertsButton R={R} fav={fav} open={setOpenId} go={go} className="-mr-2" /></span>
       </header>
       <main className={cx('px-4 pb-28 pt-4 lg:mx-auto lg:px-8 lg:pb-12 lg:pt-6', tab === 'map' ? 'lg:max-w-none' : 'lg:max-w-6xl')}>
+        <h1 className="sr-only">청약맵 — 행복주택·공공임대 비교</h1>
         <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} open={setOpenId} /></div>
-        <div className={tab === 'map' ? '' : 'hidden'}><MapView R={R} selId={selId} setSelId={setSelId} detailProps={detailProps} active={tab === 'map'} /></div>
-        <div className={tab === 'list' ? '' : 'hidden'}><List R={R} fav={fav} cardProps={cardProps} cmp={cmp} toggleCmp={toggleCmp} /></div>
-        <div className={tab === 'plan' ? 'lg:max-w-3xl' : 'hidden'}><PlanPage R={R} open={setOpenId} /></div>
-        <div className={tab === 'cal' ? 'lg:max-w-4xl' : 'hidden'}><Calendar fav={fav} open={setOpenId} /></div>
-        <div className={tab === 'money' ? 'lg:max-w-3xl' : 'hidden'}><Money R={R} S={S} setS={setS} open={setOpenId} /></div>
+        <div className={tab === 'map' ? '' : 'hidden'}>{seen.has('map') && <MapView R={R} selId={selId} setSelId={setSelId} detailProps={detailProps} active={tab === 'map'} />}</div>
+        <div className={tab === 'list' ? '' : 'hidden'}>{seen.has('list') && <List R={R} fav={fav} cardProps={cardProps} cmp={cmp} toggleCmp={toggleCmp} />}</div>
+        <div className={tab === 'plan' ? 'lg:max-w-3xl' : 'hidden'}>{seen.has('plan') && <PlanPage R={R} open={setOpenId} />}</div>
+        <div className={tab === 'cal' ? 'lg:max-w-4xl' : 'hidden'}>{seen.has('cal') && <Calendar fav={fav} open={setOpenId} />}</div>
+        <div className={tab === 'money' ? 'lg:max-w-3xl' : 'hidden'}>{seen.has('money') && <Money R={R} S={S} setS={setS} open={setOpenId} />}</div>
       </main>
       {tab === 'list' && cmp.size >= 2 && <button onClick={() => setCmpOpen(true)} className="fixed bottom-24 right-4 z-40 rounded-full lg:bottom-8 lg:right-8 bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-600/30">{cmp.size}곳 비교하기</button>}
       {/* 휴대폰: 아래 탭 / 넓은 화면(lg 이상): 왼쪽 메뉴 */}

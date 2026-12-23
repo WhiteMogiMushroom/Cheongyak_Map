@@ -63,7 +63,7 @@ export function NewNotices({ open }) {
   if (!n) return null;
   const list = (n.items || []).filter(x => (x.rel || x.match?.length || x.fixRel) && ago(x.date || x.seen) <= 45).slice(0, 6);
   const src = n.sources || {};
-  const status = ['LH', 'SH'].map((k, i) => <span key={k}>{i ? ' · ' : ''}{k} {src[k]?.ok ? <Ico n="check" className="text-green-600" /> : src[k] ? <Ico n="close" className="text-red-500" /> : '-'}</span>);
+  const status = ['LH', 'SH'].map((k, i) => <span key={k}>{i ? ' · ' : ''}{k} {src[k]?.ok ? <Ico n="check" className="text-green-600" /> : src[k] ? <Ico n="close" className="text-red-600" /> : '-'}</span>);
   return (
     <Section title="새 공고" right={<span className="text-[12.5px] text-slate-500">자동 확인 {n.updated || '-'} · {status}</span>}>
       <Card className="!p-0">
@@ -118,7 +118,7 @@ export function MarketBox({ c }) {
   const cheaper = x.diff > 0, pct = Math.round(Math.abs(x.pct) * 100);
   return (
     <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
-      <div className="flex items-baseline justify-between"><b className="text-[14px]">주변 전월세 시세와 비교</b><span className={cx('text-[15px] font-extrabold', cheaper ? 'text-green-600' : 'text-red-500')}>{cheaper ? `${pct}% 저렴` : `${pct}% 비쌈`}</span></div>
+      <div className="flex items-baseline justify-between"><b className="text-[14px]">주변 전월세 시세와 비교</b><span className={cx('text-[15px] font-extrabold', cheaper ? 'text-green-600' : 'text-red-600')}>{cheaper ? `${pct}% 저렴` : `${pct}% 비쌈`}</span></div>
       <div className="mt-2 grid grid-cols-2 gap-1.5 text-center">
         <div className="rounded-xl bg-white py-2 ring-1 ring-slate-200"><div className="text-[12px] text-slate-600">이 단지 (월 환산)</div><div className={cx('text-[16px] font-extrabold', c.assumed?.price && 'asm mx-auto w-fit rounded px-1')}>{fmt1(x.own)}만</div></div>
         <div className="rounded-xl bg-white py-2 ring-1 ring-slate-200"><div className="text-[12px] text-slate-600">주변 중간값 ({x.s.n}건)</div><div className="text-[16px] font-extrabold">{fmt1(x.s.monthly)}만</div></div>

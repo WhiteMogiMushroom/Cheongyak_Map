@@ -38,14 +38,14 @@ export function AlertsButton({ R, fav, open, go, className }) {
   const close = () => { setOn(false); const s = new Set([...seen, ...items.map(x => x.key)]); setSeen(s); ls.set('alertseen', [...s].slice(-200)); };
   const act = x => {
     if (x.kind === 'pay') { pay.toggle(pay.now); return; }
-    if (x.kind === 'backup') { close(); go?.('money'); setTimeout(() => document.getElementById('backup')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); return; }
+    if (x.kind === 'backup') { close(); go?.('money'); setTimeout(() => document.getElementById('backup')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); return; }
     if (x.url && x.kind !== 'wait') { window.open(x.url, '_blank', 'noopener'); return; }
     if (x.id) { close(); open(x.id); }
   };
   return <>
-    <button ref={btn} type="button" onClick={show} aria-label={`알림 ${unread ? `${unread}개 새로 있음` : ''}`} className={cx('relative grid size-11 place-items-center rounded-full text-slate-600 hover:bg-slate-100', className)}>
-      <Icon.bell className="size-6" />
-      {unread > 0 && <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-[18px] text-white">{unread > 9 ? '9+' : unread}</span>}
+    <button ref={btn} type="button" onClick={show} className={cx('relative grid size-11 place-items-center rounded-full text-slate-600 hover:bg-slate-100', className)}>
+      <Icon.bell className="size-6" /><span className="sr-only">{unread ? `알림, 새 알림 ${unread}개` : '알림'}</span>
+      {unread > 0 && <span aria-hidden="true" className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-[18px] text-white">{unread > 9 ? '9+' : unread}</span>}
     </button>
     <Sheet open={on} onClose={close} title="알림">
       {items.length ? <ul className="divide-y divide-slate-100">{items.map(x =>

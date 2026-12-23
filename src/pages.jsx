@@ -24,11 +24,12 @@ import { TodoCard } from './todo.jsx';
 import { QuickChips, useQuick, qfPass } from './quick.jsx';
 import { AptCard, builtText, builtYear, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
-import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
+import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, STALE_DAYS, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
-import { MOVE_ITEMS, moveSum } from './calc.js';
+import { MOVE_ITEMS, moveSum, today } from './calc.js';
+import { checkList, ASM_LABEL, MONEY_ASM } from './todof.js';
 import { PAN_ICON } from './panicons.js';
-import { Card, Chip, ComplexCard, ComplexRow, useSwipe, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
+import { Card, Chip, Sheet, ComplexCard, ComplexRow, useSwipe, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
 
 // ---------- 상세 ----------
 const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['near', '주변'], ['info', '정보']];
@@ -249,7 +250,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
       <div className="lg:[&>*:first-child]:mt-0">
       <Section title="지금 순위 TOP 3" right={<button onClick={() => go('list')} className="hit text-[14px] font-semibold text-brand-600">전체 보기</button>}>
         {top.length ? <div className="space-y-2.5">{top.map(c => <ComplexCard key={c.id} {...cardProps(c)} />)}</div> :
-          <Card className="text-[14.5px] leading-relaxed text-slate-600">지금 조건(모아둔 돈 <b>{won(S.saved)}</b>, 월 추가 저축 상한 <b>{S.cap}만 원</b>)으로는 서울 후보가 모두 <b className="text-red-500">패스</b>예요. <button onClick={() => go('money')} className="font-bold text-brand-600">자금 탭</button>에서 모아둔 돈을 넣으면 다시 계산돼요.</Card>}
+          <Card className="text-[14.5px] leading-relaxed text-slate-600">지금 조건(모아둔 돈 <b>{won(S.saved)}</b>, 월 추가 저축 상한 <b>{S.cap}만 원</b>)으로는 서울 후보가 모두 <b className="text-red-600">패스</b>예요. <button onClick={() => go('money')} className="font-bold text-brand-600">자금 탭</button>에서 모아둔 돈을 넣으면 다시 계산돼요.</Card>}
       </Section>
       {top.length < 3 && near.length > 0 && <Section title="조금만 더 모으면 가능"><div className="space-y-2.5">{near.map(c => <ComplexCard key={c.id} {...cardProps(c)} />)}</div></Section>}
       {backup > 0 && <p className="mt-3 px-1 text-[13.5px] text-slate-600">후순위인 창릉 {backup}곳은 지금 조건으로도 가능해요.</p>}
@@ -270,7 +271,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
           <AsmLegend />
           <p className="flex flex-wrap items-center gap-1">판정 <PanBadge pan="◎" size="sm" /> <PanBadge pan="○" size="sm" /> <PanBadge pan="△" size="sm" /> <PanBadge pan="후순위" size="sm" /> (후순위 = 창릉, 철도 개통 확인 후)</p>
           <p>위치 기준(<Ico n="star" className="text-amber-400" /> 기준 직장): 36㎡ 역 도보 8분·40분 / 44㎡ 12분·50분 / 55㎡ 16분·60분. 직장은 자금 탭에서 검색해 바꿀 수 있어요.</p>
-          <p>순위는 판정 → 기준 충족 → 월 주거비 순이에요. 월 추가 저축이 상한을 넘으면 <b className="text-red-500">패스</b>로 순위에서 빠져요.</p>
+          <p>순위는 판정 → 기준 충족 → 월 주거비 순이에요. 월 추가 저축이 상한을 넘으면 <b className="text-red-600">패스</b>로 순위에서 빠져요.</p>
           <p>일정·시간·좌표는 추정이에요. 입력한 금액과 메모는 이 기기에만 저장돼요.</p>
         </Card>
       </details>
@@ -306,7 +307,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
         <QuickChips q={q} />
         <div className="flex items-center gap-1.5">
           <button onClick={() => setMore(v => !v)} aria-expanded={more} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', more || nMore ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}>판정·면적·가능{nMore ? ` ${nMore}` : ''} <Ico n={more ? 'chevUp' : 'chevDown'} /></button>
-          <button onClick={() => set('fav', !F.fav)} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
+          <button onClick={() => set('fav', !F.fav)} aria-label="관심 단지만" aria-pressed={F.fav} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
           <button onClick={() => setCompact(!compact)} aria-pressed={compact} aria-label={compact ? '카드로 보기' : '간단히 보기'} title={compact ? '카드로 보기' : '간단히 보기'} className={cx('grid min-h-[44px] shrink-0 place-items-center rounded-full px-3 ring-1', compact ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}><Icon.list className="size-5" /></button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} aria-label="정렬" className="ml-auto min-h-[44px] min-w-0 max-w-[48%] shrink truncate rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option>
@@ -318,7 +319,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           <Seg items={['전체', '36~43㎡', '44~54㎡', '55㎡ 이상', '공공임대']} value={F.group} onChange={v => set('group', v)} />
         </div>}
         <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교 · 길게 누르면 빠른 메뉴</span>{F.fav && list.length > 0 && <ShareButton ids={list.map(c => c.id)} memo={ls.get('memo', {})} label="★ 보내기" className="!py-1 !text-[12.5px]" />}<SvcSwitch /></div>
-        <div className="flex justify-end px-1"><AsmLegend /></div>
+        <div className="flex items-center justify-end gap-3 px-1"><AsmLegend /><CheckSheet fav={fav} open={id => cardProps(COMPLEXES.find(c => c.id === id)).onOpen()} /></div>
       </div>
       {compact && list.length > 0 && <div className="mt-1 divide-y divide-slate-100 overflow-hidden rounded-2xl ring-1 ring-slate-200/70 lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-px lg:bg-slate-200/70">{list.map(c => <ComplexRow key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}</div>}
       <div className={cx('mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3', compact && list.length > 0 && 'hidden')}>{!compact && list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
@@ -354,6 +355,7 @@ export function Compare({ ids, R, memo = {} }) {
     ['총 보증금', c => R[c.id].hasPrice ? won(c.dep) : '-', c => c.assumed?.price || c.depAsm, c => R[c.id].hasPrice ? c.dep : null],
     ['입주 시기', c => ym(c.movein), c => !live(c), c => +c.movein.replace(/-/g, '')],
     ['월 주거비', c => R[c.id].hasPrice ? fmt1(R[c.id].monthly) + '만' : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly : null],
+    ['금리 +1%p 때', c => R[c.id].hasPrice ? `${fmt1(R[c.id].monthly + R[c.id].loanAmt / 1200)}만 (+${fmt1(R[c.id].loanAmt / 1200)})` : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly + R[c.id].loanAmt / 1200 : null],
     ...(ids.some(id => visitAvg(visits[id]) != null) ? [['임장 점수', c => visitText(visits[c.id]) ?? '안 가 봄', () => false, c => visitAvg(visits[c.id]) != null ? -visitAvg(visits[c.id]) : null]] : []),
     ...(curMonthly(S.cur) != null ? [['지금 집 대비', c => R[c.id].hasPrice ? vsText(vsNow(R[c.id].monthly, S.cur)) : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly : null]] : []),
   ];
@@ -426,7 +428,7 @@ export function Calendar({ fav, open }) {
         <div className="grid grid-cols-7 gap-1 text-center">
           {'일월화수목금토'.split('').map((d, i) => <div key={d} className={cx('pb-1 text-[12px] font-semibold', i === 0 ? 'text-red-400' : 'text-slate-500')}>{d}</div>)}
           {days.map(d => { const es = ev.filter(e => e.d === ds(d)); const today = d.toDateString() === now.toDateString();
-            return <div key={ds(d)} className={cx('flex h-12 flex-col items-center rounded-xl pt-1.5 text-[14px]', d.getMonth() !== m && 'text-slate-300', today && 'bg-brand-600 font-bold text-white')}>
+            return <div key={ds(d)} className={cx('flex h-12 flex-col items-center rounded-xl pt-1.5 text-[14px]', d.getMonth() !== m && 'text-slate-500 font-normal', today && 'bg-brand-600 font-bold text-white')}>
               {d.getDate()}<div className="mt-1 flex gap-0.5">{[...new Set(es.map(e => e.k))].map(k => <span key={k} className={cx('size-1.5 rounded-full', DOT[k])} />)}</div></div>; })}
         </div>
         <div className="mt-3 flex justify-center gap-4 text-[13px] text-slate-600">{[['apply', '청약'], ['contract', '계약'], ['movein', '입주']].map(([k, t]) => <span key={k} className="flex items-center gap-1"><span className={cx('size-2 rounded-full', DOT[k])} />{t}</span>)}<span>· 날짜는 추정</span></div>
@@ -512,7 +514,7 @@ export function Money({ R, S, setS, open }) {
           <Num k="okLim" label="월 주거비 적정 상한" step={5} unit="만원" /><Num k="maxLim" label="월 주거비 허용 상한" step={5} unit="만원" />
           <button onClick={() => setS({ ...DEFAULTS })} className="hit mt-1 rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-slate-200">기본값으로</button>
         </details>
-        <div className="mt-3"><p className="text-[13px] leading-relaxed text-slate-600">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (입주 때 금액엔 위 가구·이사 비용 포함). 상한을 넘으면 <b className="text-red-500">패스</b>.</p>
+        <div className="mt-3"><p className="text-[13px] leading-relaxed text-slate-600">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (입주 때 금액엔 위 가구·이사 비용 포함). 상한을 넘으면 <b className="text-red-600">패스</b>.</p>
           <Ref refs={[['SH 계약금 20%·잔금 80%', SOURCES[1].u], ['LH 계약금 5%', SOURCES[0].u], ['버팀목 80%·한도', SOURCES[2].u]]} /></div>
       </Card>
       <SaveLog R={R} S={S} setS={setS} list={live} />
@@ -634,4 +636,30 @@ function MoveCost({ S, setS }) {
           <span className="mt-0.5 flex items-center gap-1"><input type="number" inputMode="numeric" min={0} step={10} value={it[k] || ''} placeholder="0" onChange={e => set(k, e.target.value)} className="min-h-[44px] w-full min-w-0 rounded-lg bg-white px-2 text-right text-[15px] ring-1 ring-slate-200" /><span className="shrink-0 whitespace-nowrap text-[12.5px]">만</span></span></label>)}</div>
       <p className="pb-2 text-[12.5px] text-slate-500">값을 넣으면 합계가 위 '가구·이사 비용'에 바로 들어가요. 위 막대를 다시 움직이면 항목 합계 대신 그 값을 써요.</p>
     </details>);
+}
+
+// 확인이 필요한 값 모아보기: 추정 항목·오래된 확인일을 단지별로 (관심 단지 먼저)
+function CheckSheet({ fav, open }) {
+  const [on, setOn] = useState(false);
+  const L = useMemo(() => checkList(COMPLEXES, today(), fav, STALE_DAYS), [fav]);
+  const [all, setAll] = useState(false);
+  const nKey = L.filter(x => x.key).length, shown = all ? L : L.filter(x => x.key || x.fav);
+  if (!L.length) return null;
+  return <>
+    <button type="button" onClick={() => setOn(true)} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">{nKey ? `돈 계산 추정 ${nKey}곳` : '추정 값 모아보기'}</button>
+    <Sheet open={on} onClose={() => setOn(false)} title="확인이 필요한 값">
+      <p className="text-[13px] text-slate-600">공고문으로 아직 확인 못 한 값과, 확인한 지 {STALE_DAYS}일 넘은 단지예요. 기본은 월 주거비·필요 현금에 바로 들어가는 추정(임대조건·보증금·관리비)이 있는 단지와 관심 단지만 보여요.</p>
+      <div role="tablist" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">{[[false, `돈 계산 · 관심 ${L.filter(x => x.key || x.fav).length}`], [true, `전체 ${L.length}`]].map(([v, t]) =>
+        <button key={t} type="button" role="tab" aria-selected={all === v} onClick={() => setAll(v)} className={cx('min-h-[40px] rounded-lg text-[13.5px] font-semibold', all === v ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}>{t}</button>)}</div>
+      <ul className="mt-2 divide-y divide-slate-100">{shown.map(x =>
+        <li key={x.c.id}><button type="button" onClick={() => { setOn(false); open(x.c.id); }} className="flex w-full items-start gap-2 py-2.5 text-left">
+          <span className="min-w-0 flex-1"><b className="block text-[14.5px] leading-snug">{x.fav && <Icon.star className="mr-0.5 inline size-4 align-[-2px] text-amber-400" />}{x.c.name}</b>
+            <span className="mt-1 flex flex-wrap gap-1">
+              {x.old && <span className="rounded-full bg-red-50 px-2 py-0.5 text-[12px] font-semibold text-red-600">{x.days == null ? '확인일 없음' : `확인 ${x.days}일 지남`}</span>}
+              {x.est.map(k => <span key={k} className={cx('rounded-full px-2 py-0.5 text-[12px] text-amber-800', MONEY_ASM.has(k) ? 'bg-asm font-bold ring-1 ring-asm-line' : 'bg-slate-100 font-semibold text-slate-600')}>{ASM_LABEL[k]} 추정</span>)}
+            </span></span>
+          <Ico n="chev" className="mt-1 text-slate-300" />
+        </button></li>)}</ul>
+    </Sheet>
+  </>;
 }

@@ -68,7 +68,7 @@ export function PlacesCard() {
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="회사 주소, 건물, 역 이름" className="min-w-0 flex-1 rounded-xl bg-slate-50 px-3 py-2.5 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         <button disabled={busy} className="shrink-0 rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white disabled:opacity-50">{busy ? '찾는 중' : '검색'}</button>
       </form>
-      {err && <p className="mt-2 text-[13.5px] text-red-500">{err}</p>}
+      {err && <p className="mt-2 text-[13.5px] text-red-600">{err}</p>}
       {res?.length > 0 && <ul className="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl ring-1 ring-slate-200">{res.map((x, i) =>
         <li key={i}><button onClick={() => add(x)} className="flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-slate-50">
           <Icon.map className="size-4 shrink-0 text-brand-600" /><span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold">{x.name}</span><span className="block truncate text-[12.5px] text-slate-500">{x.addr}</span></span><span className="text-[13px] font-bold text-brand-600">추가</span></button></li>)}</ul>}
@@ -81,7 +81,7 @@ export function PlacesCard() {
           <ol className="list-decimal space-y-0.5 pl-4"><li>ODsay LAB 가입 → 애플리케이션 등록</li><li>플랫폼 <b>Web</b>, URI에 <code className="rounded bg-white px-1">{location.origin}</code> 등록</li><li>발급된 키를 아래에 붙여넣기</li></ol>
           <input defaultValue={key} key={key} onBlur={e => setKey(e.target.value.trim())} placeholder="ODsay API 키" className="w-full rounded-lg bg-white px-3 py-2 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
           {status.running && <p className="font-semibold text-brand-600">경로 불러오는 중 {status.done}/{status.total}</p>}
-          {status.error && <p className="text-red-500">오류: {status.error} (키·등록 URI를 확인하세요)</p>}
+          {status.error && <p className="text-red-600">오류: {status.error} (키·등록 URI를 확인하세요)</p>}
           {key && !status.running && <div className="flex gap-1.5"><button onClick={() => run(false)} className="rounded-lg bg-white px-3 py-1.5 font-semibold ring-1 ring-slate-200">빠진 경로 불러오기</button><button onClick={() => { clearCache(); setTimeout(() => run(true), 0); }} className="rounded-lg bg-white px-3 py-1.5 font-semibold ring-1 ring-slate-200">전부 새로</button></div>}
           <p className="text-[12.5px] text-slate-500">단지 {COMPLEXES.filter(c => c.lat && c.pan !== '✕').length}곳 × 역 {places.reduce((a, p) => a + membersOf(p).length, 0)}곳 = 약 {COMPLEXES.filter(c => c.lat && c.pan !== '✕').length * places.reduce((a, p) => a + membersOf(p).length, 0)}회 호출. 한 번 불러온 경로는 이 기기에 저장돼서 다시 호출하지 않아요.</p>
         </div>
@@ -137,9 +137,9 @@ export function CommuteSection({ c, r }) {
       <div className={cx('mt-2 grid gap-1.5', places.length === 1 ? 'grid-cols-1' : places.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
         {places.map(x => { const on = x.id === p.id, src = r.timeSrc[x.id], v = r.via?.[x.id]; return (
           <button key={x.id} onClick={() => { setPid(x.id); setMid(null); setOi(0); setFuture(false); }} className={cx('rounded-xl px-2.5 py-2 text-left ring-1 transition', on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-slate-200')}>
-            <div className={cx('truncate text-[12px]', on ? 'text-white/80' : 'text-slate-600')}>{x.main && <Ico n="star" className="mr-0.5 text-amber-400" />}{x.name}</div>
+            <div className={cx('truncate text-[12px]', on ? 'text-white' : 'text-slate-600')}>{x.main && <Ico n="star" className="mr-0.5 text-amber-400" />}{x.name}</div>
             <div className="text-base font-bold"><span className={cx('rounded', src === 'est' && !on && 'asm px-1')}>{r.times[x.id] ?? '-'}분</span>{src === 'est' && <span className="ml-1 text-[11.5px] font-medium opacity-70">추정</span>}</div>
-            {x.members && v && <div className={cx('truncate text-[12px]', on ? 'text-white/80' : 'text-slate-600')}>→ {v.name}</div>}</button>); })}
+            {x.members && v && <div className={cx('truncate text-[12px]', on ? 'text-white' : 'text-slate-600')}>→ {v.name}</div>}</button>); })}
       </div>
       {mem.length > 1 && <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]">
         <span className="text-slate-600">역별</span>
@@ -171,7 +171,7 @@ export function CommuteSection({ c, r }) {
       {!opts?.length && !manual && c.lat && <div className="asm mt-3 rounded-2xl px-3.5 py-3 text-[14px] text-slate-700">{m.name}까지 직선거리 기준 약 <b>{estimateMin([c.lat, c.lng], [m.lat, m.lng])}분</b> 추정이에요.</div>}
       {!opts?.length && key && <div className="mt-2 flex items-center gap-2 text-[13.5px]">
         <button onClick={load} disabled={loading} className="rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{loading ? '불러오는 중' : '최단·최적·대안 경로 불러오기'}</button>
-        {err && <span className="text-red-500">{err}</span>}
+        {err && <span className="text-red-600">{err}</span>}
       </div>}
       {links && <div className="mt-2 grid grid-cols-2 gap-1.5">
         <a href={links.kakao} target="_blank" rel="noopener" className="rounded-xl bg-[#FEE500] py-2.5 text-center text-[14.5px] font-bold text-[#191919]">카카오맵 길찾기</a>

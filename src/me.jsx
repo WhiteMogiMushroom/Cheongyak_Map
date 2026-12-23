@@ -154,7 +154,7 @@ export function KidScenario() {
           <div className="rounded-xl bg-slate-50 px-3 py-2"><div className="text-[12px] text-slate-600">지금 버팀목</div><div className="mt-0.5 text-[13.5px]">{d.loanNow.text}</div></div>
           <div className="rounded-xl bg-green-50 px-3 py-2"><div className="text-[12px] text-green-700">아이 생긴 뒤</div><div className="asm mt-0.5 rounded px-1 text-[13.5px]">{d.loanKid.text}</div></div>
         </div>
-        {d.rows.length ? <ul className="space-y-1">{d.rows.map(x => <li key={x.c.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5"><span className="min-w-0 truncate">{x.c.name}</span><span className="shrink-0 font-semibold">{t(x.before)} → <span className={x.after ? 'text-green-600' : 'text-red-500'}>{t(x.after)}</span></span></li>)}</ul>
+        {d.rows.length ? <ul className="space-y-1">{d.rows.map(x => <li key={x.c.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5"><span className="min-w-0 truncate">{x.c.name}</span><span className="shrink-0 font-semibold">{t(x.before)} → <span className={x.after ? 'text-green-600' : 'text-red-600'}>{t(x.after)}</span></span></li>)}</ul>
           : <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600">자격 판정이 달라지는 단지는 없어요.</p>}
         <ul className="list-disc space-y-0.5 pl-4 text-[13px] text-slate-600">
           <li>3인 이상 가구는 소득 상한이 3인 기준으로 올라가요. 행복주택 맞벌이 3인 완화 금액은 아직 확인하지 못해 보수적으로 계산했어요.</li>
@@ -316,7 +316,7 @@ export function PlanPage({ R, open }) {
       </div>
 
       <div className="mt-3 flex gap-1.5">
-        <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+        <select aria-label="계획에 넣을 단지 고르기" value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
           <option value="">단지 골라서 예약 추가…</option>
           {cand.map(c => <option key={c.id} value={c.id}>{c.pan} {c.name} · 접수 {c.apply}</option>)}
         </select>

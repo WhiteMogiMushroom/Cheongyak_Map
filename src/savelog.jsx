@@ -79,7 +79,7 @@ export function SaveLog({ R, S, setS, list }) {
       {series.length > 0 && <details className="mt-2"><summary className="flex min-h-[44px] cursor-pointer items-center text-[13.5px] font-semibold text-slate-600">기록 {series.length}개 보기·지우기</summary>
         <table className="w-full text-[14px]"><tbody>{[...series].reverse().map(([m, v], i, a) => { const prev = a[i + 1]?.[1];
           return <tr key={m} className="border-t border-slate-100"><td className="py-1">{m.replace('-', '년 ')}월</td><td className="text-right font-semibold">{won(v)}</td>
-            <td className={cx('w-16 text-right text-[12.5px]', prev == null ? 'text-slate-400' : v >= prev ? 'text-green-600' : 'text-red-500')}>{prev == null ? '' : `${v >= prev ? '+' : ''}${fmt(v - prev)}만`}</td>
+            <td className={cx('w-16 text-right text-[12.5px]', prev == null ? 'text-slate-400' : v >= prev ? 'text-green-600' : 'text-red-600')}>{prev == null ? '' : `${v >= prev ? '+' : ''}${fmt(v - prev)}만`}</td>
             <td className="w-11 text-right"><button type="button" onClick={() => del(m)} aria-label={`${m} 기록 지우기`} className="size-11 text-slate-400">✕</button></td></tr>; })}</tbody></table>
       </details>}
       <p className="mt-1.5 text-[12px] text-slate-500">가장 최근 달을 기록하면 위 '지금 모아둔 돈'도 같이 바뀌어요.</p>

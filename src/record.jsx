@@ -112,7 +112,7 @@ export function RecordList({ open }) {
           <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[12px] text-slate-600">{k}</div><div className={cx('text-[18px] font-extrabold', cls)}>{v}</div></div>)}
       </div>}
       <div className="mt-3 flex gap-1.5">
-        <select id="rec-pick" value={pick} onChange={e => setPick(e.target.value)} className="min-h-[44px] min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+        <select id="rec-pick" aria-label="기록할 단지 고르기" value={pick} onChange={e => setPick(e.target.value)} className="min-h-[44px] min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
           <option value="">신청한 단지 고르기…</option>
           {COMPLEXES.filter(c => c.pan !== '참고').map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
