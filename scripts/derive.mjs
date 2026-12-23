@@ -17,6 +17,7 @@ export function namesFromTitle(t) {
   const head = s.slice(0, m.index).replace(/\d{4}년|\d+차|입주자|예비|추가|모집|공고/g, ' ').trim();
   if (!head) return [];
   const parts = head.split(/[,·、]/).map(x => x.trim().replace(/^LH\s*/, '').trim()).filter(x => x.length >= 2);
+  if (!parts.length) return [];                                // 이름 조각이 없는 제목 (예: "LH 행복주택…")
   const region = (parts[0].match(/^(서울|고양|경기)/) || [])[1];
   return parts.map(p => ({ name: p, region: region || null, kind: m[0] }));
 }
