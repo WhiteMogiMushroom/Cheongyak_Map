@@ -1,5 +1,6 @@
 import { COMPLEXES } from './data.js';
 import { daysUntil } from './calc.js';
+import { progOf } from './elig.js';
 
 // 관심(★) 단지 → 없으면 순위 안 단지·최우선(◎)
 export function targetsOf(R, fav) {
@@ -122,4 +123,34 @@ export function checkList(complexes, now, fav = new Set(), stale = 90) {
     if (est.length || old) out.push({ c, est, days, old, key, fav: fav.has(c.id) });
   }
   return out.sort((a, b) => b.fav - a.fav || b.key - a.key || b.old - a.old || b.est.length - a.est.length || a.c.name.localeCompare(b.c.name));
+}
+
+// ---------- 홈 꾸미기 ----------
+// 카드 묶음 둘 (PC에서 왼쪽·오른쪽 칸). 저장값 {order:[key], hide:[key]} 에 없는 새 카드는 기본 자리 끝에 붙인다
+export const HOME_CARDS = { left: [['wait', '예비번호 새 소식'], ['todo', '다음 할 일'], ['news', '새 공고']], right: [['top', '순위 TOP 3'], ['cash', '필요 현금 준비'], ['cand', '후보 제안']] };
+export function homeLayout(saved = {}) {
+  const hide = new Set(saved.hide || []), order = saved.order || [];
+  const pick = g => {
+    const keys = HOME_CARDS[g].map(x => x[0]);
+    return [...order.filter(k => keys.includes(k)), ...keys.filter(k => !order.includes(k))].map(k => ({ k, t: HOME_CARDS[g].find(x => x[0] === k)[1], hidden: hide.has(k) }));
+  };
+  return { left: pick('left'), right: pick('right') };
+}
+// 한 칸 위(-1)·아래(+1)로. 같은 묶음 안에서만 움직인다
+export function homeMove(saved = {}, key, d) {
+  const L = homeLayout(saved), g = L.left.some(x => x.k === key) ? 'left' : 'right';
+  const keys = L[g].map(x => x.k), i = keys.indexOf(key), j = i + d;
+  if (i < 0 || j < 0 || j >= keys.length) return saved;
+  [keys[i], keys[j]] = [keys[j], keys[i]];
+  const other = L[g === 'left' ? 'right' : 'left'].map(x => x.k);
+  return { ...saved, order: g === 'left' ? [...keys, ...other] : [...other, ...keys] };
+}
+export const homeToggle = (saved = {}, key) => { const h = new Set(saved.hide || []); h.has(key) ? h.delete(key) : h.add(key); return { ...saved, hide: [...h] }; };
+
+// ---------- 같은 공고(회차) 단지 ----------
+// 같은 공급처 · 같은 접수일 · 같은 제도 = 한 공고로 본다 (접수일이 추정이면 묶음도 추정)
+export function sameRound(c, list = COMPLEXES) {
+  if (!c?.apply || c.pan === '✕' || c.pan === '참고') return [];
+  const p = progOf(c);
+  return list.filter(x => x.pan !== '✕' && x.pan !== '참고' && x.sup === c.sup && x.apply === c.apply && progOf(x) === p);
 }

@@ -7,7 +7,7 @@ import { MapView } from './map.jsx';
 import { Icon, Sheet, cx } from './ui.jsx';
 import { RouteCtx, useRouteState } from './commute.jsx';
 import { MeCtx, useMeState, PlanPage } from './me.jsx';
-import { LiveCtx, useLiveState } from './live.jsx';
+import { LiveCtx, useLiveState, NetBanner } from './live.jsx';
 import { applyShareHash } from './backup.jsx';
 import { SettingsCtx } from './prefs.js';
 import { SharedSheet } from './sharex.jsx';
@@ -40,6 +40,8 @@ function App({ shared0 }) {
   const [cmp, setCmp] = useState(new Set());
   const [openId, setOpenId] = useState(null);
   const [cmpOpen, setCmpOpen] = useState(false);
+  // 같은 공고 단지 창 등에서 비교 열기
+  useEffect(() => { const f = e => { setOpenId(null); setCmp(new Set(e.detail)); setCmpOpen(true); }; addEventListener('cy-compare', f); return () => removeEventListener('cy-compare', f); }, []);
   const [selId, setSelId] = useState(null);
   const RS = useRouteState();
   const ME = useMeState();
@@ -53,7 +55,7 @@ function App({ shared0 }) {
   const go = useCallback(t => { setTab(t); scrollTo(0, 0); try { history.replaceState(null, '', '#' + t); } catch { } }, []);
 
   const cardProps = c => ({ c, r: R[c.id], fav: fav.has(c.id), onFav: () => toggleFav(c.id), onOpen: () => setOpenId(c.id) });
-  const detailProps = c => ({ fav: fav.has(c.id), onFav: () => toggleFav(c.id), memo: memo[c.id], setMemo: t => setMemo(c.id, t), onMap: () => { setOpenId(null); go('map'); setSelId(c.id); } });
+  const detailProps = c => ({ R, fav: fav.has(c.id), onFav: () => toggleFav(c.id), memo: memo[c.id], setMemo: t => setMemo(c.id, t), onMap: () => { setOpenId(null); go('map'); setSelId(c.id); } });
   const opened = COMPLEXES.find(c => c.id === openId);
 
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }, []);
@@ -67,6 +69,7 @@ function App({ shared0 }) {
       </header>
       <main className={cx('px-4 pb-28 pt-4 lg:mx-auto lg:px-8 lg:pb-12 lg:pt-6', tab === 'map' ? 'lg:max-w-none' : 'lg:max-w-6xl')}>
         <h1 className="sr-only">청약맵 — 행복주택·공공임대 비교</h1>
+        <div className="-mt-3 lg:-mt-3"><NetBanner /></div>
         <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} open={setOpenId} /></div>
         <div className={tab === 'map' ? '' : 'hidden'}>{seen.has('map') && <MapView R={R} selId={selId} setSelId={setSelId} detailProps={detailProps} active={tab === 'map'} />}</div>
         <div className={tab === 'list' ? '' : 'hidden'}>{seen.has('list') && <List R={R} fav={fav} cardProps={cardProps} cmp={cmp} toggleCmp={toggleCmp} />}</div>

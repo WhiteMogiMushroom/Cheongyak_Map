@@ -10,18 +10,42 @@ import { applyWait } from './waitflow.js';
 import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
 
-export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0 });
+export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0, failed: [], reload: () => { } });
 export const useLive = () => useContext(LiveCtx);
+// failed: 네트워크 오류로 못 받은 자료 (파일이 없는 404 는 '없음'으로 보고 조용히 숨김). reload() 로 다시 시도
 export function useLiveState() {
-  const [d, setD] = useState({ notices: null, market: null, candidates: null, ver: 0 });
+  const [d, setD] = useState({ notices: null, market: null, candidates: null, ver: 0, failed: [] });
+  const [tick, setTick] = useState(0);
   useEffect(() => {
-    fetch('data/wait.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-      .then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
+    const get = k => fetch(`data/${k}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+      .then(v => { setD(s => ({ ...s, failed: s.failed.filter(x => x !== k) })); return v; })
+      .catch(() => { setD(s => ({ ...s, failed: s.failed.includes(k) ? s.failed : [...s.failed, k] })); return null; });
+    get('wait').then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
-      fetch(`data/${k}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-        .then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
+      get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
+  }, [tick]);
+  return { ...d, reload: () => setTick(t => t + 1) };
+}
+
+// 오프라인 · 자료를 못 받았을 때 맨 위 띠
+const LIVE_NAME = { notices: '공고', market: '시세', candidates: '후보 단지', wait: '예비번호' };
+export function NetBanner() {
+  const { failed, reload, notices } = useLive();
+  const [on, setOn] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
+  useEffect(() => {
+    const up = () => { setOn(true); reload(); }, down = () => setOn(false);
+    addEventListener('online', up); addEventListener('offline', down);
+    return () => { removeEventListener('online', up); removeEventListener('offline', down); };
   }, []);
-  return d;
+  if (on && !failed.length) return null;
+  return (
+    <div role="status" className="mt-3 flex items-center gap-2.5 rounded-2xl bg-slate-800 px-4 py-2.5 text-[13.5px] text-white">
+      <Ico n="warning" className="size-5 shrink-0 text-amber-300" />
+      <span className="min-w-0 flex-1 leading-snug">{!on
+        ? <>오프라인이에요. 저장해 둔 화면으로 보여요{notices?.updated ? ` · 마지막 공고 확인 ${notices.updated}` : ''}.</>
+        : <>{failed.map(k => LIVE_NAME[k] || k).join('·')} 자료를 못 불러왔어요. 인터넷 연결을 확인해 주세요.</>}</span>
+      {on && <button type="button" onClick={reload} className="min-h-[40px] shrink-0 rounded-full bg-white px-3 text-[13px] font-bold text-slate-900">다시 불러오기</button>}
+    </div>);
 }
 
 const ago = ds => -daysUntil(ds);

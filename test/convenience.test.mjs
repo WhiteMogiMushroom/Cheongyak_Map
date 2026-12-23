@@ -256,3 +256,47 @@ test('노선 색 위 글자색: 대비 4.5:1', async () => {
   assert.equal(fn('#9ca3af'), '#111827'); assert.equal(fn('#cd7c2f'), '#111827');
   assert.equal(fn('#0052a4'), '#fff'); assert.equal(fn('bad'), '#fff');
 });
+
+test('홈 꾸미기: 순서·숨기기·새 카드', async () => {
+  const { homeLayout, homeMove, homeToggle } = await import('../src/todof.js');
+  assert.deepEqual(homeLayout().left.map(x => x.k), ['wait', 'todo', 'news']);
+  let s = homeMove({}, 'news', -1);
+  assert.deepEqual(homeLayout(s).left.map(x => x.k), ['wait', 'news', 'todo']);
+  s = homeMove(s, 'top', 1); assert.deepEqual(homeLayout(s).right.map(x => x.k), ['cash', 'top', 'cand']);
+  assert.deepEqual(homeLayout(s).left.map(x => x.k), ['wait', 'news', 'todo']);
+  assert.equal(homeMove(s, 'wait', -1), s);
+  s = homeToggle(s, 'cash'); assert.equal(homeLayout(s).right[0].hidden, true);
+  s = homeToggle(s, 'cash'); assert.equal(homeLayout(s).right[0].hidden, false);
+  assert.deepEqual(homeLayout({ order: ['todo'] }).left.map(x => x.k), ['todo', 'wait', 'news']);
+});
+
+test('같은 공고 단지: 공급처·접수일·제도가 같을 때', async () => {
+  const { sameRound } = await import('../src/todof.js');
+  const L = [
+    { id: 'a', sup: 'SH', apply: '2027-06-15', type: 'SH 행복주택' }, { id: 'b', sup: 'SH', apply: '2027-06-15', type: 'SH 행복주택' },
+    { id: 'c', sup: 'LH', apply: '2027-06-15', type: 'LH 행복주택' }, { id: 'd', sup: 'SH', apply: '2027-03-15', type: 'SH 행복주택' },
+    { id: 'e', sup: 'SH', apply: '2027-06-15', type: 'SH 행복주택', pan: '✕' },
+  ];
+  assert.deepEqual(sameRound(L[0], L).map(x => x.id), ['a', 'b']);
+  assert.deepEqual(sameRound(L[4], L), []);
+});
+
+test('인쇄용 요약: 추정 표시 · 글자 이스케이프', async () => {
+  const { printHtml } = await import('../src/print.js');
+  const c = { id: 'a', name: '<테스트>', area: '서울 은평', type: 'SH 행복주택', pan: '○', size: 44, dep: 23000, apply: '2027-06-15', movein: '2028-03-01', assumed: { price: true } };
+  const h = printHtml([c], { a: { hasPrice: true, monthly: 61.24, cashTotal: 6200, mainName: '공덕역', mainTime: 33 } }, { verdict: () => '당첨 보통', saved: 5000 });
+  assert.match(h, /&lt;테스트&gt;/); assert.doesNotMatch(h, /<테스트>/);
+  assert.match(h, /2억 3,000만<sup>\*<\/sup>/); assert.match(h, /61\.2만<sup>\*<\/sup>/);
+  assert.match(h, /공덕 33분/); assert.match(h, /2027-06-15<sup>\*<\/sup>/); assert.match(h, /모아 둔 돈 5,000만/);
+});
+
+test('입주 뒤 재계약 일정: 2년마다 · 최장 거주', async () => {
+  const { renewSteps } = await import('../src/flow.js');
+  const c = { movein: '2028-03-01' }, t = { base: 10, kid: 14 };
+  const a = renewSteps(c, t, false);
+  assert.deepEqual(a.filter(x => /^renew-\d/.test(x.k)).map(x => x.d), ['2030-03-01', '2032-03-01', '2034-03-01', '2036-03-01']);
+  assert.equal(a.find(x => x.k === 'renew-prep-2').d, '2029-12-31');
+  assert.deepEqual(a.at(-1), { d: '2038-03-01', k: 'tenure-end', t: '최장 거주 10년 끝', sub: '자녀가 있으면 14년까지 (공고 확인)', est: true });
+  assert.equal(renewSteps(c, t, true).at(-1).d, '2042-03-01');
+  assert.deepEqual(renewSteps(c, null), []);
+});

@@ -39,6 +39,19 @@ export function winSteps(c, r) {
   ];
   return s.sort((a, b) => a.d.localeCompare(b.d));
 }
+// 입주 뒤: 2년마다 재계약 (그때 세대 전원 소득·자산 다시 조회) → 최장 거주 끝. tenure = tenureOf(c), kid = 자녀 있음
+// 할증률·재계약 횟수 제한은 법령 원문으로 확인 못 해 숫자는 넣지 않는다 (공고문·관리기관 확인)
+const addYears = (ds, n) => { const d = new Date(ds + 'T00:00:00Z'); d.setUTCFullYear(d.getUTCFullYear() + n); return d.toISOString().slice(0, 10); };
+export function renewSteps(c, tenure, kid = false) {
+  if (!c?.movein || !tenure) return [];
+  const max = kid ? tenure.kid : tenure.base, out = [];
+  for (let y = 2; y < max; y += 2) {
+    out.push({ d: addDays(addYears(c.movein, y), -60), k: `renew-prep-${y}`, t: `${y}년 차 재계약 준비`, sub: '소득·자산 조사 동의서 제출 안내가 와요. 최근 소득·자산이 기준 안인지 미리 확인', est: true });
+    out.push({ d: addYears(c.movein, y), k: `renew-${y}`, t: `${y}년 차 재계약`, sub: '세대 전원 소득·자산 다시 조회 → 기준 안이면 갱신, 넘으면 할증 안내나 재계약 불가 통보 (할증률은 공고·관리기관 확인)', est: true });
+  }
+  out.push({ d: addYears(c.movein, max), k: 'tenure-end', t: `최장 거주 ${max}년 끝`, sub: kid ? '자녀가 있을 때 기준이에요' : `자녀가 있으면 ${tenure.kid}년까지 (공고 확인)`, est: true });
+  return out;
+}
 export function winIcs(c, steps) {
   const ev = steps.map((x, i) => {
     const d = x.d.replace(/-/g, ''), e = addDays(x.d, 1).replace(/-/g, '');
