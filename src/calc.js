@@ -150,3 +150,7 @@ export function roomsOf(c) {
   const text = r.layout || `${r.beds ? '주방·거실' : '원룸(주방 일체)'}${r.beds ? `, 방 ${r.beds}` : ''}, 화장실 ${r.baths}`;
   return { beds: r.beds, baths: r.baths, text, short: r.beds ? `방 ${r.beds} · 화장실 ${r.baths}` : `원룸 · 화장실 ${r.baths}`, known: true };
 }
+
+// 이사 비용 계산기 항목 (만원). 합계 = 자금 설정의 '가구·이사 비용'
+export const MOVE_ITEMS = [['move', '이사업체'], ['clean', '입주 청소'], ['appl', '가전'], ['furn', '가구'], ['deco', '커튼·조명·소품'], ['etc', '기타 (중개·등기 등)']];
+export const moveSum = it => MOVE_ITEMS.reduce((a, [k]) => a + (Math.max(0, +it?.[k] || 0)), 0);

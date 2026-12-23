@@ -219,3 +219,18 @@ test('알림: 정정공고는 원래 공고가 관련일 때만', async () => {
   assert.equal(a.length, 1); assert.equal(a[0].kind, 'fix');
   assert.equal(a[0].title, '정정공고가 나왔어요 · 서울삼전 행복주택 예비입주자 모집공고');
 });
+
+test('백업 알림: 30일 · 한 번도 안 함 · 기록 없음', async () => {
+  const { backupDue, collectAlerts } = await import('../src/todof.js');
+  assert.equal(backupDue('2026-12-22', '2026-12-01T00:00:00Z', true), null);
+  assert.deepEqual(backupDue('2026-12-22', '2026-11-20T09:00:00Z', true), { at: '2026-11-20T09:00:00Z', days: 32 });
+  assert.deepEqual(backupDue('2026-12-22', '', true), { at: null });
+  assert.equal(backupDue('2026-12-22', '', false), null);
+  const a = collectAlerts({ now: '2026-12-22', backup: { at: null }, payDue: '2026-12' });
+  assert.deepEqual(a.map(x => x.kind), ['pay', 'backup']); assert.equal(a[1].title, '아직 백업한 적이 없어요');
+});
+test('이사 비용 합계', async () => {
+  const { moveSum } = await import('../src/calc.js');
+  assert.equal(moveSum({ move: 150, clean: 40, appl: '300', etc: -5, bogus: 999 }), 490);
+  assert.equal(moveSum(undefined), 0);
+});

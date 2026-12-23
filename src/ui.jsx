@@ -193,6 +193,39 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
   );
 }
 
+// 좌우로 밀기: 가로로 70px 넘게, 세로보다 2배 넘게 움직였을 때만. 지도·가로 스크롤 표·입력칸 위에서는 무시
+export function useSwipe(onLeft, onRight) {
+  const st = useRef(null);
+  return {
+    onTouchStart: e => { const t = e.touches[0]; st.current = e.touches.length === 1 && !e.target.closest?.('.leaflet-container, .overflow-x-auto, .overflow-x-scroll, input, textarea, select, [data-noswipe]') ? [t.clientX, t.clientY] : null; },
+    onTouchEnd: e => {
+      const s = st.current; st.current = null; if (!s) return;
+      const t = e.changedTouches[0], dx = t.clientX - s[0], dy = t.clientY - s[1];
+      if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) (dx < 0 ? onLeft : onRight)();
+    },
+  };
+}
+
+// 목록 간단히 보기: 순위 · 이름 · 판정 · 월 주거비 한 줄 (길게 누르기·비교 체크·관심 별은 그대로)
+export function ComplexRow({ c, r, fav, onFav, onOpen, compare, onCompare }) {
+  const [menu, setMenu] = useState(false);
+  const lp = useLongPress(() => setMenu(true));
+  const dim = r.excluded || (r.hasPrice && !r.feasible), pa = c.assumed?.price || c.depAsm;
+  return (
+    <div role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onOpen?.()} onClick={onOpen} {...lp}
+      className={cx('flex min-h-[52px] cursor-pointer select-none items-center gap-2 bg-white px-2 [-webkit-touch-callout:none] active:bg-slate-50', dim && 'opacity-70')}>
+      {menu && <span onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}><QuickMenu c={c} fav={fav} onFav={onFav} onOpen={onOpen} compare={compare} onCompare={onCompare} onClose={() => setMenu(false)} /></span>}
+      {compare !== undefined && <label onClick={e => e.stopPropagation()} className="grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label={`${c.name} 비교에 넣기`} /></label>}
+      <span className={cx('w-6 shrink-0 text-center font-extrabold', r.rank ? 'text-[15px] text-brand-600' : 'text-[11.5px] text-slate-500')}>{r.rank || (c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스')}</span>
+      <span className="min-w-0 flex-1">
+        <b className="block truncate text-[14.5px] leading-tight">{c.name}</b>
+        <span className="mt-0.5 flex items-center gap-1 overflow-hidden"><VerdictChip c={c} r={r} />{c.liveFrom && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11.5px] font-bold text-emerald-700">공고 확정</span>}</span>
+      </span>
+      <span className="shrink-0 text-right"><b className={cx('block text-[15px] font-extrabold text-brand-600', r.hasPrice && pa && 'asm rounded px-1')}>{r.hasPrice ? `${fmt1(r.monthly)}만` : '-'}</b><span className="block text-[11.5px] text-slate-500">월 주거비</span></span>
+      <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-5" /></button>
+    </div>);
+}
+
 // 추정값 표시: 작은 "추정" 꼬리표 (배경 전체를 칠하지 않음)
 export const Est = () => <span className="rounded bg-asm px-1 text-[11.5px] font-bold leading-[15px] text-amber-800 ring-1 ring-asm-line/60">추정</span>;
 

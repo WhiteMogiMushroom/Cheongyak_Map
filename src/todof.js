@@ -58,7 +58,7 @@ export function docWarn(id, val, notice, today) {
 // ---------- 알림 모아보기 ----------
 // 여러 곳에서 오는 알림을 한 목록으로. key가 같으면 같은 알림 (본 것 표시용)
 // news: waitNews 결과, notices: data/notices.json items, tasks: noticeTasks 결과, payDue: 이번 달 납입 체크 안 함
-export function collectAlerts({ news = [], notices = [], tasks = [], payDue = null, now, names = {} }) {
+export function collectAlerts({ news = [], notices = [], tasks = [], payDue = null, backup = null, now, names = {} }) {
   const out = [], ago = d => (Date.parse(now) - Date.parse(d)) / 864e5, left = d => (Date.parse(d) - Date.parse(now)) / 864e5;
   for (const x of news) out.push({ key: `wait:${x.id}:${x.seq}`, kind: 'wait', icon: 'notice', title: `${names[x.id] || x.id} 예비 ${x.rows.map(r => r[3] + '번').join('·')}까지 불렀어요`, sub: `내 예비 ${x.no}번 · ${x.date || ''} 게시`, id: x.id, seq: x.seq, d: x.date || now });
   for (const n of notices) {
@@ -73,7 +73,8 @@ export function collectAlerts({ news = [], notices = [], tasks = [], payDue = nu
   }
   for (const t of tasks) out.push({ key: `task:${t.c.id}:${t.steps[0].k}:${t.steps[0].d}`, kind: 'task', icon: 'cal', title: `공고 확정 · ${t.c.name}`, sub: t.steps.map(s => `${s.t} ${s.d.slice(5).replace('-', '.')}${s.sub}`).join(' · '), id: t.c.id, d: t.steps[0].d });
   if (payDue) out.push({ key: `pay:${payDue}`, kind: 'pay', icon: 'won', title: `${+payDue.slice(5)}월 청약통장 납입 체크`, sub: '납입했으면 눌러서 기록', d: now });
-  const rank = { due: 0, fix: 1, wait: 2, task: 3, new: 4, pay: 5 };
+  if (backup) out.push({ key: `backup:${now.slice(0, 7)}`, kind: 'backup', icon: 'download', title: backup.at ? `마지막 백업 뒤 ${backup.days}일 지났어요` : '아직 백업한 적이 없어요', sub: '폰을 바꾸거나 브라우저 데이터를 지우면 기록이 사라져요 · 눌러서 백업', d: now });
+  const rank = { due: 0, fix: 1, wait: 2, task: 3, new: 4, pay: 5, backup: 6 };
   return out.sort((a, b) => rank[a.kind] - rank[b.kind] || String(b.d).localeCompare(String(a.d)));
 }
 
@@ -94,4 +95,12 @@ export function logStats(log) {
   const waits = {};
   for (const e of [...(log || [])].filter(e => e.stage === 'reserve' && e.waitNo > 0).sort((a, b) => a.at.localeCompare(b.at))) (waits[e.cid] ||= []).push([e.at, e.waitNo, e.round || '']);
   return { rows, total: sum('n'), done, hit: done ? (sum('win') + sum('reserve')) / done : null, win: sum('win'), reserve: sum('reserve'), waits };
+}
+
+// 백업 알림: 남길 기록(관심·계획·청약 기록·임장·저축·내 정보)이 있는데 백업한 지 30일 넘었거나 한 번도 안 했을 때
+export function backupDue(now, at, hasData, days = 30) {
+  if (!hasData) return null;
+  if (!at) return { at: null };
+  const d = Math.floor((Date.parse(now) - Date.parse(at.slice(0, 10))) / 864e5);
+  return d >= days ? { at, days: d } : null;
 }

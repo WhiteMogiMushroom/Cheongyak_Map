@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Card, cx } from './ui.jsx';
 import { QrSheet } from './qr.jsx';
+import { ls } from './route.js';
 
 import { ALL, SHARE, collect, restore, encZ, decZ, mergeSpouseVisit } from './share.js';
 
@@ -45,7 +46,7 @@ export function BackupCard() {
   const download = () => {
     const o = { app: 'cheongyak_map', v: 1, at: new Date().toISOString(), data: collect(ALL) };
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }));
-    a.download = `청약맵-백업-${o.at.slice(0, 10)}.json`; a.click(); say('백업 파일을 내려받았어요');
+    a.download = `청약맵-백업-${o.at.slice(0, 10)}.json`; a.click(); ls.set('backupat', o.at); say('백업 파일을 내려받았어요');
   };
   const upload = e => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -56,11 +57,11 @@ export function BackupCard() {
   const [withKey, setWithKey] = useState(false);
   const share = async () => sendLink('청약맵 내 정보', `${location.origin}${location.pathname}#import=${await encZ(collect(SHARE))}`, say);
   const moveUrl = async () => `${location.origin}${location.pathname}#import=${await encZ(collect(withKey ? [...SHARE, 'odsay'] : SHARE))}`;
-  const move = async () => sendLink('청약맵 옮기기', await moveUrl(), say);
+  const move = async () => { await sendLink('청약맵 옮기기', await moveUrl(), say); ls.set('backupat', new Date().toISOString()); };
   const [qr, setQr] = useState(false);
   const B = ({ onClick, children, primary }) => <button type="button" onClick={onClick} className={cx('flex-1 rounded-xl py-2.5 text-[14px] font-bold', primary ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-slate-200')}>{children}</button>;
   return (
-    <Card className="mt-3">
+    <Card className="mt-3" id="backup">
       <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">백업 · 배우자와 공유</h2>{msg && <span className="text-[13px] font-semibold text-green-600">{msg}</span>}</div>
       <p className="mt-1 text-[13px] leading-relaxed text-slate-600">입력한 값은 이 브라우저에만 있어서, 브라우저 데이터를 지우거나 폰을 바꾸면 사라져요.</p>
       <div className="mt-2.5 flex gap-1.5">

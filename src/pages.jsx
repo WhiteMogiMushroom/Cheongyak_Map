@@ -12,8 +12,8 @@ import { searchMatch, vsNow, vsText, curMonthly, visitAvg, visitText } from './f
 import { useSettings } from './prefs.js';
 import { NowHomeCard } from './nowhome.jsx';
 import { ReportButton } from './report.jsx';
-import { TextScale } from './scale.jsx';
-import { VisitCard, useVisits } from './visit.jsx';
+import { TextScale, ThemePick } from './scale.jsx';
+import { VisitCard, useVisits, PhotoGrid } from './visit.jsx';
 import { applyFixed } from './overlay.js';
 import { ShareButton, QrButton } from './sharex.jsx';
 import { compareCanvas, shareCanvas } from './cmpimg.js';
@@ -26,14 +26,17 @@ import { AptCard, builtText, builtYear, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
 import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
+import { MOVE_ITEMS, moveSum } from './calc.js';
 import { PAN_ICON } from './panicons.js';
-import { Card, Chip, ComplexCard, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
+import { Card, Chip, ComplexCard, ComplexRow, useSwipe, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
 
 // ---------- 상세 ----------
 const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['near', '주변'], ['info', '정보']];
 export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
   const a = k => c.assumed?.[k];
   const [tab, setTab] = useState('sum');
+  const step = d => setTab(t => DTABS[Math.max(0, Math.min(DTABS.length - 1, DTABS.findIndex(x => x[0] === t) + d))][0]);
+  const swipe = useSwipe(() => step(1), () => step(-1));
   const [visits] = useVisits();
   const [brief, setBrief0] = useState(() => !!ls.get('brief', false));
   const setBrief = v => { setBrief0(v); ls.set('brief', v); };
@@ -65,6 +68,7 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
       <div className="sticky -top-3 z-10 -mx-5 mt-3 flex gap-1 border-b border-slate-200 bg-white px-5 pb-2 pt-2">
         {DTABS.map(([k, t]) => <button key={k} onClick={() => setTab(k)} className={cx('hit flex-1 rounded-full py-2 text-[14px] font-bold transition', tab === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600')}>{t}</button>)}
       </div>
+      <div {...swipe}>
       {tab === 'sum' && <>
         <NoticeBox c={c} />
         <KeyInfo c={c} r={r} big />
@@ -103,8 +107,11 @@ export function Detail({ c, r, fav, onFav, memo, setMemo, onMap, inMap }) {
         {c.refs?.length > 0 && <Ref refs={c.refs} />}
       </div>}
       {tab === 'info' && <ReportButton c={c} />}
+      </div>
       </>}
       <textarea value={memo || ''} onChange={e => setMemo(e.target.value)} placeholder="내 메모 (이 기기에만 저장)" className="mt-3 min-h-20 w-full rounded-2xl border-0 bg-white p-3 text-sm ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+      <PhotoGrid prefix={`m:${c.id}`} alt="메모 사진" add="캡처 붙이기" />
+      <p className="mt-1 text-[12px] text-slate-500">공고문 캡처·평면도 메모 사진도 단지별로 붙여 둘 수 있어요. 사진은 이 기기에만 있고 백업 파일에는 안 들어가요.</p>
       <div className="mt-2 flex gap-1.5">
         {!inMap && c.lat && <button onClick={onMap} className="flex-1 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white">지도에서 보기</button>}
         <button onClick={() => downloadICS([c])} className="flex-1 rounded-xl bg-white py-3 text-sm font-bold ring-1 ring-slate-200">일정 캘린더에 추가</button>
@@ -278,6 +285,8 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const [qs, setQs] = useState('');
   const q = useQuick();
   const [more, setMore] = useState(false);
+  const [compact, setCompact0] = useState(() => !!ls.get('ui', {}).compact);
+  const setCompact = v => { setCompact0(v); ls.set('ui', { ...ls.get('ui', {}), compact: v }); };
   const nMore = (F.pan !== '전체') + (F.group !== '전체') + (F.feas !== '전체');
   const set = (k, v) => setF(f => ({ ...f, [k]: v }));
   const list = useMemo(() => {
@@ -298,6 +307,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
         <div className="flex items-center gap-1.5">
           <button onClick={() => setMore(v => !v)} aria-expanded={more} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', more || nMore ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}>판정·면적·가능{nMore ? ` ${nMore}` : ''} <Ico n={more ? 'chevUp' : 'chevDown'} /></button>
           <button onClick={() => set('fav', !F.fav)} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
+          <button onClick={() => setCompact(!compact)} aria-pressed={compact} aria-label={compact ? '카드로 보기' : '간단히 보기'} title={compact ? '카드로 보기' : '간단히 보기'} className={cx('grid min-h-[44px] shrink-0 place-items-center rounded-full px-3 ring-1', compact ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}><Icon.list className="size-5" /></button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} aria-label="정렬" className="ml-auto min-h-[44px] min-w-0 max-w-[48%] shrink truncate rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option>
           </select>
@@ -310,7 +320,8 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
         <div className="flex items-center justify-between gap-2 px-1"><span className="text-[13px] text-slate-600">{list.length}곳 · 체크해서 최대 3곳 비교 · 길게 누르면 빠른 메뉴</span>{F.fav && list.length > 0 && <ShareButton ids={list.map(c => c.id)} memo={ls.get('memo', {})} label="★ 보내기" className="!py-1 !text-[12.5px]" />}<SvcSwitch /></div>
         <div className="flex justify-end px-1"><AsmLegend /></div>
       </div>
-      <div className="mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3">{list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
+      {compact && list.length > 0 && <div className="mt-1 divide-y divide-slate-100 overflow-hidden rounded-2xl ring-1 ring-slate-200/70 lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-px lg:bg-slate-200/70">{list.map(c => <ComplexRow key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}</div>}
+      <div className={cx('mt-1 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 2xl:grid-cols-3', compact && list.length > 0 && 'hidden')}>{!compact && list.map(c => <ComplexCard key={c.id} {...cardProps(c)} compare={cmp.has(c.id)} onCompare={() => toggleCmp(c.id)} />)}
         {!list.length && <EmptyState className="lg:col-span-2 2xl:col-span-3" icon={F.fav && !qs ? 'star' : 'search'}
           title={qs ? `'${qs}'에 맞는 단지가 없어요` : F.fav && !fav.size ? '아직 관심 단지가 없어요' : '조건에 맞는 후보가 없어요'}
           action={qs || nMore || F.fav || q.active.size ? '필터 모두 끄고 다시 보기' : null}
@@ -456,7 +467,7 @@ export function Money({ R, S, setS, open }) {
         <span className="w-8 text-[13px] text-slate-600">{unit}</span></span></label>);
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2"><TextScale /><span className="flex gap-3"><button type="button" onClick={() => dispatchEvent(new Event('cy-tour'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">화면 안내</button><button type="button" onClick={() => dispatchEvent(new Event('cy-onboard'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">처음 설정 다시</button></span></div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="flex flex-wrap items-center gap-x-3 gap-y-2"><TextScale /><ThemePick /></span><span className="flex gap-3"><button type="button" onClick={() => dispatchEvent(new Event('cy-tour'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">화면 안내</button><button type="button" onClick={() => dispatchEvent(new Event('cy-onboard'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">처음 설정 다시</button></span></div>
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
       <div className="lg:[&>*:first-child]:mt-0">
       <ProfileCard />
@@ -488,9 +499,10 @@ export function Money({ R, S, setS, open }) {
         </div>
         <div className="py-2">
           <div className="flex items-center justify-between text-[14px]"><span>입주 때 가구·이사 비용</span><b className="text-brand-600">{S.furn ? won(S.furn) : '안 넣음'}</b></div>
-          <input type="range" min={0} max={3000} step={50} value={S.furn || 0} onChange={e => setS({ ...S, furn: +e.target.value })} className="mt-2 w-full accent-brand-600" aria-label="입주 때 가구·이사 비용" />
+          <input type="range" min={0} max={3000} step={50} value={S.furn || 0} onChange={e => setS({ ...S, furn: +e.target.value, furnItems: {} })} className="mt-2 w-full accent-brand-600" aria-label="입주 때 가구·이사 비용" />
           <div className="mt-1.5 flex gap-1.5">{[0, 300, 500, 1000, 1500].map(v =>
-            <button key={v} type="button" onClick={() => setS({ ...S, furn: v })} className={cx('hit flex-1 rounded-full py-1.5 text-[13px] font-semibold ring-1', (S.furn || 0) === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{v ? won(v) : '0'}</button>)}</div>
+            <button key={v} type="button" onClick={() => setS({ ...S, furn: v, furnItems: {} })} className={cx('hit flex-1 rounded-full py-1.5 text-[13px] font-semibold ring-1', (S.furn || 0) === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{v ? won(v) : '0'}</button>)}</div>
+          <MoveCost S={S} setS={setS} />
           <p className="mt-1.5 text-[13px] text-slate-600">입주 달까지 모을 돈에 더해져요. 행복주택은 기본 옵션(붙박이장·빌트인 가전 등)이 단지마다 달라서 공고문 확인 후 정하는 게 좋아요.</p>
         </div>
         <details className="mt-1 rounded-xl bg-slate-50 px-3 py-2">
@@ -608,4 +620,18 @@ function LoanGuide() {
       </button>
     </section>
   );
+}
+
+// 이사 비용 계산기: 항목별로 넣으면 합계가 '가구·이사 비용'(S.furn)이 된다. 값은 S.furnItems 에 (설정·백업에 같이)
+function MoveCost({ S, setS }) {
+  const it = S.furnItems || {}, sum = moveSum(it);
+  const set = (k, v) => { const n = { ...it, [k]: Math.max(0, Math.round(+v || 0)) }; setS({ ...S, furnItems: n, furn: moveSum(n) }); };
+  return (
+    <details className="mt-2 rounded-xl bg-slate-50 px-3" open={sum > 0 || undefined}>
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-[14px] font-semibold text-slate-700"><span>항목별로 계산하기</span>{sum > 0 && <span className="text-[13px] font-normal text-slate-500">합계 {won(sum)}</span>}</summary>
+      <div className="grid grid-cols-2 gap-2 pb-2">{MOVE_ITEMS.map(([k, t]) =>
+        <label key={k} className="text-[13px] text-slate-600">{t}
+          <span className="mt-0.5 flex items-center gap-1"><input type="number" inputMode="numeric" min={0} step={10} value={it[k] || ''} placeholder="0" onChange={e => set(k, e.target.value)} className="min-h-[44px] w-full min-w-0 rounded-lg bg-white px-2 text-right text-[15px] ring-1 ring-slate-200" /><span className="shrink-0 whitespace-nowrap text-[12.5px]">만</span></span></label>)}</div>
+      <p className="pb-2 text-[12.5px] text-slate-500">값을 넣으면 합계가 위 '가구·이사 비용'에 바로 들어가요. 위 막대를 다시 움직이면 항목 합계 대신 그 값을 써요.</p>
+    </details>);
 }

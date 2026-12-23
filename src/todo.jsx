@@ -43,7 +43,7 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
       {right}<Ico n="chev" className="text-slate-300" />
     </button>);
   return (
-    <Card className="mt-3">
+    <Card className="mt-3 scroll-mt-20" id="todo">
       <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">다음 할 일</h2><span className="text-[12.5px] text-slate-500">{T.from === 'fav' ? `관심 ★ ${T.list.length}곳 기준` : '★가 없어 순위 안 단지 기준'}</span></div>
       <div className="mt-1">
         {N && !(T.from === 'auto' && N.date === heroDate && N.d > APPLY_MODE_DAYS) && <Row icon="cal" tone={soon ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'} onClick={() => soon ? setMode(true) : open(N.list[0].id)}
