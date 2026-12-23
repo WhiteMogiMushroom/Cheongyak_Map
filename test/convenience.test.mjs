@@ -300,3 +300,37 @@ test('입주 뒤 재계약 일정: 2년마다 · 최장 거주', async () => {
   assert.equal(renewSteps(c, t, true).at(-1).d, '2042-03-01');
   assert.deepEqual(renewSteps(c, null), []);
 });
+
+test('소득이 바뀌면: 한 사람 연봉만 바꿔 자격·버팀목 비교', async () => {
+  const { withIncome, incomeDiff } = await import('../src/elig.js');
+  const { COMPLEXES } = await import('../src/data.js');
+  const P = { inc1: 4800, inc2: 4200, status: 'married', marry: '2025-05', kids: 0, assets: 20000, car: 1000, seoul: true, homeless: true };
+  assert.equal(withIncome(P, 2, 0).inc2, 0);
+  assert.equal(withIncome(P, 1, -5).inc1, 0);
+  const same = incomeDiff(COMPLEXES, P, withIncome(P, 1, 4800));
+  assert.equal(same.rows.length, 0);
+  const up = incomeDiff(COMPLEXES, P, withIncome(P, 1, 9000));   // 월 1,100만 → 상한 넘는 제도가 생김
+  assert.ok(up.rows.length > 0 && up.rows.every(x => x.before === true && x.after === false));
+  assert.equal(up.progs.reduce((a, x) => a + x.n, 0), up.rows.length);
+  assert.equal(up.loanNow.ok, true);
+  assert.equal(Math.round(up.monNew), Math.round((9000 + 4200) / 12));
+});
+
+test('단지 직접 추가: 빈칸 검사 · 같은 모양 · 다시 넣어도 중복 없음', async () => {
+  const { mineMissing, mineToComplex, syncMine } = await import('../src/mine.js');
+  const { calcOne, DEFAULTS } = await import('../src/calc.js');
+  assert.deepEqual(mineMissing({}), ['이름', '전용면적', '보증금', '월세', '접수일']);
+  const m = { id: 'u_t', name: ' 테스트 ', type: 'LH 행복주택', size: '44', dep: '8000', rent: '30', mgmt: '', apply: '2027-05-01', walk: '' };
+  assert.deepEqual(mineMissing(m), []);
+  const c = mineToComplex(m);
+  assert.equal(c.name, '테스트'); assert.equal(c.sup, 'LH'); assert.equal(c.contract, '2027-10-01'); assert.equal(c.movein, '2027-11-01');
+  assert.ok(c.mgmtAsm && c.assumed.sched && c.assumed.loc); assert.equal(c.walk, 10);
+  const r = calcOne(c, DEFAULTS, { places: [], cache: {} });
+  assert.ok(r.hasPrice && r.monthly >= 30);
+  const list = [{ id: 'a' }];
+  assert.equal(syncMine(list, [m, { id: 'u_bad', name: '' }]), 1);
+  syncMine(list, [m]);
+  assert.equal(list.length, 2);
+  syncMine(list, []);
+  assert.deepEqual(list, [{ id: 'a' }]);
+});

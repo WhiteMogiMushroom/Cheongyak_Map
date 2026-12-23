@@ -1,6 +1,7 @@
 # 매일 새 공고 확인(LH API + SH 게시판) → data/notices.json (+ LH 공급·상세정보)
 #   → data/candidates.json(새 후보), data/calendar.ics(구독 캘린더)
 #   새 관련 공고·마감 3일 전·경쟁률 게시는 디스코드로 알림
+#   이 작업이 실패하면 '자동 갱신 실패' 이슈를 열고(이미 있으면 댓글), 다시 성공하면 닫는다
 # 매주 월요일 주변 전월세 시세(국토부 실거래가) → data/market.json
 # 필요한 Secrets (Settings → Secrets and variables → Actions). 없는 항목은 건너뜀:
 #   LH_API_KEY, MOLIT_API_KEY  : 공공데이터포털 일반 인증키 (무료)
@@ -17,6 +18,7 @@ on:
         default: false
 permissions:
   contents: write
+  issues: write        # 실패하면 이슈로 알리고, 다시 성공하면 닫기
 concurrency: update-data
 jobs:
   update:
@@ -48,3 +50,27 @@ jobs:
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "데이터 자동 갱신 $(TZ=Asia/Seoul date +%F)"
           git push
+      - name: 실패하면 이슈로 알림
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="자동 갱신 실패"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          D="$(TZ=Asia/Seoul date +%F)"
+          N=$(gh issue list --state open --search "\"$T\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --body "$D 또 실패했어요: $URL"
+          else
+            gh issue create --title "$T" --body "$D 매일 자료 갱신(update-data)이 실패했어요. 실행 기록: $URL
+          그동안 앱의 공고·일정이 새로 안 들어와요. 앱은 3일 넘게 멈추면 홈에 경고를 띄워요.
+          다시 성공하면 이 이슈는 자동으로 닫혀요."
+          fi
+      - name: 다시 성공하면 실패 이슈 닫기
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for N in $(gh issue list --state open --search '"자동 갱신 실패" in:title' --json number --jq '.[].number'); do
+            gh issue close "$N" --comment "$(TZ=Asia/Seoul date +%F) 갱신이 다시 성공해서 닫아요: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done

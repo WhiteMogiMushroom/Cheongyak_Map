@@ -17,6 +17,11 @@ import { Onboard, shouldOnboard } from './onboard.jsx';
 import { applyScale, applyTheme } from './scale.jsx';
 
 import { ls } from './route.js';
+import { syncMine } from './mine.js';
+import { MineSheet } from './minesheet.jsx';
+
+// 직접 추가한 단지를 첫 화면부터 단지 목록에 넣는다
+syncMine(COMPLEXES, ls.get('mine', []));
 const TABS = [['home', '홈', Icon.home], ['list', '목록', Icon.list], ['map', '지도', Icon.map], ['cal', '일정', Icon.cal], ['money', '자금', Icon.won], ['plan', '계획', Icon.flag]];
 
 function App({ shared0 }) {
@@ -42,11 +47,18 @@ function App({ shared0 }) {
   const [cmpOpen, setCmpOpen] = useState(false);
   // 같은 공고 단지 창 등에서 비교 열기
   useEffect(() => { const f = e => { setOpenId(null); setCmp(new Set(e.detail)); setCmpOpen(true); }; addEventListener('cy-compare', f); return () => removeEventListener('cy-compare', f); }, []);
+  const [mineVer, setMineVer] = useState(0);
+  useEffect(() => {
+    const f = e => { syncMine(COMPLEXES, e.detail); setMineVer(v => v + 1); };
+    const o = e => { setCmpOpen(false); setOpenId(e.detail); };
+    addEventListener('cy-mine', f); addEventListener('cy-open', o);
+    return () => { removeEventListener('cy-mine', f); removeEventListener('cy-open', o); };
+  }, []);
   const [selId, setSelId] = useState(null);
   const RS = useRouteState();
   const ME = useMeState();
   const LIVE = useLiveState();
-  const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache, LIVE.ver]);
+  const R = useMemo(() => calcAll(S, { places: RS.places, cache: RS.cache }), [S, RS.places, RS.cache, LIVE.ver, mineVer]);
 
   const setS = v => { setS0(v); ls.set('settings', v); };
   const toggleFav = id => setFav(f => { const n = new Set(f); n.has(id) ? n.delete(id) : n.add(id); ls.set('fav', [...n]); return n; });
@@ -88,6 +100,7 @@ function App({ shared0 }) {
       <Sheet wide open={!!opened} onClose={() => setOpenId(null)}>{opened && <Detail key={opened.id} c={opened} r={R[opened.id]} {...detailProps(opened)} />}</Sheet>
       <Sheet wide open={cmpOpen} onClose={() => setCmpOpen(false)} title="나란히 비교"><Compare ids={[...cmp]} R={R} memo={memo} /></Sheet>
       <Onboard open={onb} onClose={() => setOnb(false)} go={go} />
+      <MineSheet />
       {!onb && !shared && <Tour go={go} />}
       <SharedSheet shared={shared} onClose={() => setShared(null)} fav={fav} open={id => { setShared(null); setOpenId(id); }}
         addFav={ids => setFav(f => { const n = new Set([...f, ...ids]); ls.set('fav', [...n]); return n; })}
@@ -98,4 +111,4 @@ function App({ shared0 }) {
 }
 applyScale();
 applyTheme();
-applyShareHash().catch(() => null).then(shared0 => createRoot(document.getElementById('root')).render(<App shared0={shared0} />));
+applyShareHash().catch(() => null).then(shared0 => (syncMine(COMPLEXES, ls.get('mine', [])), shared0)).then(shared0 => createRoot(document.getElementById('root')).render(<App shared0={shared0} />));
