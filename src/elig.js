@@ -1,4 +1,5 @@
 import { won as fmtWon } from './calc.js';
+import { latestComp } from './comphist.js';
 import { compFor, COMP_SRC } from './comp.js';
 // 자격·가능성 판정. 내 정보(P)는 localStorage에만 저장되고 저장소에는 없음.
 // 금액 단위: 만원. 소득은 세전 연봉 합 ÷ 12 를 월평균소득으로 근사.
@@ -9,6 +10,7 @@ const R = {
   happy939: ['행복주택 맞벌이 신혼 763만 → 939만 (YTN)', 'https://www.ytn.co.kr/_ln/0102_202606091655554007'],
   base: ['2026 도시근로자 월평균소득표·행복주택 2인 110% (주거나침반)', 'https://jugeo.co.kr/blog/guide/gonggong-imdae-sodeuk-jasan-gijun'],
   base3: ['3인 100% 816만 8,429원 (2026 LH 공고 정리)', 'https://incomeflow.co.kr/%ED%96%89%EB%B3%B5%EC%A3%BC%ED%83%9D/'],
+  assetDef: ['총자산 = 부동산+자동차+금융+기타 − 부채 (마이홈포털)', 'https://www.myhome.go.kr/hws/portal/cont/selectNationalRentalHouseView.do'],
   asset: ['신혼 총자산 3억4,500만·자동차 4,542만 (2026 2차 공고 분석)', 'https://30miju.com/sh-happy-housing-2026-second-notice/'],
   maeip: ['매입임대Ⅱ 130%(맞벌이 200%)·자산 3억6,200만 (서울시)', 'https://mediahub.seoul.go.kr/archives/2019069'],
   jeonse: ['미리내집 60㎡ 이하 120%(맞벌이 180%)·자산 6억6,200만 (서울시)', 'https://news.seoul.go.kr/citybuild/archives/525640'],
@@ -27,6 +29,9 @@ const R = {
 };
 export const ELIG_REFS = R;
 
+// 판정 기준 판: 소득·자산 표를 새 연도/새 공고 값으로 바꿀 때 id와 label을 같이 바꾸면
+// 앱이 '기준이 바뀌었어요' 알림과 함께 바뀌기 전후 판정을 보여준다.
+export const CRIT_VER = { id: '2026-2', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 2차 공고', since: '2026-08-28' };
 // 2026 도시근로자 가구원수별 월평균소득 100% (만원/월)
 const BASE = { 2: 586.627, 3: 816.8429 };
 const base = hh => hh <= 2 ? BASE[2] : BASE[3]; // 4인 이상은 3인 값으로 보수적으로
@@ -80,8 +85,9 @@ export function checkElig(c, P) {
   // 자산·차량
   const A = ASSET[prog];
   if (A) {
-    const tot = (P.assets || 0) + (A[1] == null ? (P.car || 0) : 0);
-    checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])}${A[1] == null ? ' (자동차 포함)' : ''}`, refs: [A[2]] });
+    // 총자산 = 부동산 + 자동차 + 금융자산 + 기타자산 − 부채 → 자동차도 총자산에 들어감 (자동차 상한은 따로 한 번 더)
+    const tot = (P.assets || 0) + (P.car || 0);
+    checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])} (자동차 포함)${tot <= A[0] ? ` · 여유 ${won(A[0] - tot)}` : ''}`, refs: [A[2], R.assetDef] });
     if (A[1] != null) checks.push({ k: '자동차', ok: (P.car || 0) <= A[1], text: `${won(P.car || 0)} / 상한 ${won(A[1])}`, refs: [A[2]] });
   }
   if (prog === 'youth') checks.push({ k: '참고', ok: null, text: '청년안심주택 공공임대분은 공고마다 기준이 달라 행복주택 기준으로 대신 계산했어요.', est: true });
@@ -161,4 +167,46 @@ export function kidDiff(complexes, P) {
     if (a !== b) rows.push({ c, before: a, after: b });
   }
   return { P2, rows, loanNow: checkLoan(P), loanKid: checkLoanNewborn(P) };
+}
+
+// 기준판 비교용: 제도별 판정 결과 한 벌 (list = 단지 목록)
+export function snapshot(P, list) {
+  const o = {};
+  for (const c of list) { const p = progOf(c); if (p === 'sale' || o[p] !== undefined) continue; o[p] = checkElig(c, P).ok; }
+  return o;
+}
+// 새 연도 소득표는 보통 봄에 나온다: 기준 연도보다 해가 바뀌고 3월이 지나면 확인 권유
+export const yearStale = (now = new Date()) => now.getFullYear() > CRIT_VER.year && now.getMonth() >= 2;
+
+
+// ---------- 당첨 가능성 한 줄 요약 ----------
+// 자격 → 순위·배점 → 경쟁률 → 판정을 한 줄로. parts: [{t, tone, est}] (tone: ok|warn|bad|info)
+export function oneLine(c, r, P, extra) {
+  const v = verdict(c, r, P, extra), s = score(c, P), parts = [];
+  if (v.key === 'na') return null;
+  const bad = v.e.checks.find(x => x.ok === false);
+  parts.push(bad ? { t: `${bad.k} 미달`, tone: 'bad' } : v.e.ok === null ? { t: '자격 확인 필요', tone: 'warn' } : { t: '자격 충족', tone: 'ok' });
+  if (s) parts.push({ t: `${s.rank === 1 ? '우선 1순위 · ' : s.rank === 2 ? '우선 2순위 · ' : s.rank === 3 ? '일반공급 · ' : ''}배점 ${s.total}/${s.max}`, tone: s.rank === 1 ? 'ok' : 'info', est: s.est });
+  // 숫자는 상세 맨 위 "최근 경쟁률"과 같은 값 (기록이 없으면 판정에 쓴 대신값)
+  const l = latestComp(c);
+  if (l) parts.push({ t: `최근 경쟁률 ${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1${l.mine ? '' : ` (${l.tier})`}`, tone: 'info' });
+  else if (v.ch?.ratio) parts.push({ t: `경쟁률 ${Math.round(v.ch.ratio * 10) / 10}:1 참고`, tone: 'info', est: v.ch.est });
+  const tone = v.key === 'no' || v.key === 'money' ? 'bad' : v.key === '높음' ? 'ok' : v.key === '보통' ? 'info' : 'warn';
+  return { parts, result: { t: v.t + (v.pending ? '?' : ''), tone }, est: parts.some(p => p.est) };
+}
+
+// ---------- 소득·자산 기준까지 여유 ----------
+// 제도별 기준 하나씩 (전세Ⅱ는 60㎡ 이하 기준). left > 0 이면 여유, < 0 이면 초과. 연봉으로는 left×12
+export function margins(P) {
+  if (!filled(P)) return null;
+  const mon = ((P.inc1 || 0) + (P.inc2 || 0)) / 12, tot = (P.assets || 0) + (P.car || 0);
+  return ['happy', 'jeonse', 'maeip', 'tonghap'].map(prog => {
+    const L = incomeLimit(prog, P, { size: 59 }), A = ASSET[prog];
+    return {
+      prog, name: PROG_NAME[prog],
+      inc: L?.lim != null ? { now: mon, lim: L.lim, left: L.lim - mon, why: L.why, est: L.est } : null,
+      asset: A ? { now: tot, lim: A[0], left: A[0] - tot } : null,
+      car: A?.[1] != null ? { now: P.car || 0, lim: A[1], left: A[1] - (P.car || 0) } : null,
+    };
+  });
 }

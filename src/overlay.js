@@ -1,5 +1,57 @@
 import { COMPLEXES } from './data.js';
 
+const norm = s => (s || '').replace(/\s|[()·]/g, '');
+// 여러 단지가 한 공고에 묶이면(고양시 행복주택 등) 그 단지 줄만 쓴다: 단지명에 site(예 '지축4')가 든 줄.
+// 줄에 단지명이 없는데 공고가 여러 단지와 이어졌으면 어느 단지 값인지 몰라 쓰지 않는다.
+export function unitsFor(c, x, units) {
+  const named = units.filter(u => u.name);
+  if (named.length) return c.site ? named.filter(u => norm(u.name).includes(norm(c.site))) : (x.match || []).filter(m => m.how === 'name').length > 1 ? [] : units;
+  return (x.match || []).filter(m => m.how === 'name').length > 1 ? [] : units;
+}
+
+// SH 공고문 PDF 글자에서 공급 표 부분만 (공백·기호 없앤 소문자) → notices.json 에 저장해 앱에서 단지 이름을 찾는다
+const squash = s => (s || '').replace(/[\s·()_\-,.㈜]/g, '').toLowerCase();
+export function shSection(text) {
+  const parts = [];
+  for (const chunk of text.split('\f\n').join('\n').split(/(?=임대\s*대상\s*및\s*금액)/).slice(1)) {
+    const end = chunk.search(/신청\s*자격\s*및\s*입주자/);
+    parts.push(end > 0 ? chunk.slice(0, end) : chunk.slice(0, 40000));
+  }
+  return squash(parts.join(' ')).slice(0, 60000);
+}
+// 이 단지가 공급 표에 있는지: 이름(괄호 뺀 것)이나 alias. 괄호 안 구역명(대흥2 등)은 다른 단지와 겹쳐 쓰지 않는다
+export function inSection(c, sec) {
+  if (!sec) return null;
+  // pdfKeys: SH 표기와 앱 이름이 엇갈리는 단지 (SH '마포그랑자이(대흥2)' = 앱 '신촌그랑자이'). 빈 배열이면 판단 안 함
+  const keys = c.pdfKeys ?? [c.name.replace(/\s*\(.*?\)\s*/g, ''), ...(c.alias || [])];
+  if (!keys.length) return null;
+  return keys.some(k => squash(k).length >= 4 && sec.includes(squash(k)));
+}
+
+// 접수일이 공고로 확정됐는지 (공고 실제값 또는 SH 정기공고 본문 일정)
+export const applyFixed = c => !!(c.liveFrom || c.schedFrom);
+
+// SH 행복주택 정기 모집공고(본문 일정) → 같은 회차(SH1/SH2)·같은 해 일정으로 잡힌 SH 행복주택 단지의 공고·접수일을 바꾼다.
+// 이 단지가 이번 공고 공급 목록에 실제로 들어 있는지는 첨부 공고문에만 있어 앱이 알 수 없다 → 화면에 "포함 여부는 공고문 확인"
+export function applySHSched(n, list = COMPLEXES) {
+  let changed = 0;
+  for (const x of n?.items || []) {
+    const d = x.detail;
+    if (x.src !== 'SH' || !d?.round || !d.apply) continue;
+    for (const c of list) {
+      if (c.sup !== 'SH' || !/행복주택/.test(c.type || '') || c.sched !== `SH${d.round.n}` || c.liveFrom || c.schedFrom) continue;
+      if (+c.apply.slice(0, 4) !== d.round.year || d.apply[0] > c.contract) continue;
+      c.apply = d.apply[0]; c.applyEnd = d.apply[1];
+      if (d.notice) c.notice = d.notice;
+      c.winner = d.winner || null; c.docsDue = d.docs || null;
+      c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date, pdf: d.pdf };
+      c.inNotice = inSection(c, d.sec);   // true 공급 목록에 있음 · false 없음 · null 모름
+      changed++;
+    }
+  }
+  return changed;
+}
+
 // 공고에 실제 임대조건·일정이 붙어 오면 그 단지 값을 바꾼다 (이름으로 이어진 단지만)
 // COMPLEXES 객체를 직접 고치고, main.jsx 가 ver 로 다시 계산한다.
 export function applyLive(n, list = COMPLEXES) {
@@ -9,7 +61,7 @@ export function applyLive(n, list = COMPLEXES) {
       if (m.how !== 'name') continue;
       const c = list.find(c => c.id === m.id);
       if (!c || c.liveFrom) continue;
-      const units = (x.supply || []).filter(u => u.dep != null && u.rent != null);
+      const units = unitsFor(c, x, (x.supply || []).filter(u => u.dep != null && u.rent != null));
       const u = units.sort((a, b) => Math.abs((a.area || c.size) - c.size) - Math.abs((b.area || c.size) - c.size))[0];
       let hit = false;
       if (u && c.dep != null) {
@@ -19,7 +71,8 @@ export function applyLive(n, list = COMPLEXES) {
       }
       // 공고 페이지의 실제 평면도: 단지 면적에 가장 가까운 주택형 (이미 확인된 평면도가 없을 때만)
       const pl = (x.plans || []).map(p => ({ ...p, n: parseFloat(p.type) })).filter(p => p.img && !isNaN(p.n));
-      if (pl.length && !c.planImg) {
+      const many = (x.match || []).filter(m => m.how === 'name').length > 1;
+      if (pl.length && !c.planImg && !many) {
         const p = pl.sort((a, b) => Math.abs(a.n - c.size) - Math.abs(b.n - c.size))[0];
         c.planImg = p.img; c.planType = p.type.replace(/형.*$/, ''); c.plans = [{ label: `LH 공고 평면도 · ${p.type}`, url: x.url }, ...(c.plans || [])];
       }

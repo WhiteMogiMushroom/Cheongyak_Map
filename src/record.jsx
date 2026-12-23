@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import { COMPLEXES } from './data.js';
 import { useMe } from './me.jsx';
-import { Card, Icon, cx, Ico } from './ui.jsx';
+import { Card, Icon, cx, Ico, EmptyState } from './ui.jsx';
 import { docsFor, DOCS_SRC } from './docs.js';
+import { WinPlan } from './winplan.jsx';
+import { logStats } from './todof.js';
 
 export const STAGES = [
   ['applied', '신청함', 'bg-brand-600 text-white ring-brand-600'],
@@ -24,7 +26,7 @@ export function summarize(log) {
   return { total: log.length, win: n('win'), reserve: n('reserve'), lose: n('lose'), open: log.filter(x => x.stage === 'applied' || x.stage === 'docs').length };
 }
 
-function useLogOps() {
+export function useLogOps() {
   const { log, setLog, plan, setPlan, setExtra } = useMe();
   const sync = (e, list) => {
     // 이 단지의 가장 최근 기록으로 계획 결과·예비번호를 맞춘다
@@ -78,6 +80,7 @@ function Entry({ e, ops, showName, open }) {
       <div className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">{STAGES.map(([k, t, cls]) =>
         <button key={k} type="button" onClick={() => ops.upd(e.id, { stage: k })} className={cx('rounded-lg py-1.5 text-[13px] font-semibold ring-1', e.stage === k ? cls : 'bg-white text-slate-600 ring-slate-200')}>{t}</button>)}</div>
       {e.stage === 'reserve' && <label className="mt-2 flex items-center gap-2"><span className="text-[13px] text-slate-600">예비번호</span><input type="number" inputMode="numeric" min={0} value={e.waitNo || ''} placeholder="0" onChange={x => ops.upd(e.id, { waitNo: Math.max(0, +x.target.value || 0) })} className={cx(inp, 'w-24')} /><span className="text-[13px] text-slate-500">번</span></label>}
+      {e.stage === 'win' && <WinPlan c={c} e={e} ops={ops} />}
       {(e.stage === 'docs' || e.stage === 'win') && <Checklist e={e} c={c} ops={ops} />}
       <input value={e.note} placeholder="메모 (접수번호, 서류 마감일 등)" onChange={x => ops.upd(e.id, { note: x.target.value })} className={cx(inp, 'mt-2 w-full')} />
     </li>);
@@ -109,13 +112,35 @@ export function RecordList({ open }) {
           <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[12px] text-slate-600">{k}</div><div className={cx('text-[18px] font-extrabold', cls)}>{v}</div></div>)}
       </div>}
       <div className="mt-3 flex gap-1.5">
-        <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+        <select id="rec-pick" aria-label="기록할 단지 고르기" value={pick} onChange={e => setPick(e.target.value)} className="min-h-[44px] min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
           <option value="">신청한 단지 고르기…</option>
           {COMPLEXES.filter(c => c.pan !== '참고').map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <button disabled={!pick} onClick={() => { ops.add(pick); setPick(''); }} className="rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white disabled:opacity-40">기록</button>
       </div>
+      {s.total > 1 && <LogStats log={ops.log} />}
       {list.length ? <ul className="mt-3 space-y-2">{list.map(e => <Entry key={e.id} e={e} ops={ops} showName open={open} />)}</ul>
-        : <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600">아직 기록이 없어요. 신청할 때마다 남겨 두면 몇 번 넣었는지, 예비번호가 몇 번인지 한눈에 볼 수 있어요.</p>}
+        : <EmptyState icon="flag" title="아직 청약 기록이 없어요" action="첫 기록 시작하기" onAction={() => { const el = document.getElementById('rec-pick'); el?.focus(); try { el?.showPicker?.(); } catch { } }}>
+          신청할 때마다 남겨 두면 몇 번 넣었는지, 예비번호가 몇 번인지 한눈에 볼 수 있어요.</EmptyState>}
     </Card>);
+}
+
+// 결과 통계: 반기별 신청·결과, 결과 나온 것 중 당첨·예비 비율, 단지별 예비번호 변화
+function LogStats({ log }) {
+  const st = logStats(log), names = Object.fromEntries(COMPLEXES.map(c => [c.id, c.name]));
+  const waits = Object.entries(st.waits).filter(([, w]) => w.length > 0);
+  return (
+    <details className="mt-3 rounded-xl bg-slate-50 px-3">
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-[14px] font-semibold text-slate-700">
+        <span>결과 통계</span><span className="text-[13px] font-normal text-slate-500">{st.hit == null ? '결과 기다리는 중' : `결과 ${st.done}건 중 당첨·예비 ${st.win + st.reserve}건 (${Math.round(st.hit * 100)}%)`}</span></summary>
+      <table className="mb-2 w-full text-[13.5px]">
+        <thead><tr className="text-[12px] text-slate-500"><th className="py-1 text-left font-medium">기간</th><th className="text-right font-medium">신청</th><th className="text-right font-medium">당첨</th><th className="text-right font-medium">예비</th><th className="text-right font-medium">낙첨</th><th className="text-right font-medium">대기</th></tr></thead>
+        <tbody>{st.rows.map(r => <tr key={r.k} className="border-t border-slate-200/70"><td className="py-1.5">{r.k}</td><td className="text-right font-semibold">{r.n}</td><td className="text-right text-green-700">{r.win || '-'}</td><td className="text-right text-amber-700">{r.reserve || '-'}</td><td className="text-right text-slate-500">{r.lose || '-'}</td><td className="text-right text-brand-600">{r.open || '-'}</td></tr>)}</tbody>
+      </table>
+      {waits.length > 0 && <div className="pb-2">
+        <div className="text-[12.5px] font-semibold text-slate-600">예비번호 변화</div>
+        <ul className="mt-1 space-y-1">{waits.map(([cid, w]) => <li key={cid} className="text-[13.5px]"><span className="text-slate-600">{names[cid] || cid}</span> {w.map(([at, n, round], i) => <span key={at}>{i > 0 && <span className="text-slate-400"> → </span>}<b>{n}번</b><span className="text-[12px] text-slate-500">({round || at.slice(0, 7).replace('-', '.')})</span></span>)}</li>)}</ul>
+      </div>}
+      <p className="pb-2 text-[12px] text-slate-500">각 기록의 마지막 결과로 세요.</p>
+    </details>);
 }

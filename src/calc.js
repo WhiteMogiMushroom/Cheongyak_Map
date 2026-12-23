@@ -3,9 +3,9 @@ import { estimateMin, routeKey, membersOf } from './route.js';
 
 export const PAN_ORDER = { '◎': 1, '○': 2, '△': 3, '후순위': 4, '참고': 8, '✕': 9 };
 export const PAN = {
-  '◎': { label: '최우선', color: '#16a34a', soft: 'bg-green-50 text-green-700' },
+  '◎': { label: '최우선', color: '#15803d', soft: 'bg-green-50 text-green-700' },
   '○': { label: '지원', color: '#2563eb', soft: 'bg-blue-50 text-blue-700' },
-  '△': { label: '조건부', color: '#d97706', soft: 'bg-amber-50 text-amber-700' },
+  '△': { label: '조건부', color: '#b45309', soft: 'bg-amber-50 text-amber-700' },
   '후순위': { label: '후순위', color: '#6b7280', soft: 'bg-slate-100 text-slate-600' },
   '참고': { label: '참고', color: '#64748b', soft: 'bg-slate-100 text-slate-600' },
   '✕': { label: '제외', color: '#475569', soft: 'bg-slate-200 text-slate-600' },
@@ -15,6 +15,8 @@ export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate:
 export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
 export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
 export function daysUntil(ds) { const d = new Date(ds + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
+// 오늘 (한국 시간) YYYY-MM-DD
+export const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 export function crit(size) { let c = null; for (const x of CRITERIA) if (size >= x.min) c = x; return c; }
 
 // 대출 비율(ratio)일 때 돈 계산. 계약금은 계약 때 현금(SH 20%, LH 5%), 대출은 입주(잔금) 때만 실행
@@ -135,6 +137,10 @@ export const areaText = c => { const x = areaOf(c); return `${x.ex}㎡ (${Math.r
 // 서비스(발코니) 면적: '+7.2' (LH 표 실제값) / '+약 7.2' (도면 치수로 계산) / null (평면도 없음)
 export const svcText = c => c.svc ? `+${c.svc.real ? '' : '약 '}${c.svc.a}` : null;
 export const svcNote = c => !c.svc ? '평면도가 없어 확인 전' : (c.svc.real ? 'LH 팸플릿 발코니면적 표' : '평면도 치수로 계산 (±10%)') + (c.svc.ext ? ' · 확장형이라 남은 발코니만' : '');
+// 실제로 쓰는 넓이 = 전용 + 서비스(발코니). 서비스 모르면 전용만
+export const realArea = c => Math.round(((c.exArea || c.size) + (c.svc?.a || 0)) * 10) / 10;
+// ㎡당 월 주거비 (원): 같은 돈으로 얼마나 넓게 사는지
+export const perM2 = (c, r) => r?.hasPrice && r.monthly ? Math.round(r.monthly * 1e4 / realArea(c) / 100) * 100 : null;
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${x.supAsm ? Math.round(x.sup) : x.sup}㎡ (${Math.round(x.supPy)}평)`; };
 
 // 방 구성: 실제 평면도로 확인된 값(c.rooms = { beds, baths, layout })만. 없으면 '도면 확인 전'.
@@ -144,3 +150,7 @@ export function roomsOf(c) {
   const text = r.layout || `${r.beds ? '주방·거실' : '원룸(주방 일체)'}${r.beds ? `, 방 ${r.beds}` : ''}, 화장실 ${r.baths}`;
   return { beds: r.beds, baths: r.baths, text, short: r.beds ? `방 ${r.beds} · 화장실 ${r.baths}` : `원룸 · 화장실 ${r.baths}`, known: true };
 }
+
+// 이사 비용 계산기 항목 (만원). 합계 = 자금 설정의 '가구·이사 비용'
+export const MOVE_ITEMS = [['move', '이사업체'], ['clean', '입주 청소'], ['appl', '가전'], ['furn', '가구'], ['deco', '커튼·조명·소품'], ['etc', '기타 (중개·등기 등)']];
+export const moveSum = it => MOVE_ITEMS.reduce((a, [k]) => a + (Math.max(0, +it?.[k] || 0)), 0);

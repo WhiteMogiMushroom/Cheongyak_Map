@@ -1,10 +1,13 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { payToggle, lastMonths } from './todof.js';
+import { today } from './calc.js';
 import { COMPLEXES } from './data.js';
 import { ls } from './route.js';
 import { won, ym, noticeOf } from './calc.js';
-import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff } from './elig.js';
+import { PROFILE0, PROG_NAME, checkElig, checkLoan, chance, chanceLabel, cumul, verdict, progOf, ELIG_REFS, SEOUL_GU, score, payPts, kidDiff, oneLine, margins } from './elig.js';
 import { Card, Icon, cx, Ico } from './ui.jsx';
 import { RecordList } from './record.jsx';
+import { IncomeHelper, AssetHelper } from './helpers.jsx';
 
 export const Ref = ({ refs }) => <span className="mt-1.5 flex flex-wrap gap-1">{refs.filter(Boolean).map(([t, u]) =>
   <a key={u + t} href={u} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-600">{t} <Ico n="external" className="size-3" /></a>)}</span>;
@@ -42,20 +45,23 @@ export function ProfileCard() {
   const { P, setP } = useMe();
   const u = k => v => setP({ ...P, [k]: v });
   const sum = (P.inc1 || 0) + (P.inc2 || 0), loan = checkLoan(P);
+  const [help, setHelp] = useState(null);
   return (
     <Card>
-      <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">내 정보</h2><span className="text-[12.5px] text-slate-500">이 기기에만 저장 · 저장소에 안 올라감</span></div>
+      <div className="flex items-baseline justify-between"><h2 className="shrink-0 text-[15px] font-bold">내 정보</h2><span className="text-right text-[12.5px] text-slate-500">이 기기에만 저장 · 저장소에 안 올라감</span></div>
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <Num label="본인 연봉 (세전)" value={P.inc1} onChange={u('inc1')} />
         <Num label="배우자 연봉 (세전)" value={P.inc2} onChange={u('inc2')} hint="외벌이면 0" />
       </div>
+      <button type="button" onClick={() => setHelp('inc')} className="mt-1.5 text-[13px] font-semibold text-brand-600">건보료·원천징수영수증으로 정확히 계산 →</button>
       <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-[14px]"><span className="text-slate-600">연봉 합 · 월평균</span><b className="text-brand-700">{won(sum)} · 월 {won(Math.round(sum / 12))}</b></div>
       <div className="mt-3 space-y-2.5">
         <div><span className="text-[13.5px] font-semibold text-slate-600">혼인 상태</span><div className="mt-1"><Seg2 value={P.status} onChange={u('status')} opts={[['pre', '예비 신혼'], ['married', '혼인신고 함']]} /></div></div>
         {P.status === 'married' && <label className="block"><span className="text-[13.5px] font-semibold text-slate-600">혼인신고 연월</span><input type="month" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
         <div className="grid grid-cols-2 gap-2.5">
           <Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
-          <Num label="총자산" value={P.assets} onChange={u('assets')} hint="예금·전세보증금·부동산 등 합계" />
+          <div><Num label="총자산 (차 빼고)" value={P.assets} onChange={u('assets')} hint="부채는 빼고" />
+            <button type="button" onClick={() => setHelp('asset')} className="mt-0.5 text-[12.5px] font-semibold text-brand-600">항목별로 계산 →</button></div>
         </div>
         <Num label="자동차 가액" value={P.car} onChange={u('car')} hint="없으면 0" />
         <div className="grid grid-cols-2 gap-2.5">
@@ -66,9 +72,34 @@ export function ProfileCard() {
       <div className={cx('mt-3 rounded-xl px-3 py-2.5 text-[13.5px]', loan.ok === false ? 'bg-red-50 text-red-700' : loan.ok ? 'bg-green-50 text-green-800' : 'bg-slate-50 text-slate-600')}>
         <b>버팀목 신혼 대출</b> · {loan.text}<Ref refs={loan.refs} />
       </div>
+      <IncomeHelper open={help === 'inc'} onClose={() => setHelp(null)} P={P} setP={setP} />
+      <AssetHelper open={help === 'asset'} onClose={() => setHelp(null)} P={P} setP={setP} />
       <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공공임대 소득은 세대 전체의 월평균 소득으로 봐요. 여기선 연봉 합 ÷ 12로 근사해요. 각 단지 상세의 "가능성 진단"에서 항목별 결과와 근거를 볼 수 있어요.</p>
     </Card>
   );
+}
+
+// ---------- 청약통장 납입 기록 (localStorage 'cy_paylog' = 납입한 달 목록) ----------
+export function usePayLog() {
+  const { P, setP } = useMe();
+  const [log, set0] = useState(() => ls.get('paylog', []));
+  useEffect(() => { const f = () => set0(ls.get('paylog', [])); addEventListener('cy-pay', f); return () => removeEventListener('cy-pay', f); }, []);
+  const toggle = ym => { const r = payToggle(ls.get('paylog', []), P.payCount, ym); ls.set('paylog', r.paylog); set0(r.paylog); setP({ ...P, payCount: r.count }); dispatchEvent(new Event('cy-pay')); };
+  return { log, toggle, now: today().slice(0, 7) };
+}
+function PayMonths() {
+  const { log, toggle, now } = usePayLog();
+  const ms = lastMonths(now, 12);
+  return (
+    <details className="mt-2 rounded-xl bg-slate-50 px-3" open={!log.length ? undefined : true}>
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-[14px] font-semibold text-slate-700">
+        <span>달마다 납입 체크</span><span className={cx('text-[13px]', log.includes(now) ? 'text-green-600' : 'text-amber-700')}>{log.includes(now) ? '이번 달 납입 ✓' : '이번 달 아직'}</span></summary>
+      <div className="grid grid-cols-6 gap-1.5 pb-3">{ms.map(m => { const on = log.includes(m);
+        return <button key={m} type="button" onClick={() => toggle(m)} aria-pressed={on} aria-label={`${m.replace('-', '년 ')}월 납입${on ? ' 취소' : ''}`}
+          className={cx('min-h-[44px] rounded-lg text-[13px] font-semibold ring-1', on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-500 ring-slate-200', m === now && !on && 'ring-2 ring-amber-400')}>
+          {+m.slice(5)}월{on && <span className="block text-[11px] font-normal">✓</span>}</button>; })}</div>
+      <p className="pb-2 text-[12px] text-slate-500">체크하면 위 납입 횟수가 1회 늘고, 풀면 1회 줄어요. 처음엔 지금까지 횟수를 위에 직접 넣어 두세요.</p>
+    </details>);
 }
 
 // ---------- 자금 탭: 우선공급 순위·배점 ----------
@@ -87,6 +118,7 @@ export function ScoreCard() {
         <Num label="서울 연속 거주" value={P.liveYears} onChange={u('liveYears')} suffix="년" />
         <Num label="청약통장 납입" value={P.payCount} onChange={u('payCount')} suffix="회" />
       </div>
+      <PayMonths />
       {mine && <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
         {[['거주기간', `${mine.live}점`, P.liveYears >= 3 ? '3년 이상' : '3년 미만'], ['납입 횟수', `${mine.pay}점`, `${P.payCount || 0}회`], ['SH 배점 합계', `${mine.total} / ${mine.max}`, '동점이면 추첨']].map(([k, v, sub]) =>
           <div key={k} className="rounded-xl bg-slate-50 py-2"><div className="text-[12px] text-slate-600">{k}</div><div className="text-[17px] font-extrabold">{v}</div><div className="text-[12px] text-slate-500">{sub}</div></div>)}
@@ -97,7 +129,7 @@ export function ScoreCard() {
     </Card>
   );
 }
-function ScoreLine({ c }) {
+export function ScoreLine({ c }) {
   const { P } = useMe();
   const s = score(c, P);
   if (!s) return null;
@@ -122,7 +154,7 @@ export function KidScenario() {
           <div className="rounded-xl bg-slate-50 px-3 py-2"><div className="text-[12px] text-slate-600">지금 버팀목</div><div className="mt-0.5 text-[13.5px]">{d.loanNow.text}</div></div>
           <div className="rounded-xl bg-green-50 px-3 py-2"><div className="text-[12px] text-green-700">아이 생긴 뒤</div><div className="asm mt-0.5 rounded px-1 text-[13.5px]">{d.loanKid.text}</div></div>
         </div>
-        {d.rows.length ? <ul className="space-y-1">{d.rows.map(x => <li key={x.c.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5"><span className="min-w-0 truncate">{x.c.name}</span><span className="shrink-0 font-semibold">{t(x.before)} → <span className={x.after ? 'text-green-600' : 'text-red-500'}>{t(x.after)}</span></span></li>)}</ul>
+        {d.rows.length ? <ul className="space-y-1">{d.rows.map(x => <li key={x.c.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5"><span className="min-w-0 truncate">{x.c.name}</span><span className="shrink-0 font-semibold">{t(x.before)} → <span className={x.after ? 'text-green-600' : 'text-red-600'}>{t(x.after)}</span></span></li>)}</ul>
           : <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600">자격 판정이 달라지는 단지는 없어요.</p>}
         <ul className="list-disc space-y-0.5 pl-4 text-[13px] text-slate-600">
           <li>3인 이상 가구는 소득 상한이 3인 기준으로 올라가요. 행복주택 맞벌이 3인 완화 금액은 아직 확인하지 못해 보수적으로 계산했어요.</li>
@@ -139,6 +171,52 @@ export function VerdictChip({ c, r }) {
   const v = verdict(c, r, P, extra[c.id]);
   if (v.key === 'na') return null;
   return <span className={cx('rounded-full px-2 py-0.5 text-[12.5px] font-bold', v.cls)}>{v.t}{v.pending ? '?' : ''}</span>;
+}
+
+// ---------- 상세 맨 위: 당첨 가능성 한 줄 ----------
+const TONE = { ok: 'text-green-700', warn: 'text-amber-700', bad: 'text-red-600', info: 'text-slate-700' };
+export function OneLine({ c, r }) {
+  const { P, extra } = useMe();
+  const o = oneLine(c, r, P, extra[c.id]);
+  if (!o) return null;
+  return (
+    <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[13.5px] leading-relaxed ring-1 ring-slate-200/70">
+      {o.parts.map((x, i) => <span key={i}>{i > 0 && <span className="text-slate-400"> · </span>}<span className={cx('font-semibold', TONE[x.tone])}>{x.t}</span></span>)}
+      <span className="text-slate-400"> → </span><b className={cx('rounded px-1', TONE[o.result.tone], o.est && 'asm')}>{o.result.t}</b>
+      {o.est && <span className="ml-1 text-[12px] text-slate-500">(추정 포함)</span>}
+    </div>);
+}
+
+// ---------- 자금 탭: 기준까지 여유 ----------
+export function MarginCard() {
+  const { P } = useMe();
+  const m = margins(P);
+  if (!m) return null;
+  const Bar = ({ k, x, unit }) => {
+    if (!x) return null;
+    const over = x.left < 0, pct = Math.min(100, x.now / x.lim * 100);
+    return <div className="py-1">
+      <div className="flex items-baseline justify-between gap-2 text-[13px]"><span className="text-slate-600">{k}</span>
+        <span className={cx('font-semibold', over ? 'text-red-600' : x.left / x.lim < 0.1 ? 'text-amber-700' : 'text-green-700', x.est && 'asm rounded px-1')}>{over ? `${won(Math.round(-x.left))} 초과` : `${won(Math.round(x.left))} 여유`}{unit}</span></div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${k} 기준의 ${Math.round(pct)}%`}><div className={cx('h-full rounded-full', over ? 'bg-red-500' : pct > 90 ? 'bg-amber-500' : 'bg-green-500')} style={{ width: `${pct}%` }} /></div>
+    </div>;
+  };
+  return (
+    <Card className="mt-3">
+      <h2 className="text-[15px] font-bold">기준까지 남은 여유</h2>
+      <p className="text-[12.5px] text-slate-500">소득은 세대 월평균, 자산은 자동차 포함 총자산 기준이에요.</p>
+      <div className="mt-2 space-y-2.5">{m.map(x => {
+        const yr = x.inc && x.inc.left > 0 ? Math.floor(x.inc.left * 12 / 10) * 10 : null;
+        return <div key={x.prog} className="rounded-xl bg-slate-50 px-3 py-2">
+          <b className="text-[14px]">{x.name}</b>
+          <Bar k={`소득 (월 상한 ${won(Math.round(x.inc?.lim || 0))})`} x={x.inc} unit="/월" />
+          {yr != null && <p className="text-[12.5px] text-slate-500">두 사람 연봉 합이 약 {won(yr)} 더 오르면 넘어요.</p>}
+          <Bar k={`총자산 (상한 ${won(x.asset?.lim || 0)})`} x={x.asset} />
+          <Bar k={`자동차 (상한 ${won(x.car?.lim || 0)})`} x={x.car} />
+          {!x.inc && <p className="text-[12.5px] text-slate-500">소득 상한은 공고마다 달라 공고문 확인이 필요해요.</p>}
+        </div>; })}</div>
+      <Ref refs={[ELIG_REFS.base, ELIG_REFS.asset]} />
+    </Card>);
 }
 
 // ---------- 상세: 가능성 진단 ----------
@@ -238,7 +316,7 @@ export function PlanPage({ R, open }) {
       </div>
 
       <div className="mt-3 flex gap-1.5">
-        <select value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
+        <select aria-label="계획에 넣을 단지 고르기" value={pick} onChange={e => setPick(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200">
           <option value="">단지 골라서 예약 추가…</option>
           {cand.map(c => <option key={c.id} value={c.id}>{c.pan} {c.name} · 접수 {c.apply}</option>)}
         </select>
