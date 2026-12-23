@@ -352,3 +352,10 @@ test('정정공고 → 원래 공고 연결', async () => {
   assert.equal(items[1].fix, 'o'); assert.equal(items[1].fixRel, true); assert.deepEqual(items[1].match, [{ id: 'x', how: 'name' }]);
   assert.equal(items[2].fix, undefined); assert.equal(items[3].fix, undefined);
 });
+
+test('후보 이름 뽑기: 이름 조각이 없는 제목도 멈추지 않음', async () => {
+  const { namesFromTitle, candidateSeeds } = await import('../scripts/derive.mjs');
+  assert.deepEqual(namesFromTitle('제7차 장기전세주택2(2026.4.24.공고) 예비 2차 입주대상자 발표'), []);
+  assert.deepEqual(namesFromTitle('LH 행복주택 예비입주자 모집공고'), []);
+  assert.doesNotThrow(() => candidateSeeds([{ rel: true, title: '제7차 장기전세주택2 예비 2차 입주대상자 발표', match: [] }], []));
+});
