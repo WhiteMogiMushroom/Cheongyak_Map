@@ -15,14 +15,22 @@ SUMMARY:[청약 (추정)] 용산롯데캐슬센터포레
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:용산롯데캐슬센터포레 청약 2주 전
+DESCRIPTION:용산롯데캐슬센터포레 외 31곳 청약 (추정) 2주 
+ 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:용산롯데캐슬센터포레 청약 3일 전
+DESCRIPTION:용산롯데캐슬센터포레 외 31곳 청약 (추정) 3일 
+ 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:용산롯데캐슬센터포레 외 31곳 청약 (추정) 오
+ 늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -33,6 +41,18 @@ DTEND;VALUE=DATE:20271117
 SUMMARY:[계약 (추정)] 용산롯데캐슬센터포레
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:용산롯데캐슬센터포레 외 30곳 계약 (추정) 3일 
+ 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:용산롯데캐슬센터포레 외 30곳 계약 (추정) 오
+ 늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hyochang-movein@cheongyak-map-plan
@@ -42,6 +62,12 @@ DTEND;VALUE=DATE:20271202
 SUMMARY:[입주 (추정)] 용산롯데캐슬센터포레
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:용산롯데캐슬센터포레 외 38곳 입주 (추정) 2주 
+ 전
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:changjeon-apply@cheongyak-map-plan
@@ -51,16 +77,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 마포웨스트리버태영데시앙
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:마포웨스트리버태영데시앙 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:마포웨스트리버태영데시앙 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:changjeon-contract@cheongyak-map-plan
@@ -88,16 +104,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 신촌숲아이파크
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:신촌숲아이파크 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:신촌숲아이파크 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:sinchonsup-contract@cheongyak-map-plan
@@ -125,16 +131,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 마포자이3차
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:마포자이3차 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:마포자이3차 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mapoxi3-contract@cheongyak-map-plan
@@ -162,16 +158,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 당산센트럴아이파크
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:당산센트럴아이파크 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:당산센트럴아이파크 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dangsan-contract@cheongyak-map-plan
@@ -199,16 +185,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 마포그랑자이
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:마포그랑자이 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:마포그랑자이 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mapogrand-contract@cheongyak-map-plan
@@ -236,16 +212,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 공덕크로시티
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:공덕크로시티 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:공덕크로시티 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:crosscity-contract@cheongyak-map-plan
@@ -273,16 +239,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 용산센트럴파크 해링턴스퀘어
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:용산센트럴파크 해링턴스퀘어 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:용산센트럴파크 해링턴스퀘어 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yongsancp-contract@cheongyak-map-plan
@@ -310,16 +266,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] DMC센트럴자이
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:DMC센트럴자이 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:DMC센트럴자이 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dmccxi-contract@cheongyak-map-plan
@@ -347,16 +293,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] DMC에코자이
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:DMC에코자이 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:DMC에코자이 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dmcecoxi-contract@cheongyak-map-plan
@@ -384,16 +320,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] DMC센트럴아이파크
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:DMC센트럴아이파크 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:DMC센트럴아이파크 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dmccipark-contract@cheongyak-map-plan
@@ -421,16 +347,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 연희파크푸르지오 (연희1)
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:연희파크푸르지오 (연희1) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:연희파크푸르지오 (연희1) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yeonhui-contract@cheongyak-map-plan
@@ -458,16 +374,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] e편한세상 염창
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:e편한세상 염창 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:e편한세상 염창 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yeomchang-contract@cheongyak-map-plan
@@ -495,16 +401,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 홍제역해링턴플레이스 (홍제3)
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:홍제역해링턴플레이스 (홍제3) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:홍제역해링턴플레이스 (홍제3) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hongje-contract@cheongyak-map-plan
@@ -532,16 +428,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 녹번역e편한세상캐슬
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:녹번역e편한세상캐슬 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:녹번역e편한세상캐슬 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nokbeon-contract@cheongyak-map-plan
@@ -569,16 +455,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 래미안베라힐즈
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:래미안베라힐즈 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:래미안베라힐즈 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:verahills-contract@cheongyak-map-plan
@@ -606,16 +482,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 응암역효성해링턴플레이스
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:응암역효성해링턴플레이스 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:응암역효성해링턴플레이스 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:eungam-contract@cheongyak-map-plan
@@ -643,16 +509,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 신길센트럴아이파크 (신길14)
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:신길센트럴아이파크 (신길14) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:신길센트럴아이파크 (신길14) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:singil-contract@cheongyak-map-plan
@@ -681,16 +537,6 @@ SUMMARY:[청약 (추정)] 경희궁자이 (돈의문1)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:경희궁자이 (돈의문1) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:경희궁자이 (돈의문1) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:gyeonghui-contract@cheongyak-map-plan
@@ -721,16 +567,6 @@ SUMMARY:[청약 (추정)] 신촌그랑자이 (대흥2)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:신촌그랑자이 (대흥2) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:신촌그랑자이 (대흥2) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:sinchongrand-contract@cheongyak-map-plan
@@ -760,16 +596,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 용산데시앙포레
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:용산데시앙포레 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:용산데시앙포레 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yongsandesian-contract@cheongyak-map-plan
@@ -797,16 +623,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 아크로리버하임 (흑석7)
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:아크로리버하임 (흑석7) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:아크로리버하임 (흑석7) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:acroriver-contract@cheongyak-map-plan
@@ -835,16 +651,6 @@ SUMMARY:[청약 (추정)] 보라매SK뷰 (신길5)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:보라매SK뷰 (신길5) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:보라매SK뷰 (신길5) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:boramaesk-contract@cheongyak-map-plan
@@ -876,14 +682,19 @@ DESCRIPTION:SH 행복주택 (2027 신규) · SH 2027년 2차 (8월 말 공
  고 추정) · 예년 일정 기준 추정이라 실제 공고일을 확
  인하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:두산위브더프레스티지 청약 2주 전
+DESCRIPTION:두산위브더프레스티지 청약 (추정) 2주 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:두산위브더프레스티지 청약 3일 전
+DESCRIPTION:두산위브더프레스티지 청약 (추정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:두산위브더프레스티지 청약 (추정) 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -895,6 +706,16 @@ SUMMARY:[계약 (추정)] 두산위브더프레스티지
 DESCRIPTION:SH 행복주택 (2027 신규) · SH 2027년 2차 (8월 말 공
  고 추정) · 예년 일정 기준 추정이라 실제 공고일을 확
  인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:두산위브더프레스티지 계약 (추정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:두산위브더프레스티지 계약 (추정) 오늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dusanweave-movein@cheongyak-map-plan
@@ -905,6 +726,11 @@ SUMMARY:[입주 (추정)] 두산위브더프레스티지
 DESCRIPTION:SH 행복주택 (2027 신규) · SH 2027년 2차 (8월 말 공
  고 추정) · 예년 일정 기준 추정이라 실제 공고일을 확
  인하세요
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:두산위브더프레스티지 입주 (추정) 2주 전
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hsnokbeon-apply@cheongyak-map-plan
@@ -914,16 +740,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 힐스테이트녹번역
 DESCRIPTION:SH 행복주택 · SH 2027년 1차 (5월 말 공고 추정) ·
   예년 일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:힐스테이트녹번역 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:힐스테이트녹번역 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hsnokbeon-contract@cheongyak-map-plan
@@ -952,16 +768,6 @@ SUMMARY:[청약 (추정)] 공덕SK리더스뷰 (마포로6)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:공덕SK리더스뷰 (마포로6) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:공덕SK리더스뷰 (마포로6) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:gongdeoksk-contract@cheongyak-map-plan
@@ -993,14 +799,22 @@ DESCRIPTION:LH 행복주택 신혼 · LH 서울 행복주택 예비자 모
  집 (2026.6.29 공고 사례) · 예년 일정 기준 추정이라 실제
   공고일을 확인하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:서울대방 신혼희망타운 행복주택 청약 2주 전
+DESCRIPTION:서울대방 신혼희망타운 행복주택 청약 (추정) 2
+ 주 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:서울대방 신혼희망타운 행복주택 청약 3일 전
+DESCRIPTION:서울대방 신혼희망타운 행복주택 청약 (추정) 3
+ 일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울대방 신혼희망타운 행복주택 청약 (추정) 
+ 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -1012,6 +826,18 @@ SUMMARY:[계약 (추정)] 서울대방 신혼희망타운 행복주택
 DESCRIPTION:LH 행복주택 신혼 · LH 서울 행복주택 예비자 모
  집 (2026.6.29 공고 사례) · 예년 일정 기준 추정이라 실제
   공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울대방 신혼희망타운 행복주택 외 5곳 계약 (
+ 추정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울대방 신혼희망타운 행복주택 외 5곳 계약 (
+ 추정) 오늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:daebang-movein@cheongyak-map-plan
@@ -1022,6 +848,12 @@ SUMMARY:[입주 (추정)] 서울대방 신혼희망타운 행복주택
 DESCRIPTION:LH 행복주택 신혼 · LH 서울 행복주택 예비자 모
  집 (2026.6.29 공고 사례) · 예년 일정 기준 추정이라 실제
   공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울대방 신혼희망타운 행복주택 입주 (추정) 2
+ 주 전
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:singilcentral-apply@cheongyak-map-plan
@@ -1032,16 +864,6 @@ SUMMARY:[청약 (추정)] 신길센트럴자이 (신길12)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:신길센트럴자이 (신길12) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:신길센트럴자이 (신길12) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:singilcentral-contract@cheongyak-map-plan
@@ -1072,16 +894,6 @@ SUMMARY:[청약 (추정)] 목동센트럴아이파크위브 (신정1-1)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:목동센트럴아이파크위브 (신정1-1) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:목동센트럴아이파크위브 (신정1-1) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mokdongcentral-contract@cheongyak-map-plan
@@ -1112,16 +924,6 @@ SUMMARY:[청약 (추정)] DMC롯데캐슬더퍼스트 (수색4)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:DMC롯데캐슬더퍼스트 (수색4) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:DMC롯데캐슬더퍼스트 (수색4) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dmclotte-contract@cheongyak-map-plan
@@ -1152,16 +954,6 @@ SUMMARY:[청약 (추정)] 백련산해모로 (응암11)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:백련산해모로 (응암11) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:백련산해모로 (응암11) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:baekryeon-contract@cheongyak-map-plan
@@ -1192,16 +984,6 @@ SUMMARY:[청약 (추정)] e편한세상 서울대입구2차 (봉천12-1)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:e편한세상 서울대입구2차 (봉천12-1) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:e편한세상 서울대입구2차 (봉천12-1) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:seouluniv2-contract@cheongyak-map-plan
@@ -1232,16 +1014,6 @@ SUMMARY:[청약 (추정)] 왕십리자이 (하왕1-5)
 DESCRIPTION:SH 행복주택 (서울리츠) · SH 2027년 1차 (5월 말 
  공고 추정) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:왕십리자이 (하왕1-5) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:왕십리자이 (하왕1-5) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:wangsimni-contract@cheongyak-map-plan
@@ -1273,14 +1045,22 @@ DESCRIPTION:SH·서울시 공공임대 · 2027년 차수별 (2026 2차 581
  세대) · 예년 일정 기준 추정이라 실제 공고일을 확인
  하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:청년안심주택 (공공임대분) 청약 2주 전
+DESCRIPTION:청년안심주택 (공공임대분) 외 1곳 청약 (추정) 
+ 2주 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:청년안심주택 (공공임대분) 청약 3일 전
+DESCRIPTION:청년안심주택 (공공임대분) 외 1곳 청약 (추정) 
+ 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:청년안심주택 (공공임대분) 외 1곳 청약 (추정) 
+ 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -1292,6 +1072,18 @@ SUMMARY:[계약 (추정)] 청년안심주택 (공공임대분)
 DESCRIPTION:SH·서울시 공공임대 · 2027년 차수별 (2026 2차 581
  세대) · 예년 일정 기준 추정이라 실제 공고일을 확인
  하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:청년안심주택 (공공임대분) 외 1곳 계약 (추정) 
+ 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:청년안심주택 (공공임대분) 외 1곳 계약 (추정) 
+ 오늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:youthsafe-movein@cheongyak-map-plan
@@ -1314,16 +1106,22 @@ DESCRIPTION:SH 장기전세Ⅱ · 아파트형 미리내집 연 1~2회 (20
  26.4 제7차) · 예년 일정 기준 추정이라 실제 공고일을 
  확인하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
 DESCRIPTION:미리내집 장기전세 · 힐스테이트 동작시그니
- 처 청약 2주 전
+ 처 청약 (추정) 2주 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
 DESCRIPTION:미리내집 장기전세 · 힐스테이트 동작시그니
- 처 청약 3일 전
+ 처 청약 (추정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:미리내집 장기전세 · 힐스테이트 동작시그니
+ 처 청약 (추정) 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -1356,18 +1154,6 @@ DTEND;VALUE=DATE:20270316
 SUMMARY:[청약 (추정)] 미리내집 (신혼·신생아 매입임대Ⅱ)
 DESCRIPTION:SH 매입임대 · 수시 (연 여러 차례) · 예년 일정
   기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:미리내집 (신혼·신생아 매입임대Ⅱ) 청약 2주 
- 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:미리내집 (신혼·신생아 매입임대Ⅱ) 청약 3일 
- 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:maeip2-contract@cheongyak-map-plan
@@ -1377,6 +1163,18 @@ DTEND;VALUE=DATE:20270902
 SUMMARY:[계약 (추정)] 미리내집 (신혼·신생아 매입임대Ⅱ)
 DESCRIPTION:SH 매입임대 · 수시 (연 여러 차례) · 예년 일정
   기준 추정이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:미리내집 (신혼·신생아 매입임대Ⅱ) 계약 (추
+ 정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:미리내집 (신혼·신생아 매입임대Ⅱ) 계약 (추
+ 정) 오늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:maeip2-movein@cheongyak-map-plan
@@ -1395,16 +1193,6 @@ DTEND;VALUE=DATE:20270616
 SUMMARY:[청약 (추정)] 통합공공임대 (서울 물량)
 DESCRIPTION:SH·LH 통합공공임대 · 수시 (물량 적음) · 예년 
  일정 기준 추정이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:통합공공임대 (서울 물량) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:통합공공임대 (서울 물량) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:tonghap-contract@cheongyak-map-plan
@@ -1414,6 +1202,16 @@ DTEND;VALUE=DATE:20280402
 SUMMARY:[계약 (추정)] 통합공공임대 (서울 물량)
 DESCRIPTION:SH·LH 통합공공임대 · 수시 (물량 적음) · 예년 
  일정 기준 추정이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:통합공공임대 (서울 물량) 계약 (추정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:통합공공임대 (서울 물량) 계약 (추정) 오늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:tonghap-movein@cheongyak-map-plan
@@ -1423,6 +1221,12 @@ DTEND;VALUE=DATE:20280602
 SUMMARY:[입주 (추정)] 통합공공임대 (서울 물량)
 DESCRIPTION:SH·LH 통합공공임대 · 수시 (물량 적음) · 예년 
  일정 기준 추정이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:통합공공임대 (서울 물량) 외 1곳 입주 (추정) 2
+ 주 전
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:jichuk4-apply@cheongyak-map-plan
@@ -1434,14 +1238,22 @@ DESCRIPTION:LH 행복주택 예비자 · 고양시 행복주택 예비입
  주자 통합모집 (2027.4 공고 추정) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:고양지축 LH4단지 (지축 A-4) 청약 2주 전
+DESCRIPTION:고양지축 LH4단지 (지축 A-4) 외 4곳 청약 (추정) 2
+ 주 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:고양지축 LH4단지 (지축 A-4) 청약 3일 전
+DESCRIPTION:고양지축 LH4단지 (지축 A-4) 외 4곳 청약 (추정) 3
+ 일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:고양지축 LH4단지 (지축 A-4) 외 4곳 청약 (추정) 
+ 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -1473,16 +1285,6 @@ SUMMARY:[청약 (추정)] 고양지축 LH3단지 (지축 A-3)
 DESCRIPTION:LH 행복주택 예비자 · 고양시 행복주택 예비입
  주자 통합모집 (2027.4 공고 추정) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:고양지축 LH3단지 (지축 A-3) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:고양지축 LH3단지 (지축 A-3) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:jichuk3-contract@cheongyak-map-plan
@@ -1513,16 +1315,6 @@ SUMMARY:[청약 (추정)] 고양향동 LH4단지 (향동 A-4)
 DESCRIPTION:LH 행복주택 예비자 · 고양시 행복주택 예비입
  주자 통합모집 (2027.4 공고 추정) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:고양향동 LH4단지 (향동 A-4) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:고양향동 LH4단지 (향동 A-4) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hyangdong4-contract@cheongyak-map-plan
@@ -1553,16 +1345,6 @@ SUMMARY:[청약 (추정)] 고양삼송 LH10단지 (원흥마을10)
 DESCRIPTION:LH 행복주택 예비자 · 고양시 행복주택 예비입
  주자 통합모집 (2027.4 공고 추정) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:고양삼송 LH10단지 (원흥마을10) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:고양삼송 LH10단지 (원흥마을10) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:samsong10-contract@cheongyak-map-plan
@@ -1593,16 +1375,6 @@ SUMMARY:[청약 (추정)] 고양삼송 LH11단지 (원흥마을11)
 DESCRIPTION:LH 행복주택 예비자 · 고양시 행복주택 예비입
  주자 통합모집 (2027.4 공고 추정) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:고양삼송 LH11단지 (원흥마을11) 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:고양삼송 LH11단지 (원흥마을11) 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:samsong11-contract@cheongyak-map-plan
@@ -1634,14 +1406,22 @@ DESCRIPTION:LH 행복주택 신혼 · 입주(2028.1) 후 예비자 모집
  (추정) · 예년 일정 기준 추정이라 실제 공고일을 확인
  하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 청약 2주 전
+DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 청약 (추정) 2주
+  전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 청약 3일 전
+DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 청약 (추정) 3일
+  전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 청약 (추정) 오
+ 늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -1653,6 +1433,18 @@ SUMMARY:[계약 (추정)] 고양창릉 A-4 행복주택 (예비자)
 DESCRIPTION:LH 행복주택 신혼 · 입주(2028.1) 후 예비자 모집 
  (추정) · 예년 일정 기준 추정이라 실제 공고일을 확인
  하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 계약 (추정) 3일
+  전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 A-4 행복주택 (예비자) 계약 (추정) 오
+ 늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cr_a4-movein@cheongyak-map-plan
@@ -1674,14 +1466,22 @@ DESCRIPTION:LH 행복주택 신혼 · 2030년 입주분 블록 공고 (A-4
   사례: 입주 1년 7개월 전 공고) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
 BEGIN:VALARM
-TRIGGER:-P14D
+TRIGGER:-P13DT15H
 ACTION:DISPLAY
-DESCRIPTION:고양창릉 신규 임대 블록 청약 2주 전
+DESCRIPTION:고양창릉 신규 임대 블록 외 1곳 청약 (추정) 2
+ 주 전
 END:VALARM
 BEGIN:VALARM
-TRIGGER:-P3D
+TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:고양창릉 신규 임대 블록 청약 3일 전
+DESCRIPTION:고양창릉 신규 임대 블록 외 1곳 청약 (추정) 3
+ 일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 신규 임대 블록 외 1곳 청약 (추정) 오
+ 늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -1693,6 +1493,18 @@ SUMMARY:[계약 (추정)] 고양창릉 신규 임대 블록
 DESCRIPTION:LH 행복주택 신혼 · 2030년 입주분 블록 공고 (A-4
   사례: 입주 1년 7개월 전 공고) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 신규 임대 블록 외 1곳 계약 (추정) 3
+ 일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 신규 임대 블록 외 1곳 계약 (추정) 오
+ 늘
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cr_new-movein@cheongyak-map-plan
@@ -1703,6 +1515,12 @@ SUMMARY:[입주 (추정)] 고양창릉 신규 임대 블록
 DESCRIPTION:LH 행복주택 신혼 · 2030년 입주분 블록 공고 (A-4
   사례: 입주 1년 7개월 전 공고) · 예년 일정 기준 추정
  이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:고양창릉 신규 임대 블록 외 1곳 입주 (추정) 2
+ 주 전
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cr_tonghap-apply@cheongyak-map-plan
@@ -1713,16 +1531,6 @@ SUMMARY:[청약 (추정)] 창릉 신규 통합공공임대 블록
 DESCRIPTION:LH 통합공공임대 · 2030년 입주분 블록 공고 (A-4 
  사례: 입주 1년 7개월 전 공고) · 예년 일정 기준 추정이
  라 실제 공고일을 확인하세요
-BEGIN:VALARM
-TRIGGER:-P14D
-ACTION:DISPLAY
-DESCRIPTION:창릉 신규 통합공공임대 블록 청약 2주 전
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-P3D
-ACTION:DISPLAY
-DESCRIPTION:창릉 신규 통합공공임대 블록 청약 3일 전
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cr_tonghap-contract@cheongyak-map-plan

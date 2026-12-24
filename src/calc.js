@@ -101,7 +101,7 @@ export function downloadICS(list) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   list.forEach(c => [['apply', '청약(추정)'], ['contract', '계약(추정)'], ['movein', '입주(추정)']].forEach(([k, t]) => {
     s += `BEGIN:VEVENT\r\nUID:${c.id}-${k}@cheongyak_map\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${d8(c[k])}\r\nDTEND;VALUE=DATE:${nx(c[k])}\r\nSUMMARY:[${t}] ${c.name}\r\nDESCRIPTION:${(c.next || '').replace(/[,;]/g, ' ')} · 실제 공고일 확인 필요\r\n` +
-      (k === 'apply' ? 'BEGIN:VALARM\r\nTRIGGER:-P14D\r\nACTION:DISPLAY\r\nDESCRIPTION:청약 2주 전\r\nEND:VALARM\r\n' : '') + 'END:VEVENT\r\n';
+      (k === 'apply' ? [['-P13DT15H', '2주 전'], ['-P2DT15H', '3일 전'], ['PT9H', '오늘']].map(([g, w]) => `BEGIN:VALARM\r\nTRIGGER:${g}\r\nACTION:DISPLAY\r\nDESCRIPTION:${c.name} 청약(추정) ${w}\r\nEND:VALARM\r\n`).join('') : '') + 'END:VEVENT\r\n';
   }));
   s += 'END:VCALENDAR\r\n';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = '청약일정.ics'; a.click();

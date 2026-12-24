@@ -101,13 +101,22 @@ test('법정동·날짜 정규화', () => {
   assert.equal(ymd('2026.4.1'), '2026-04-01');
 });
 
-test('후보 단지 예상 일정 캘린더: ✕ 제외, 청약 알림 2개, 추정 표시', async () => {
+test('후보 단지 캘린더: 같은 날 청약하는 단지가 많으면 알림은 한 번만 "외 N곳"', async () => {
+  const { buildScheduleICS } = await import('../scripts/derive.mjs');
+  const cs = ['가', '나', '다'].map(n => ({ id: n, name: n + '단지', pan: '◎', apply: '2027-06-15' }));
+  const s = buildScheduleICS(cs, '2026-12-09');
+  assert.equal((s.match(/BEGIN:VEVENT/g) || []).length, 3);
+  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 3);   // 2주·3일·당일, 첫 단지에만
+  assert.match(s.replace(/\r\n /g, ''), /가단지 외 2곳 청약 \(추정\) 오늘/);
+});
+test('후보 단지 예상 일정 캘린더: ✕ 제외, 일정마다 알림, 추정 표시', async () => {
   const { buildScheduleICS } = await import('../scripts/derive.mjs');
   const cs = [{ id: 'a', name: '가단지', pan: '◎', apply: '2027-03-02', contract: '2027-05-01', movein: '2027-07-01' },
     { id: 'b', name: '나단지', pan: '✕', apply: '2027-03-02', contract: '2027-05-01', movein: '2027-07-01' },
     { id: 'c', name: '다단지', pan: '○', apply: '2026-01-01', contract: '2027-02-01', movein: '2027-04-01', liveFrom: { id: 'x' } }];
   const s = buildScheduleICS(cs, '2026-12-09');
   assert.equal((s.match(/BEGIN:VEVENT/g) || []).length, 5);
-  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 2);
+  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 9);   // 청약 2주·3일·당일, 계약 3일·당일, 입주 2주 (× 가단지, 다단지는 청약 지남)
+  assert.match(s.replace(/\r\n /g, ''), /DESCRIPTION:가단지 청약 \(추정\) 3일 전/);
   assert.match(s, /\[청약 \(추정\)\] 가단지/); assert.match(s, /\[계약\] 다단지/); assert.doesNotMatch(s, /나단지/);
 });

@@ -224,8 +224,8 @@ export function CalendarSubscribe() {
   const [msg, setMsg] = useState('');
   const dir = `${location.origin}${location.pathname.replace(/index\.html$/, '')}data/`;
   const feeds = [
-    ['calendar.ics', '실제 공고 일정', '관련 공고의 공고일·접수·발표·계약·마감. 마감 3일 전 알림'],
-    ['schedule.ics', '후보 단지 예상 일정', '목록의 단지들 청약·계약·입주 예정일. 청약 2주 전·3일 전 알림. 공고가 나오면 실제 날짜로 바뀌어요'],
+    ['calendar.ics', '실제 공고 일정', '관련 공고의 공고일·접수·발표·계약·마감. 접수·마감 3일 전과 당일 아침 9시에 알림'],
+    ['schedule.ics', '후보 단지 예상 일정', '목록의 단지들 청약·계약·입주 예정일. 청약 2주 전·3일 전·당일 알림(같은 날 여러 곳이면 한 번만). 공고가 나오면 실제 날짜로 바뀌어요'],
   ];
   const copy = u => navigator.clipboard?.writeText(u).then(() => { setMsg('주소를 복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', u));
   return (
@@ -242,7 +242,15 @@ export function CalendarSubscribe() {
             </div>
           </div>); })}
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요.</p>
+      <details className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-[13px] leading-relaxed text-slate-600">
+        <summary className="cursor-pointer font-semibold text-slate-700">휴대폰에 넣는 방법</summary>
+        <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+          <li><b>아이폰</b>: "구독"을 누르고 확인 창에서 구독 → 추가. 알림이 안 오면 설정 → 캘린더 → 계정 → 구독한 캘린더에서 "알림 제거"가 꺼져 있는지 확인해요.</li>
+          <li><b>안드로이드(구글 캘린더)</b>: 휴대폰에서는 바로 구독이 안 돼요. "주소 복사" 후 PC 브라우저에서 calendar.google.com → 다른 캘린더 + → URL로 추가에 붙여 넣으면 휴대폰 구글 캘린더에도 나타나요. 휴대폰 캘린더 앱의 설정에서 그 캘린더의 "동기화"를 켜 주세요. 구글 캘린더는 구독한 캘린더에 들어 있는 알림을 쓰지 않을 수 있어요. 그럴 땐 PC 구글 캘린더의 그 캘린더 설정에서 종일 일정 알림을 직접 정해 주세요.</li>
+          <li><b>삼성 캘린더</b>: 구글 계정 캘린더를 함께 보면 위 방법으로 넣은 일정이 같이 보여요.</li>
+        </ol>
+        <p className="mt-1.5 text-[12.5px] text-slate-500">캘린더 앱이 새 일정을 가져오는 주기에 따라 몇 시간에서 하루쯤 늦게 들어올 수 있어요. 계정이나 가입은 필요 없어요.</p>
+      </details>
     </Card>
   );
 }
