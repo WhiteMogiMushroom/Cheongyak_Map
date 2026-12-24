@@ -5,12 +5,20 @@ import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive, applySHSched } from './overlay.js';
+import { snap, diffSnap, stampChanges, chgText } from './changes.js';
+import { ls } from './route.js';
+import { today } from './calc.js';
+
+// 공고를 적용하기 전 값 (빌드에 들어 있는 값). 자동 갱신이 바꾼 값을 여기와 비교한다
+const BASE = snap(COMPLEXES);
+// 처음 실행 때 이미 바뀌어 있던 값은 날짜 없이('') 남겨 알림이 한꺼번에 뜨지 않게 한다
+function trackChanges() { const old = ls.get('chg', null); const r = stampChanges(diffSnap(BASE, snap(COMPLEXES)), old || {}, old ? today() : ''); ls.set('chg', r.store); return r.list; }
 import { feedHealth } from './flow.js';
 import { applyWait } from './waitflow.js';
 import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
 
-export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0, failed: [], reload: () => { } });
+export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0, failed: [], changes: [], reload: () => { } });
 export const useLive = () => useContext(LiveCtx);
 // failed: 네트워크 오류로 못 받은 자료 (파일이 없는 404 는 '없음'으로 보고 조용히 숨김). reload() 로 다시 시도
 export function useLiveState() {
@@ -22,7 +30,7 @@ export function useLiveState() {
       .catch(() => { setD(s => ({ ...s, failed: s.failed.includes(k) ? s.failed : [...s.failed, k] })); return null; });
     get('wait').then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
-      get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
+      get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; const ch = k === 'notices' ? trackChanges() : null; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied, changes: ch || s.changes || [] })); });
   }, [tick]);
   return { ...d, reload: () => setTick(t => t + 1) };
 }
@@ -124,12 +132,12 @@ export function NoticeBox({ c }) {
       <ul className="mt-1.5 space-y-1.5">{list.slice(0, 4).map(x => {
         const how = x.match.find(m => m.id === c.id)?.how;
         return <li key={x.id}><a href={x.url} target="_blank" rel="noopener" className="block text-[14px] leading-snug text-emerald-900 underline-offset-2 hover:underline">
-          <SrcBadge src={x.src} /> {x.fix && <span className="rounded bg-amber-100 px-1 text-[11.5px] font-bold text-amber-800">정정</span>} {x.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
+          <SrcBadge src={x.src} /> {x.fix && <span className="rounded bg-amber-100 px-1 text-[11.5px] font-bold text-amber-800">정정</span>} {x.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')} <span className="text-emerald-700">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
           {x.fix && <span className="mt-0.5 block text-[12.5px] font-semibold text-amber-800">정정공고예요. 일정·자격·금액이 바뀌었을 수 있으니 공고문을 다시 확인하세요.</span>}
-          {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800/70">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
+          {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
           <NoticeFacts x={x} /></li>;
       })}</ul>
-      <p className="mt-1.5 text-[12.5px] text-emerald-800/70">{c.liveFrom ? '이 공고의 임대조건·일정을 아래 계산에 자동으로 넣었어요. 그래도 최종 값은 공고문으로 확인하세요.' : '공고가 나오면 아래 추정 일정·가격 대신 공고문 값을 믿으세요.'}</p>
+      <p className="mt-1.5 text-[12.5px] text-emerald-800">{c.liveFrom ? '이 공고의 임대조건·일정을 아래 계산에 자동으로 넣었어요. 그래도 최종 값은 공고문으로 확인하세요.' : '공고가 나오면 아래 추정 일정·가격 대신 공고문 값을 믿으세요.'}</p>
     </div>
   );
 }
@@ -237,4 +245,16 @@ export function CalendarSubscribe() {
       <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요.</p>
     </Card>
   );
+}
+
+// 상세: 이 단지에서 자동 갱신으로 바뀐 값
+export function ChangeNote({ id }) {
+  const { changes } = useLive();
+  const ds = (changes || []).filter(d => d.id === id);
+  if (!ds.length) return null;
+  return (
+    <div className="mt-2 rounded-xl bg-teal-50 px-3 py-2 text-[13.5px] text-teal-900 ring-1 ring-teal-100">
+      <b>공고 자료로 바뀐 값</b>
+      <ul className="mt-0.5 space-y-0.5">{ds.map(d => <li key={d.key}>{chgText(d)}{d.at && <span className="text-[12px] text-teal-700"> · {d.at.slice(5).replace('-', '.')} 확인</span>}</li>)}</ul>
+    </div>);
 }

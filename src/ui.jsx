@@ -26,7 +26,7 @@ export function SvcSwitch() {
       <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2" y="2" width="12" height="8.5" rx="1" /><path d="M2 13.5h12M5 10.5v3M11 10.5v3" strokeLinecap="round" /></svg>
       서비스 면적
       <span className={cx('relative h-5 w-9 rounded-full transition-colors', on ? 'bg-teal-500' : 'bg-slate-300')}>
-        <span className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-all', on ? 'left-[18px]' : 'left-0.5')} />
+        <span className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-[left] duration-200', on ? 'left-[18px]' : 'left-0.5')} />
       </span>
     </button>);
 }
@@ -256,11 +256,14 @@ function Row({ color, dashed, icon, tag, title, sub, min }) {
 
 export function Sheet({ open, onClose, children, title, wide }) {
   useEffect(() => { if (!open) return; const f = e => e.key === 'Escape' && onClose(); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [open, onClose]);
+  // 열리면 시트로 초점을 옮기고, 닫히면 연 버튼으로 돌려준다
+  const panel = useRef(null);
+  useEffect(() => { if (!open) return; const back = document.activeElement; panel.current?.focus({ preventScroll: true }); return () => back?.focus?.({ preventScroll: true }); }, [open]);
   if (!open) return null;
   // body 로 띄운다: 부모에 backdrop-blur·transform 이 있으면 fixed 가 그 안에 갇혀 잘리기 때문
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40 lg:items-center lg:p-6" onClick={onClose}>
-      <div className={cx('anim-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3 lg:max-h-[88vh] lg:rounded-3xl lg:px-7 lg:pb-8', wide && 'lg:max-w-3xl')} onClick={e => e.stopPropagation()}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={cx('anim-up sheet-scroll outline-none max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3 lg:max-h-[88vh] lg:rounded-3xl lg:px-7 lg:pb-8', wide && 'lg:max-w-3xl')} onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
         <div className="mb-1 flex items-center justify-between">{title ? <h2 className="text-lg font-bold">{title}</h2> : <span />}<button onClick={onClose} className="rounded-full bg-slate-100 p-1.5 text-slate-600" aria-label="닫기"><Icon.close className="size-5" /></button></div>
         {children}

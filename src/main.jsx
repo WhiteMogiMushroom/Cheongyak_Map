@@ -75,11 +75,12 @@ function App({ shared0 }) {
   return (
     <SettingsCtx.Provider value={{ S, setS }}><RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}><LiveCtx.Provider value={LIVE}>
     <div className="mx-auto min-h-full max-w-xl lg:max-w-none lg:pl-[208px]">
+      <a href="#main" className="skip bg-brand-600 text-white" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>본문으로 건너뛰기</a>
       <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur lg:hidden">
-        <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
+        <div className="flex items-center gap-2"><img src="icons/icon.svg" alt="" width="28" height="28" className="size-7 rounded-lg" /><span className="text-[19px] font-extrabold tracking-tight text-brand-600">청약맵</span></div>
         <span className="flex items-center gap-1"><span className="text-[12.5px] text-slate-500">{TABS.find(t => t[0] === tab)[1]}</span><AlertsButton R={R} fav={fav} open={setOpenId} go={go} className="-mr-2" /></span>
       </header>
-      <main className={cx('px-4 pb-28 pt-4 lg:mx-auto lg:px-8 lg:pb-12 lg:pt-6', tab === 'map' ? 'lg:max-w-none' : 'lg:max-w-6xl')}>
+      <main id="main" tabIndex={-1} className={cx('outline-none', 'px-4 pb-28 pt-4 lg:mx-auto lg:px-8 lg:pb-12 lg:pt-6', tab === 'map' ? 'lg:max-w-none' : 'lg:max-w-6xl')}>
         <h1 className="sr-only">청약맵 — 행복주택·공공임대 비교</h1>
         <div className="-mt-3 lg:-mt-3"><NetBanner /></div>
         <div className={tab === 'home' ? '' : 'hidden'}><Home R={R} S={S} fav={fav} cardProps={cardProps} go={go} open={setOpenId} /></div>
@@ -89,7 +90,7 @@ function App({ shared0 }) {
         <div className={tab === 'cal' ? 'lg:max-w-4xl' : 'hidden'}>{seen.has('cal') && <Calendar fav={fav} open={setOpenId} />}</div>
         <div className={tab === 'money' ? 'lg:max-w-3xl' : 'hidden'}>{seen.has('money') && <Money R={R} S={S} setS={setS} open={setOpenId} />}</div>
       </main>
-      {tab === 'list' && cmp.size >= 2 && <button onClick={() => setCmpOpen(true)} className="fixed bottom-24 right-4 z-40 rounded-full lg:bottom-8 lg:right-8 bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand-600/30">{cmp.size}곳 비교하기</button>}
+      {tab === 'list' && cmp.size >= 2 && <button onClick={() => setCmpOpen(true)} className="fixed bottom-24 right-4 z-40 rounded-full lg:bottom-8 lg:right-8 bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/20">{cmp.size}곳 비교하기</button>}
       {/* 휴대폰: 아래 탭 / 넓은 화면(lg 이상): 왼쪽 메뉴 */}
       <nav className="safe-b fixed inset-x-0 bottom-0 z-[700] border-t border-slate-200/70 bg-white/95 backdrop-blur lg:inset-x-auto lg:top-0 lg:bottom-0 lg:left-0 lg:w-[208px] lg:border-t-0 lg:border-r">
         <div className="hidden items-center gap-2 px-5 pb-4 pt-6 lg:flex"><img src="icons/icon.svg" alt="" className="size-8 rounded-lg" /><span className="text-[21px] font-extrabold tracking-tight text-brand-600">청약맵</span><AlertsButton R={R} fav={fav} open={setOpenId} go={go} className="ml-auto -mr-2" /></div>

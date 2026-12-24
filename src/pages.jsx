@@ -1,4 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
+import { ChangeNote } from './live.jsx';
 import { openMine } from './minesheet.jsx';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2 } from './calc.js';
@@ -30,7 +31,7 @@ import { APT } from './apt.js';
 import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, STALE_DAYS, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { MOVE_ITEMS, moveSum, today } from './calc.js';
-import { checkList, ASM_LABEL, MONEY_ASM, homeLayout, homeMove, homeToggle } from './todof.js';
+import { checkList, ASM_LABEL, MONEY_ASM, homeLayout, homeMove, homeToggle, pushRecent } from './todof.js';
 import { PAN_ICON } from './panicons.js';
 import { Card, Chip, Sheet, ComplexCard, ComplexRow, useSwipe, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
 
@@ -58,6 +59,7 @@ export function Detail({ c, r, R, fav, onFav, memo, setMemo, onMap, inMap }) {
       <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="blue">종합 {r.rank ? `${r.rank}위` : '순위 밖'}</Chip><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} /></div>
       {c.mine && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-violet-50 px-3 py-2 text-[13.5px] text-violet-900 ring-1 ring-violet-100"><span>직접 추가한 단지예요. 값은 넣은 그대로 계산해요.</span><button type="button" onClick={() => openMine(c.id)} className="min-h-[40px] shrink-0 rounded-lg bg-white px-3 font-semibold text-violet-800 ring-1 ring-violet-200">고치기</button></div>}
       <OneLine c={c} r={r} />
+      <ChangeNote id={c.id} />
       {R && !c.mine && <RoundButton c={c} R={R} />}
       <label className="mt-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 text-[14px] font-semibold text-slate-700">
         <span>핵심만 보기 <span className="font-normal text-slate-500">· 숫자와 판정만</span></span>
@@ -233,7 +235,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
     <div>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-6">
       <div className="lg:sticky lg:top-6">
-      <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-500 p-5 text-white shadow-lg shadow-brand-600/20">
+      <div className="hero rounded-3xl bg-brand-600 p-5 text-white shadow-sm">
         {next ? <>
           <div className="text-[14px] text-white/75">다음 청약 {applyFixed(next) ? '(공고 확정)' : '(추정)'}</div>
           <div className="mt-1 flex items-end gap-2"><span className="text-[44px] font-extrabold leading-none tracking-tight">D-{daysUntil(next.apply)}</span><span className="pb-1 text-sm text-white/80">{next.apply}</span></div>
@@ -302,6 +304,9 @@ export function Home({ R, S, fav, cardProps, go, open }) {
 export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const [F, setF] = useState({ pan: '전체', group: '전체', feas: '전체', fav: false, sort: 'rank' });
   const [qs, setQs] = useState('');
+  const [qh, setQh0] = useState(() => ls.get('qhist', [])), [qf, setQf] = useState(false), qt = useRef(0);
+  const setQh = v => { setQh0(v); ls.set('qhist', v); };
+  const keepQ = () => { if (qs.trim().length >= 2) setQh(pushRecent(qh, qs)); };
   const q = useQuick();
   const [more, setMore] = useState(false);
   const [compact, setCompact0] = useState(() => !!ls.get('ui', {}).compact);
@@ -319,9 +324,14 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
       <div className="sticky top-[57px] z-20 -mx-4 space-y-1.5 bg-slate-100/95 px-4 pb-2 pt-1 backdrop-blur lg:top-0 lg:-mx-8 lg:px-8 lg:pt-3">
         <label className="flex items-center gap-2 rounded-full bg-white px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
           <Ico n="search" className="text-slate-400" />
-          <input type="search" value={qs} onChange={e => setQs(e.target.value)} placeholder="단지 이름 · 동네 · 역 검색" aria-label="단지 검색" className="min-w-0 flex-1 bg-transparent py-2 text-[14.5px] focus:outline-none" />
+          <input type="search" value={qs} onChange={e => setQs(e.target.value)} onFocus={() => { clearTimeout(qt.current); setQf(true); }} onBlur={() => { keepQ(); qt.current = setTimeout(() => setQf(false), 150); }} onKeyDown={e => e.key === 'Enter' && (keepQ(), e.currentTarget.blur())} placeholder="단지 이름 · 동네 · 역 검색" aria-label="단지 검색" className="min-w-0 flex-1 bg-transparent py-2 text-[14.5px] focus:outline-none" />
           {qs && <button type="button" onClick={() => setQs('')} aria-label="검색어 지우기" className="hit -mr-1 p-1 text-slate-400"><Icon.close className="size-4" /></button>}
         </label>
+        {qf && !qs && qh.length > 0 && <div className="flex flex-wrap items-center gap-1.5 px-1" aria-label="최근 검색">
+          <span className="text-[12.5px] text-slate-500">최근</span>
+          {qh.map(t => <button key={t} type="button" onMouseDown={e => e.preventDefault()} onClick={() => { setQs(t); setQh(pushRecent(qh, t)); }} className="min-h-[36px] rounded-full bg-white px-3 text-[13.5px] font-medium text-slate-700 ring-1 ring-slate-200 hover:ring-brand-300">{t}</button>)}
+          <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => setQh([])} className="min-h-[36px] px-2 text-[12.5px] text-slate-500 underline-offset-2 hover:underline">지우기</button>
+        </div>}
         <QuickChips q={q} />
         <div className="flex items-center gap-1.5">
           <button onClick={() => setMore(v => !v)} aria-expanded={more} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', more || nMore ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}>판정·면적·가능{nMore ? ` ${nMore}` : ''} <Ico n={more ? 'chevUp' : 'chevDown'} /></button>
@@ -622,14 +632,14 @@ function LoanGuide() {
         </ul>
       </Card>
 
-      <div className="mt-3 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 p-4 ring-1 ring-amber-200/70">
+      <div className="mt-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200/70">
         <div className="text-[14.5px] font-bold text-amber-900">내 경우 체크</div>
         <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[13.5px] leading-relaxed text-amber-900/90">
           <li>합산이 7,500만을 넘으면 연소득 5,000만 이하인 사람이 신청인이 되면 돼요.</li>
           <li>소득을 맞춰도 순자산·무주택·신용 심사는 따로 받아요.</li>
           <li>계약 전에 수탁은행에 "신청인 1인 소득 기준으로 신혼 버팀목 되는지" 꼭 물어보세요.</li>
         </ul>
-        <p className="mt-2 text-[12px] text-amber-800/70">대출 전문가의 조언이 아니라 공개 자료를 정리한 거예요.</p>
+        <p className="mt-2 text-[12px] text-amber-800">대출 전문가의 조언이 아니라 공개 자료를 정리한 거예요.</p>
       </div>
 
       <div className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200/70">
@@ -638,7 +648,7 @@ function LoanGuide() {
         <p className="mt-2 text-[12px] text-slate-500">정부 공식 고시는 기금e든든(enhuf.molit.go.kr)에서 최종 확인하세요.</p>
       </div>
 
-      <button type="button" onClick={top} className="mx-auto mb-2 mt-6 flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-[14px] font-semibold text-white shadow-lg shadow-slate-900/15 active:scale-95">
+      <button type="button" onClick={top} className="mx-auto mb-2 mt-6 flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-[14px] font-semibold text-white shadow-md">
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>맨 위로
       </button>
     </section>

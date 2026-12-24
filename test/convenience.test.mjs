@@ -334,3 +334,26 @@ test('단지 직접 추가: 빈칸 검사 · 같은 모양 · 다시 넣어도 �
   syncMine(list, []);
   assert.deepEqual(list, [{ id: 'a' }]);
 });
+
+test('최근 바뀐 값: 전후 비교와 처음 본 날', async () => {
+  const { snap, diffSnap, stampChanges, chgText } = await import('../src/changes.js');
+  const a = snap([{ id: 'x', apply: '2027-06-15', contract: '2027-11-16', dep: 8000, rent: 30, size: 44, assumed: { price: true } }, { id: 'u', mine: true, apply: '2027-01-01' }]);
+  assert.deepEqual(Object.keys(a), ['x']);
+  const b = { x: { ...a.x, apply: '2027-06-10', dep: 8200, asm: false } };
+  const d = diffSnap(a, b);
+  assert.deepEqual(d.map(x => x.k), ['apply', 'dep', 'asm']);
+  assert.equal(chgText(d[1]), '보증금 8,000만 → 8,200만');
+  const s1 = stampChanges(d, {}, '2026-12-20');
+  const s2 = stampChanges(d.slice(0, 1), s1.store, '2026-12-24');
+  assert.equal(s2.list[0].at, '2026-12-20');
+  assert.equal(Object.keys(s2.store).length, 1);
+  assert.equal(chgText(d[2]), '금액이 공고로 확정됐어요');
+});
+
+test('검색 최근 기록: 앞에 넣고 중복 없이 5개', async () => {
+  const { pushRecent } = await import('../src/todof.js');
+  assert.deepEqual(pushRecent([], ' 녹번 '), ['녹번']);
+  assert.deepEqual(pushRecent(['a1', '녹번'], '녹번'), ['녹번', 'a1']);
+  assert.deepEqual(pushRecent(['a1'], 'x'), ['a1']);
+  assert.equal(pushRecent(['1a', '2a', '3a', '4a', '5a'], '6a').length, 5);
+});
