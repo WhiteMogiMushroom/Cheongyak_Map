@@ -351,7 +351,7 @@ export function PlanPage({ R, open }) {
   const firstWin = sc.housedBy;
   return (
     <div>
-      <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-5 text-white shadow-lg shadow-brand-600/20">
+      <div className="hero rounded-3xl bg-brand-600 p-5 text-white shadow-sm">
         <div className="text-[13.5px] font-semibold text-white/70">내 청약 시나리오</div>
         {firstWin ? <div className="mt-1 text-[20px] font-extrabold">{firstWin.c.name} 당첨 → 입주 {ym(firstWin.c.movein)}</div>
           : <div className="mt-1 text-[20px] font-extrabold">{sc.open.length ? <>남은 {sc.open.length}곳 중 한 곳 이상 <span className="text-amber-300">{(sc.pAny * 100).toFixed(sc.pAny < 0.1 ? 1 : 0)}%</span></> : '단지를 예약해 보세요'}</div>}

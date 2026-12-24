@@ -33,7 +33,7 @@ export function Tour({ go }) {
         </div>
         <b className="text-[17px]">{s.title}</b>
         <p className="mt-1.5 text-[14.5px] leading-relaxed text-slate-600">{s.text}</p>
-        <div className="mt-3 flex gap-1.5" aria-hidden="true">{STEPS.map((_, k) => <span key={k} className={cx('h-1.5 rounded-full transition-all', k === i ? 'w-5 bg-brand-600' : 'w-1.5 bg-slate-300')} />)}</div>
+        <div className="mt-3 flex gap-1.5" aria-hidden="true">{STEPS.map((_, k) => <span key={k} className={cx('h-1.5 rounded-full transition-[width,background-color] duration-200', k === i ? 'w-5 bg-brand-600' : 'w-1.5 bg-slate-300')} />)}</div>
       </div>
       <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
         <button type="button" onClick={done} className="min-h-[44px] rounded-xl px-4 text-[14px] font-semibold text-slate-500">건너뛰기</button>

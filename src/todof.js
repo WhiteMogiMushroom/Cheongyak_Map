@@ -1,6 +1,7 @@
 import { COMPLEXES } from './data.js';
 import { daysUntil } from './calc.js';
 import { progOf } from './elig.js';
+import { chgText } from './changes.js';
 
 // 관심(★) 단지 → 없으면 순위 안 단지·최우선(◎)
 export function targetsOf(R, fav) {
@@ -59,7 +60,7 @@ export function docWarn(id, val, notice, today) {
 // ---------- 알림 모아보기 ----------
 // 여러 곳에서 오는 알림을 한 목록으로. key가 같으면 같은 알림 (본 것 표시용)
 // news: waitNews 결과, notices: data/notices.json items, tasks: noticeTasks 결과, payDue: 이번 달 납입 체크 안 함
-export function collectAlerts({ news = [], notices = [], tasks = [], payDue = null, backup = null, now, names = {} }) {
+export function collectAlerts({ news = [], notices = [], tasks = [], payDue = null, backup = null, changes = [], watch = null, now, names = {} }) {
   const out = [], ago = d => (Date.parse(now) - Date.parse(d)) / 864e5, left = d => (Date.parse(d) - Date.parse(now)) / 864e5;
   for (const x of news) out.push({ key: `wait:${x.id}:${x.seq}`, kind: 'wait', icon: 'notice', title: `${names[x.id] || x.id} 예비 ${x.rows.map(r => r[3] + '번').join('·')}까지 불렀어요`, sub: `내 예비 ${x.no}번 · ${x.date || ''} 게시`, id: x.id, seq: x.seq, d: x.date || now });
   for (const n of notices) {
@@ -73,9 +74,13 @@ export function collectAlerts({ news = [], notices = [], tasks = [], payDue = nu
     else if (ago(n.seen || n.date) <= 7) out.push({ key: `new:${n.id}`, kind: 'new', icon: 'notice', title: n.title, sub: `${n.src} 새 공고 · ${n.date || ''}`, url: n.url, id: n.match?.[0]?.id, d: n.seen || n.date });
   }
   for (const t of tasks) out.push({ key: `task:${t.c.id}:${t.steps[0].k}:${t.steps[0].d}`, kind: 'task', icon: 'cal', title: `공고 확정 · ${t.c.name}`, sub: t.steps.map(s => `${s.t} ${s.d.slice(5).replace('-', '.')}${s.sub}`).join(' · '), id: t.c.id, d: t.steps[0].d });
+  // 자동 갱신으로 바뀐 값: 관심 단지(watch)만, 14일 안에 처음 본 것. 단지·날짜별로 한 줄
+  const byC = new Map();
+  for (const d of changes) if (d.at && ago(d.at) <= 14 && (!watch || watch.has(d.id))) { const k = d.id + '|' + d.at; byC.set(k, [...(byC.get(k) || []), d]); }
+  for (const [k, ds] of byC) out.push({ key: `chg:${k}:${ds.map(d => d.k + d.to).join(',')}`, kind: 'chg', icon: 'notice', title: `값이 바뀌었어요 · ${names[ds[0].id] || ds[0].id}`, sub: ds.map(chgText).join(' · '), id: ds[0].id, d: ds[0].at });
   if (payDue) out.push({ key: `pay:${payDue}`, kind: 'pay', icon: 'won', title: `${+payDue.slice(5)}월 청약통장 납입 체크`, sub: '납입했으면 눌러서 기록', d: now });
   if (backup) out.push({ key: `backup:${now.slice(0, 7)}`, kind: 'backup', icon: 'download', title: backup.at ? `마지막 백업 뒤 ${backup.days}일 지났어요` : '아직 백업한 적이 없어요', sub: '폰을 바꾸거나 브라우저 데이터를 지우면 기록이 사라져요 · 눌러서 백업', d: now });
-  const rank = { due: 0, fix: 1, wait: 2, task: 3, new: 4, pay: 5, backup: 6 };
+  const rank = { due: 0, fix: 1, wait: 2, task: 3, chg: 4, new: 5, pay: 6, backup: 7 };
   return out.sort((a, b) => rank[a.kind] - rank[b.kind] || String(b.d).localeCompare(String(a.d)));
 }
 
@@ -153,4 +158,12 @@ export function sameRound(c, list = COMPLEXES) {
   if (!c?.apply || c.pan === '✕' || c.pan === '참고') return [];
   const p = progOf(c);
   return list.filter(x => x.pan !== '✕' && x.pan !== '참고' && x.sup === c.sup && x.apply === c.apply && progOf(x) === p);
+}
+
+// ---------- 검색 최근 기록 ----------
+// 맨 앞에 넣고 같은 말은 하나만, 최대 n개. 2글자 미만은 남기지 않음
+export function pushRecent(list, q, n = 5) {
+  const t = (q || '').trim();
+  if (t.length < 2) return list || [];
+  return [t, ...(list || []).filter(x => x !== t)].slice(0, n);
 }

@@ -1,6 +1,6 @@
 // 백업·공유용 직렬화 (브라우저·Node 테스트 공용)
 const P = 'cy_';
-export const ALL = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'odsay', 'routes', 'qf', 'prep', 'fold', 'visit', 'ui', 'waitseen', 'savelog', 'brief', 'paylog', 'alertseen', 'tour', 'mine'];
+export const ALL = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'odsay', 'routes', 'qf', 'prep', 'fold', 'visit', 'ui', 'waitseen', 'savelog', 'brief', 'paylog', 'alertseen', 'tour', 'mine', 'qhist', 'chg'];
 export const SHARE = ['profile', 'plan', 'extra', 'fav', 'memo', 'settings', 'places2', 'log', 'qf', 'prep', 'visit', 'savelog', 'paylog', 'mine']; // API 키·경로 캐시는 공유하지 않음
 
 export function collect(keys, store = localStorage) {

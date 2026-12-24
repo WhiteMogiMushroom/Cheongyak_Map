@@ -82,10 +82,12 @@ test('후보 이름 뽑기·이미 있는 단지 제외', () => {
 test('구독 캘린더(.ics): 일정·마감 알림·줄 접기', () => {
   const x = { id: 'LH-1', src: 'LH', title: '서울가좌, 휘경 행복주택; 예비입주자 모집', url: 'https://apply.lh.or.kr/x', rel: true, date: '2026-11-30', close: '2026-12-15', detail: { apply: ['2026-12-08', '2026-12-10'], win: '2026-12-30' } };
   const ics = buildICS([x, { ...x, id: 'LH-2', rel: false }], '2026-12-07');
-  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 4);                 // 공고·접수·발표·마감
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 5);                 // 공고·접수·접수 마지막 날·발표·마감
   assert.match(ics, /DTSTART;VALUE=DATE:20261208\r\nDTEND;VALUE=DATE:20261211/);
   assert.match(ics.replace(/\r\n /g, ''), /서울가좌\\, 휘경 행복주택\\;/);   // 접힌 줄을 펴서 확인
-  assert.match(ics, /TRIGGER:-P3D/);
+  // 알림: 3일 전 아침 9시(-2일 15시간)와 당일 아침 9시. 모든 일정에 하나 이상
+  assert.match(ics, /TRIGGER:-P2DT15H/); assert.match(ics, /TRIGGER:PT9H/);
+  for (const e of ics.split('BEGIN:VEVENT').slice(1)) assert.match(e, /BEGIN:VALARM/);
   for (const l of ics.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l);
 });
 test('공고 실제값을 단지에 반영 (이름으로 이어진 단지만)', () => {

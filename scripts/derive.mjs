@@ -62,23 +62,31 @@ const esc = s => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m
 const d8 = s => s.replace(/-/g, '');
 const next = s => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 const fold = l => { const out = []; let s = l; while (Buffer.byteLength(s) > 74) { let i = 74; while (Buffer.byteLength(s.slice(0, i)) > 74) i--; out.push(s.slice(0, i)); s = ' ' + s.slice(i); } out.push(s); return out.join('\r\n'); };
+// 알림: 종일 일정의 시작(그날 0시) 기준. 3일 전·전날·당일 모두 아침 9시
+export const ALARM = { D14: '2주 전', D3: '3일 전', D1: '하루 전', D0: '오늘' };
+const TRIG = { D14: '-P13DT15H', D3: '-P2DT15H', D1: '-PT15H', D0: 'PT9H' };
+const valarm = (a, text) => ['BEGIN:VALARM', `TRIGGER:${TRIG[a]}`, 'ACTION:DISPLAY', `DESCRIPTION:${esc(text)}`, 'END:VALARM'];
 export function buildICS(items, now = today()) {
   const stamp = now.replace(/-/g, '') + 'T000000Z';
   const ev = [];
-  const add = (x, k, start, end, label, alarm) => {
+  const add = (x, k, start, end, label, alarms = []) => {
     if (!start) return;
     ev.push(['BEGIN:VEVENT', `UID:${x.id}-${k}@cheongyak-map`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(start)}`, `DTEND;VALUE=DATE:${d8(next(end || start))}`,
       `SUMMARY:${esc(`[${label}] ${x.title}`)}`, `URL:${x.url}`, `DESCRIPTION:${esc(`${x.src} 공고 · ${x.url}`)}`,
-      ...(alarm ? ['BEGIN:VALARM', 'TRIGGER:-P3D', 'ACTION:DISPLAY', `DESCRIPTION:${esc('마감 3일 전')}`, 'END:VALARM'] : []), 'END:VEVENT']);
+      ...alarms.flatMap(a => valarm(a, `${label} ${ALARM[a]} · ${x.title}`)), 'END:VEVENT']);
   };
   for (const x of items) {
     if (!(x.rel || x.match?.some(m => m.how === 'name'))) continue;
-    add(x, 'notice', x.date, null, '공고');
+    add(x, 'notice', x.date, null, '공고', ['D0']);
     const d = x.detail;
-    if (d?.apply) add(x, 'apply', d.apply[0], d.apply[1], '접수');
-    if (d?.win) add(x, 'win', d.win, null, '발표');
-    if (d?.contract) add(x, 'contract', d.contract, null, '계약');
-    if (x.close) add(x, 'close', x.close, null, '마감', true);
+    if (d?.apply) {
+      add(x, 'apply', d.apply[0], d.apply[1], '접수', ['D3', 'D0']);
+      // 여러 날 접수면 마지막 날도 따로 알려준다
+      if (d.apply[1] && d.apply[1] !== d.apply[0]) add(x, 'applyend', d.apply[1], null, '접수 마지막 날', ['D0']);
+    }
+    if (d?.win) add(x, 'win', d.win, null, '발표', ['D0']);
+    if (d?.contract) add(x, 'contract', d.contract, null, '계약', ['D1', 'D0']);
+    if (x.close) add(x, 'close', x.close, null, '마감', ['D3', 'D0']);
   }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//cheongyak-map//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:청약맵 공고', 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
     ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
@@ -88,17 +96,26 @@ export function buildICS(items, now = today()) {
 export function buildScheduleICS(complexes, now = today()) {
   const stamp = now.replace(/-/g, '') + 'T000000Z';
   const from = new Date(Date.parse(now) - 30 * 864e5).toISOString().slice(0, 10);
-  const ev = [];
+  const ev = [], rows = [];
+  const KINDS = [['apply', '청약', ['D14', 'D3', 'D0']], ['winner', '당첨 발표', ['D0']], ['contract', '계약', ['D3', 'D0']], ['movein', '입주', ['D14']]];
   for (const c of complexes) {
     if (c.pan === '✕' || c.pan === '참고') continue;
-    for (const [k, t, alarms] of [['apply', '청약', ['-P14D', '-P3D']], ['winner', '당첨 발표', []], ['contract', '계약', []], ['movein', '입주', []]]) {
+    for (const [k, t, alarms] of KINDS) {
       const d = c[k]; if (!d || d < from) continue;
       // SH 정기공고 본문으로 접수·발표일만 확정된 단지는 계약·입주가 여전히 추정
       const est = c.liveFrom || (c.schedFrom && (k === 'apply' || k === 'winner')) ? '' : ' (추정)';
-      ev.push(['BEGIN:VEVENT', `UID:${c.id}-${k}@cheongyak-map-plan`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d)}`, `DTEND;VALUE=DATE:${d8(next(d))}`,
-        `SUMMARY:${esc(`[${t}${est}] ${c.name}`)}`, `DESCRIPTION:${esc(`${c.type || ''} · ${c.next || ''}${est ? ' · 예년 일정 기준 추정이라 실제 공고일을 확인하세요' : ''}`)}`,
-        ...alarms.flatMap(a => ['BEGIN:VALARM', `TRIGGER:${a}`, 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${c.name} 청약 ${a === '-P3D' ? '3일' : '2주'} 전`)}`, 'END:VALARM']), 'END:VEVENT']);
+      rows.push({ c, k, t, alarms, d, est });
     }
+  }
+  // 같은 날 같은 일정(예: 정기공고 한 회차에 30곳)이면 알림은 첫 단지에만 한 번 "○○ 외 N곳"으로
+  const group = new Map();
+  for (const r of rows) { const g = `${r.k}|${r.d}`; group.set(g, [...(group.get(g) || []), r]); }
+  for (const r of rows) {
+    const { c, k, t, d, est } = r, same = group.get(`${k}|${d}`), lead = same[0] === r;
+    const who = same.length > 1 ? `${c.name} 외 ${same.length - 1}곳` : c.name;
+    ev.push(['BEGIN:VEVENT', `UID:${c.id}-${k}@cheongyak-map-plan`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d)}`, `DTEND;VALUE=DATE:${d8(next(d))}`,
+      `SUMMARY:${esc(`[${t}${est}] ${c.name}`)}`, `DESCRIPTION:${esc(`${c.type || ''} · ${c.next || ''}${est ? ' · 예년 일정 기준 추정이라 실제 공고일을 확인하세요' : ''}`)}`,
+      ...(lead ? r.alarms.flatMap(a => valarm(a, `${who} ${t}${est} ${ALARM[a]}`)) : []), 'END:VEVENT']);
   }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//cheongyak-map//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:청약맵 후보 단지 일정', 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
     ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';

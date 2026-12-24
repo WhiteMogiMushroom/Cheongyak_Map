@@ -5,12 +5,20 @@ import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive, applySHSched } from './overlay.js';
+import { snap, diffSnap, stampChanges, chgText } from './changes.js';
+import { ls } from './route.js';
+import { today } from './calc.js';
+
+// 공고를 적용하기 전 값 (빌드에 들어 있는 값). 자동 갱신이 바꾼 값을 여기와 비교한다
+const BASE = snap(COMPLEXES);
+// 처음 실행 때 이미 바뀌어 있던 값은 날짜 없이('') 남겨 알림이 한꺼번에 뜨지 않게 한다
+function trackChanges() { const old = ls.get('chg', null); const r = stampChanges(diffSnap(BASE, snap(COMPLEXES)), old || {}, old ? today() : ''); ls.set('chg', r.store); return r.list; }
 import { feedHealth } from './flow.js';
 import { applyWait } from './waitflow.js';
 import { APPLY_SITES } from './config.js';
 import { Card, Section, cx, Ico } from './ui.jsx';
 
-export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0, failed: [], reload: () => { } });
+export const LiveCtx = createContext({ notices: null, market: null, candidates: null, ver: 0, failed: [], changes: [], reload: () => { } });
 export const useLive = () => useContext(LiveCtx);
 // failed: 네트워크 오류로 못 받은 자료 (파일이 없는 404 는 '없음'으로 보고 조용히 숨김). reload() 로 다시 시도
 export function useLiveState() {
@@ -22,7 +30,7 @@ export function useLiveState() {
       .catch(() => { setD(s => ({ ...s, failed: s.failed.includes(k) ? s.failed : [...s.failed, k] })); return null; });
     get('wait').then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
-      get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied })); });
+      get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; const ch = k === 'notices' ? trackChanges() : null; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied, changes: ch || s.changes || [] })); });
   }, [tick]);
   return { ...d, reload: () => setTick(t => t + 1) };
 }
@@ -124,12 +132,12 @@ export function NoticeBox({ c }) {
       <ul className="mt-1.5 space-y-1.5">{list.slice(0, 4).map(x => {
         const how = x.match.find(m => m.id === c.id)?.how;
         return <li key={x.id}><a href={x.url} target="_blank" rel="noopener" className="block text-[14px] leading-snug text-emerald-900 underline-offset-2 hover:underline">
-          <SrcBadge src={x.src} /> {x.fix && <span className="rounded bg-amber-100 px-1 text-[11.5px] font-bold text-amber-800">정정</span>} {x.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')} <span className="text-emerald-700/70">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
+          <SrcBadge src={x.src} /> {x.fix && <span className="rounded bg-amber-100 px-1 text-[11.5px] font-bold text-amber-800">정정</span>} {x.title.replace(/^\[?\s*정정\s*공고\s*\]?\s*/, '')} <span className="text-emerald-700">· {x.date}{x.close ? ` ~ ${x.close}` : ''}</span> <Ico n="external" /></a>
           {x.fix && <span className="mt-0.5 block text-[12.5px] font-semibold text-amber-800">정정공고예요. 일정·자격·금액이 바뀌었을 수 있으니 공고문을 다시 확인하세요.</span>}
-          {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800/70">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
+          {how === 'program' && <span className="mt-0.5 block text-[12.5px] text-emerald-800">같은 유형 정기 공고예요. 이 단지가 포함됐는지 공고문에서 확인하세요.</span>}
           <NoticeFacts x={x} /></li>;
       })}</ul>
-      <p className="mt-1.5 text-[12.5px] text-emerald-800/70">{c.liveFrom ? '이 공고의 임대조건·일정을 아래 계산에 자동으로 넣었어요. 그래도 최종 값은 공고문으로 확인하세요.' : '공고가 나오면 아래 추정 일정·가격 대신 공고문 값을 믿으세요.'}</p>
+      <p className="mt-1.5 text-[12.5px] text-emerald-800">{c.liveFrom ? '이 공고의 임대조건·일정을 아래 계산에 자동으로 넣었어요. 그래도 최종 값은 공고문으로 확인하세요.' : '공고가 나오면 아래 추정 일정·가격 대신 공고문 값을 믿으세요.'}</p>
     </div>
   );
 }
@@ -216,8 +224,8 @@ export function CalendarSubscribe() {
   const [msg, setMsg] = useState('');
   const dir = `${location.origin}${location.pathname.replace(/index\.html$/, '')}data/`;
   const feeds = [
-    ['calendar.ics', '실제 공고 일정', '관련 공고의 공고일·접수·발표·계약·마감. 마감 3일 전 알림'],
-    ['schedule.ics', '후보 단지 예상 일정', '목록의 단지들 청약·계약·입주 예정일. 청약 2주 전·3일 전 알림. 공고가 나오면 실제 날짜로 바뀌어요'],
+    ['calendar.ics', '실제 공고 일정', '관련 공고의 공고일·접수·발표·계약·마감. 접수·마감 3일 전과 당일 아침 9시에 알림'],
+    ['schedule.ics', '후보 단지 예상 일정', '목록의 단지들 청약·계약·입주 예정일. 청약 2주 전·3일 전·당일 알림(같은 날 여러 곳이면 한 번만). 공고가 나오면 실제 날짜로 바뀌어요'],
   ];
   const copy = u => navigator.clipboard?.writeText(u).then(() => { setMsg('주소를 복사했어요'); setTimeout(() => setMsg(''), 3000); }).catch(() => prompt('이 주소를 복사하세요', u));
   return (
@@ -234,7 +242,27 @@ export function CalendarSubscribe() {
             </div>
           </div>); })}
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">아이폰은 "구독"을 누르면 돼요. 구글 캘린더는 PC에서 다른 캘린더 + → URL로 추가 → 복사한 주소를 넣어요.</p>
+      <details className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-[13px] leading-relaxed text-slate-600">
+        <summary className="cursor-pointer font-semibold text-slate-700">휴대폰에 넣는 방법</summary>
+        <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+          <li><b>아이폰</b>: "구독"을 누르고 확인 창에서 구독 → 추가. 알림이 안 오면 설정 → 캘린더 → 계정 → 구독한 캘린더에서 "알림 제거"가 꺼져 있는지 확인해요.</li>
+          <li><b>안드로이드(구글 캘린더)</b>: 휴대폰에서는 바로 구독이 안 돼요. "주소 복사" 후 PC 브라우저에서 calendar.google.com → 다른 캘린더 + → URL로 추가에 붙여 넣으면 휴대폰 구글 캘린더에도 나타나요. 휴대폰 캘린더 앱의 설정에서 그 캘린더의 "동기화"를 켜 주세요. 구글 캘린더는 구독한 캘린더에 들어 있는 알림을 쓰지 않을 수 있어요. 그럴 땐 PC 구글 캘린더의 그 캘린더 설정에서 종일 일정 알림을 직접 정해 주세요.</li>
+          <li><b>삼성 캘린더</b>: 구글 계정 캘린더를 함께 보면 위 방법으로 넣은 일정이 같이 보여요.</li>
+        </ol>
+        <p className="mt-1.5 text-[12.5px] text-slate-500">캘린더 앱이 새 일정을 가져오는 주기에 따라 몇 시간에서 하루쯤 늦게 들어올 수 있어요. 계정이나 가입은 필요 없어요.</p>
+      </details>
     </Card>
   );
+}
+
+// 상세: 이 단지에서 자동 갱신으로 바뀐 값
+export function ChangeNote({ id }) {
+  const { changes } = useLive();
+  const ds = (changes || []).filter(d => d.id === id);
+  if (!ds.length) return null;
+  return (
+    <div className="mt-2 rounded-xl bg-teal-50 px-3 py-2 text-[13.5px] text-teal-900 ring-1 ring-teal-100">
+      <b>공고 자료로 바뀐 값</b>
+      <ul className="mt-0.5 space-y-0.5">{ds.map(d => <li key={d.key}>{chgText(d)}{d.at && <span className="text-[12px] text-teal-700"> · {d.at.slice(5).replace('-', '.')} 확인</span>}</li>)}</ul>
+    </div>);
 }
