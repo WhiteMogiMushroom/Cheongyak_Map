@@ -1,4 +1,7 @@
-import { NEARBY, NEAR_GROUPS, NEAR_R, NEAR_SRC } from './nearby.js';
+import { useEffect, useState } from 'react';
+// 주변 시설 자료(약 40KB)는 '주변' 탭을 처음 열 때 받는다
+let NB = null;
+const loadNB = () => NB ? Promise.resolve(NB) : import('./nearby.js').then(m => (NB = m));
 import { cx, Ico } from './ui.jsx';
 
 const TONE = { life: 'text-brand-600', kids: 'text-pink-600', food: 'text-amber-600', play: 'text-green-600' };
@@ -6,6 +9,10 @@ const mapUrl = q => `https://map.kakao.com/link/search/${encodeURIComponent(q)}`
 
 // 상세 · 주변: 반경 700m 안 시설을 4가지로 나눠 개수와 가장 가까운 곳
 export function NearbyCard({ c }) {
+  const [m, setM] = useState(NB);
+  useEffect(() => { if (!m) loadNB().then(setM).catch(() => {}); }, []);
+  if (!m) return <div className="mt-4 rounded-2xl bg-slate-50 p-3.5 text-[14px] text-slate-500">주변 시설 불러오는 중…</div>;
+  const { NEARBY, NEAR_GROUPS, NEAR_R, NEAR_SRC } = m;
   const N = NEARBY[c.id];
   if (!N) return (
     <div className="mt-4 rounded-2xl bg-slate-50 p-3.5 text-[14px] text-slate-600">

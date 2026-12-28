@@ -14,7 +14,7 @@ function F({ k, label, unit, f, set, type = 'text', hint }) {
   return <label className="block">
     <span className="text-[13px] font-semibold text-slate-700">{label}{hint && <span className="font-normal text-slate-500"> · {hint}</span>}</span>
     <span className="mt-1 flex items-center gap-1.5">
-      <input autoComplete="off" type={type} inputMode={unit ? 'decimal' : undefined} value={f[k]} onChange={e => set({ ...f, [k]: unit ? e.target.value.replace(/[^0-9.]/g, '') : e.target.value })} className={inp} />
+      <input autoComplete="off" type={type} placeholder={type === 'date' ? 'YYYY-MM-DD' : undefined} inputMode={unit ? 'decimal' : undefined} value={f[k]} onChange={e => set({ ...f, [k]: unit ? e.target.value.replace(/[^0-9.]/g, '') : e.target.value })} className={inp} />
       {unit && <span className="shrink-0 whitespace-nowrap text-[13px] text-slate-600">{unit}</span>}
     </span>
   </label>;

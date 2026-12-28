@@ -72,7 +72,7 @@ export function SaveLog({ R, S, setS, list }) {
         {eta == null && pace != null && <p className="mt-2 text-[14px] text-amber-700">최근 기록으로는 돈이 늘지 않았어요. 이 속도로는 목표에 닿지 않아요.</p>}
       </> : <p className="mt-2 rounded-xl bg-slate-50 p-3 text-[14px] text-slate-600">달마다 그 달 말에 모아둔 돈을 적으면 목표 단지 필요 현금({won(goal)})까지 얼마나 왔는지 그래프로 보여 줘요.</p>}
       <div className="mt-3 flex items-end gap-2">
-        <label className="min-w-0 flex-1 text-[13px] text-slate-600">달<input autoComplete="off" type="month" value={ym} onChange={e => setYm(e.target.value)} className="mt-0.5 block min-h-[44px] w-full rounded-xl bg-slate-50 px-2 text-[14px] text-slate-900 ring-1 ring-slate-200" /></label>
+        <label className="min-w-0 flex-1 text-[13px] text-slate-600">달<input autoComplete="off" type="month" placeholder="YYYY-MM" value={ym} onChange={e => setYm(e.target.value)} className="mt-0.5 block min-h-[44px] w-full rounded-xl bg-slate-50 px-2 text-[14px] text-slate-900 ring-1 ring-slate-200" /></label>
         <label className="min-w-0 flex-1 text-[13px] text-slate-600">모아둔 돈(만원)<input autoComplete="off" type="number" inputMode="numeric" min={0} step={10} value={amt} placeholder={String(S.saved)} onChange={e => setAmt(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} className="mt-0.5 block min-h-[44px] w-full rounded-xl bg-slate-50 px-3 text-right text-[14px] font-bold text-slate-900 ring-1 ring-slate-200" /></label>
         <button type="button" onClick={add} className="min-h-[44px] shrink-0 rounded-xl bg-brand-600 px-4 text-[14px] font-bold text-white">기록</button>
       </div>

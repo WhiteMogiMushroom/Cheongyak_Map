@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { APPLY_SITES } from './config.js';
+import { OfflineCard } from './offline.jsx';
 import { ChangeNote } from './live.jsx';
 import { openMine } from './minesheet.jsx';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
@@ -59,7 +60,7 @@ export function Detail({ c, r, R, fav, onFav, memo, setMemo, onMap, inMap }) {
       <p className="break-keep text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p>
       <p className="mt-0.5 text-[13px] text-slate-500">종합 {r.rank ? `${r.rank}위` : '순위 밖'}<StaleNote c={c} quiet /></p>
       {/* 판정 배지는 세 가지만: 위치 기준 · 자금 · 자격 (오래된 값 경고는 따로) */}
-      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><OfferChip c={c} /><StaleNote c={c} warnOnly /></div>
+      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} hideMoney /><OfferChip c={c} /><StaleNote c={c} warnOnly /></div>
       <OfferNote c={c} />
       {(() => { const e = estList(c, r); return e.length ? <p className="mt-1 text-[13px] text-slate-500">추정 {e.length}개: {e.join(' · ')}</p> : <p className="mt-1 text-[13px] text-green-700">계산에 쓴 값이 모두 확인값이에요</p>; })()}
       {c.mine && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-violet-50 px-3 py-2 text-[14px] text-violet-900 ring-1 ring-violet-100"><span>직접 추가한 단지예요. 값은 넣은 그대로 계산해요.</span><button type="button" onClick={() => openMine(c.id)} className="min-h-[40px] shrink-0 rounded-lg bg-white px-3 font-semibold text-violet-800 ring-1 ring-violet-200">고치기</button></div>}
@@ -525,6 +526,7 @@ export function Money({ R, S, setS, open }) {
       <KidScenario R={R} />
       <IncomeScenario />
       <BackupCard />
+      <OfflineCard />
       </div>
       <div className="lg:[&>*:first-child]:mt-0">
       <Card className="mt-3">

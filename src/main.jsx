@@ -1,3 +1,4 @@
+import { useWarmFav } from './offline.jsx';
 import { createRoot } from 'react-dom/client';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { COMPLEXES } from './data.js';
@@ -71,6 +72,7 @@ function App({ shared0 }) {
   const opened = COMPLEXES.find(c => c.id === openId);
 
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }, []);
+  useWarmFav();
 
   return (
     <SettingsCtx.Provider value={{ S, setS }}><RouteCtx.Provider value={RS}><MeCtx.Provider value={ME}><LiveCtx.Provider value={LIVE}>

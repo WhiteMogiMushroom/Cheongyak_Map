@@ -57,7 +57,7 @@ export function ProfileCard() {
       <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-[14px]"><span className="text-slate-600">연봉 합 · 월평균</span><b className="text-brand-700">{won(sum)} · 월 {won(Math.round(sum / 12))}</b></div>
       <div className="mt-3 space-y-2.5">
         <div><span className="text-[14px] font-semibold text-slate-600">혼인 상태</span><div className="mt-1"><Seg2 value={P.status} onChange={u('status')} opts={[['pre', '예비 신혼'], ['married', '혼인신고 함']]} /></div></div>
-        {P.status === 'married' && <label className="block"><span className="text-[14px] font-semibold text-slate-600">혼인신고 연월</span><input autoComplete="off" type="month" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
+        {P.status === 'married' && <label className="block"><span className="text-[14px] font-semibold text-slate-600">혼인신고 연월</span><input autoComplete="off" type="month" placeholder="YYYY-MM" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
         <div className="grid grid-cols-2 gap-2.5">
           <div><Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
             {P.kids > 0 && <Num label="그중 2023.3.28 이후 출생 (태아 포함)" value={Math.min(P.kids, P.nb ?? (P.newborn ? 1 : 0))} onChange={v => u('nb')(Math.min(v, P.kids))} suffix="명" hint="소득·자산 기준이 올라가요" />}</div>
@@ -212,10 +212,10 @@ export function IncomeScenario() {
 }
 
 // ---------- 목록 카드 칩 ----------
-export function VerdictChip({ c, r }) {
+export function VerdictChip({ c, r, hideMoney }) {
   const { P, extra } = useMe();
   const v = verdict(c, r, P, extra[c.id]);
-  if (v.key === 'na') return null;
+  if (v.key === 'na' || (hideMoney && v.key === 'money')) return null;   // 상세 맨 위는 자금 배지가 따로 있어 겹치지 않게
   return <span className={cx('rounded-full px-2 py-0.5 text-[13px] font-bold', v.cls)}>{v.t}{v.pending ? '?' : ''}</span>;
 }
 

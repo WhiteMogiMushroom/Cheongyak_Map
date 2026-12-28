@@ -8,17 +8,19 @@ const star = on => on ? '<sup>*</sup>' : '';
 
 // list: 단지 배열, R: 계산 결과, opt: { verdict: c => 판정 글자, saved: 모은 돈(만원), title }
 export function printHtml(list, R, opt = {}) {
-  const rows = list.map(c => {
+  const off = list.some(c => c.offer);
+  const rows = list.map((c, i) => {
     const r = R[c.id] || {}, pa = !!(c.assumed?.price || c.depAsm), live = !!c.liveFrom;
     return `<tr>
-<td><b>${esc(c.name)}</b><br><small>${esc(c.area)} · ${esc(c.type || '')}</small></td>
+<td>${opt.numbered ? `<b>${i + 1}.</b> ` : ''}<b>${esc(c.name)}</b><br><small>${esc(c.area)} · ${esc(c.type || '')}</small></td>
 <td>${esc(PAN[c.pan]?.label || c.pan)}<br><small>${esc(opt.verdict?.(c) || '')}</small></td>
 <td>${esc(c.size)}㎡${star(c.assumed?.size)}</td>
 <td>${r.hasPrice ? won(c.dep) + star(pa) : '-'}</td>
 <td><b>${r.hasPrice ? fmt1(r.monthly) + '만' + star(pa || c.mgmtAsm) : '-'}</b></td>
 <td>${r.hasPrice ? won(r.cashTotal) + star(pa) : '-'}</td>
 <td>${r.mainName ? esc(r.mainName.replace(/역$/, '')) + ' ' + (r.mainTime ?? '-') + '분' + star(r.mainSrc === 'est') : '-'}</td>
-<td>${esc(c.apply)}${star(!live && !c.schedFrom)}<br><small>입주 ${ym(c.movein)}</small></td>
+${off ? `<td>${c.offer ? (c.offer.now ? `${c.offer.n}호<br><small>입주 ${c.offer.now} · 예비 ${c.offer.wait}</small>` : `예비만 ${c.offer.wait}명`) : '-'}</td>` : ''}
+<td>${esc(c.apply)}${star(!live && !c.schedFrom && !c.fixed)}<br><small>입주 ${ym(c.movein)}</small></td>
 <td>${esc(compText(c))}</td>
 </tr>`;
   }).join('\n');
@@ -35,8 +37,9 @@ th { background: #f1f3f5; font-size: 10.5px; } small { color: #555; } sup { colo
 </style></head><body>
 <div class="bar"><button onclick="print()">인쇄 · PDF로 저장</button></div>
 <h1>${esc(opt.title || '청약맵 요약')}</h1>
+${opt.lead ? `<p class="sub">${esc(opt.lead)}</p>` : ''}
 <p class="sub">${today()} 기준 · ${list.length}곳${opt.saved > 0 ? ` · 모아 둔 돈 ${won(opt.saved)}` : ''}</p>
-<table><thead><tr><th>단지</th><th>판정</th><th>면적</th><th>총 보증금</th><th>월 주거비</th><th>필요 현금</th><th>출퇴근</th><th>접수 · 입주</th><th>최근 경쟁률</th></tr></thead>
+<table><thead><tr><th>단지</th><th>판정</th><th>면적</th><th>총 보증금</th><th>월 주거비</th><th>필요 현금</th><th>출퇴근</th>${off ? '<th>이번 공급</th>' : ''}<th>접수 · 입주</th><th>최근 경쟁률</th></tr></thead>
 <tbody>${rows}</tbody></table>
 <p class="note"><sup>*</sup> 추정값: 공고로 아직 확인 못 한 값이에요. 최종 금액·일정·자격은 반드시 공고문으로 확인하세요.<br>
 월 주거비 = 월세 + 보증금 대출 이자 + 관리비. 필요 현금 = 계약금 + 입주 때 잔금 중 대출 외 금액 + 가구·이사 비용.</p>

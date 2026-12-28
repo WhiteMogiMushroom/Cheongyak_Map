@@ -31,7 +31,7 @@ export function QuickChips({ q }) {
             <input type="checkbox" checked={f.on} onChange={e => q.setOne(f.id, { on: e.target.checked })} className="size-5 shrink-0 accent-brand-600" aria-label={`${f.label(f.v)} 보이기`} />
             <div className="min-w-0 flex-1"><div className="text-[15px] font-semibold">{f.label(f.v)}</div><div className="text-[13px] text-slate-500">{f.hint}</div></div>
             {f.v != null && (f.id === 'movein'
-              ? <input autoComplete="off" type="month" value={f.v} onChange={e => e.target.value && q.setOne(f.id, { v: e.target.value })} className="w-36 rounded-xl bg-slate-50 px-2 py-1.5 text-[14px] ring-1 ring-slate-200" />
+              ? <input autoComplete="off" type="month" placeholder="YYYY-MM" value={f.v} onChange={e => e.target.value && q.setOne(f.id, { v: e.target.value })} className="w-36 rounded-xl bg-slate-50 px-2 py-1.5 text-[14px] ring-1 ring-slate-200" />
               : <span className="flex items-center gap-1"><input autoComplete="off" type="number" inputMode="decimal" step={f.step} value={f.v} onChange={e => { const v = parseFloat(e.target.value); if (!isNaN(v)) q.setOne(f.id, { v }); }} className="w-20 rounded-xl bg-slate-50 px-2 py-1.5 text-right text-[14px] font-bold ring-1 ring-slate-200" /><span className="w-6 text-[13px] text-slate-500">{f.unit}</span></span>)}
           </li>)}
         </ul>

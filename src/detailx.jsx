@@ -1,7 +1,7 @@
 // 상세 화면 보조: 핵심 숫자 줄 · 접는 칸 · 금리 바꿔보기 · 후기 바로가기
 import { useState } from 'react';
 import { fmt1 } from './calc.js';
-import { RATE_PRESETS } from './config.js';
+import { RATE_PRESETS, RATE_SRC } from './config.js';
 import { useSettings } from './prefs.js';
 import { ls } from './route.js';
 import { APT } from './apt.js';
@@ -57,6 +57,7 @@ export function RateBox({ c, r }) {
       <table className="mt-2 w-full text-[14px]"><tbody>{rows.map(x =>
         <tr key={x} className={cx('border-t border-slate-200', x === S.rate && 'font-bold text-brand-700')}><td className="py-1">금리 {x}%</td><td className="text-right">이자 {fmt1(r.loanAmt * x / 1200)}만</td><td className="text-right">월 {fmt1(at(x))}만</td><td className="w-16 text-right text-slate-500">{x === S.rate ? '지금' : `${at(x) > at(S.rate) ? '+' : ''}${fmt1(at(x) - at(S.rate))}`}</td></tr>)}</tbody></table>
       <p className="mt-1.5 text-[13px] text-slate-500">여기서 바꾼 금리는 자금 탭과 같은 값이라 모든 단지의 순위·월 주거비가 같이 바뀌어요.</p>
+      <p className="mt-1 text-[12px] text-slate-500">금리 기준: <a href={RATE_SRC[1]} target="_blank" rel="noopener" className="underline">{RATE_SRC[0]}</a>. 자녀가 있으면 0.3~0.7%p 더 낮아져요.</p>
     </div>);
 }
 

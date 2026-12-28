@@ -26,7 +26,7 @@ export function Onboard({ open, onClose, go }) {
   const steps = [
     ['우리 집 상황', <div key="a" className="space-y-3">
       <div><span className="text-[14px] font-semibold text-slate-600">혼인 상태</span><div className="mt-1"><Seg value={P.status} onChange={u('status')} opts={[['pre', '예비 신혼'], ['married', '혼인신고 함']]} /></div></div>
-      {P.status === 'married' && <label className="block"><span className="text-[14px] font-semibold text-slate-600">혼인신고 연월</span><input autoComplete="off" type="month" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
+      {P.status === 'married' && <label className="block"><span className="text-[14px] font-semibold text-slate-600">혼인신고 연월</span><input autoComplete="off" type="month" placeholder="YYYY-MM" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
       <div><span className="text-[14px] font-semibold text-slate-600">자녀 수 (태아 포함)</span><div className="mt-1"><Seg value={Math.min(P.kids || 0, 3)} onChange={u('kids')} opts={[[0, '없음'], [1, '1명'], [2, '2명'], [3, '3명 이상']]} /></div></div>
       <p className="text-[13px] text-slate-500">혼인 7년 안·예비 신혼부부 우선공급 판정에 써요.</p>
     </div>],

@@ -31,6 +31,21 @@ export function AlertsButton({ R, fav, open, go, className }) {
   const [on, setOn] = useState(false);
   const [seen, setSeen] = useState(() => new Set(ls.get('alertseen', [])));
   const unread = items.filter(x => !seen.has(x.key)).length;
+  // 앱을 열 때 폰 알림: 켜 두면 아직 안 본 새 알림을 한 번씩 (최대 3개). 계정·서버 없이 기기 안에서만
+  const [push, setPush] = useState(() => !!ls.get('ui', {}).push && typeof Notification !== 'undefined' && Notification.permission === 'granted');
+  useEffect(() => {
+    if (!push) return;
+    const done = new Set(ls.get('pushed', [])), fresh = items.filter(x => !seen.has(x.key) && !done.has(x.key)).slice(0, 3);
+    if (!fresh.length) return;
+    ls.set('pushed', [...done, ...fresh.map(x => x.key)].slice(-200));
+    navigator.serviceWorker?.ready.then(r => fresh.forEach(x => r.showNotification(x.title, { body: x.sub || '', tag: x.key, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' }).catch(() => {}))).catch(() => {});
+  }, [push, items.map(x => x.key).join('|')]);
+  const askPush = async () => {
+    if (typeof Notification === 'undefined') return alert('이 브라우저는 알림을 지원하지 않아요. 아이폰은 홈 화면에 추가한 앱에서만 돼요 (iOS 16.4 이상).');
+    const r = push ? 'off' : await Notification.requestPermission();
+    const on = r === 'granted'; setPush(on); ls.set('ui', { ...ls.get('ui', {}), push: on });
+    if (r === 'denied') alert('알림이 막혀 있어요. 기기 설정에서 이 앱의 알림을 허용해 주세요.');
+  };
   const show = () => { setOn(true); };
   const btn = useRef(null);
   // 바로가기로 열면: 화면에 보이는 종 버튼 하나만 (모바일 위쪽 / PC 왼쪽)
@@ -56,7 +71,8 @@ export function AlertsButton({ R, fav, open, go, className }) {
           <Ico n={x.url && x.kind !== 'wait' ? 'external' : x.kind === 'pay' ? 'check' : 'chev'} className="mt-1 text-slate-300" />
         </button></li>)}</ul>
         : <EmptyState icon="bell" title="새 알림이 없어요">관심 단지 공고, 관심 단지 값 변경, 정정공고, 마감 3일 전, 예비번호 게시, 이번 달 납입 체크, 백업 알림이 여기 모여요.</EmptyState>}
-      <p className="mt-2 text-[12px] text-slate-500">앱을 열 때 확인해요(자동 확인은 매일 아침). 푸시 알림은 보내지 않아요.</p>
+      <button type="button" onClick={askPush} aria-pressed={push} className={cx('mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl text-[14px] font-bold ring-1', push ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-700 ring-slate-200')}><Icon.bell className="size-5" />{push ? '폰 알림 켜짐 (누르면 끄기)' : '앱을 열 때 폰 알림 받기'}</button>
+      <p className="mt-2 text-[12px] text-slate-500">앱을 열 때 확인해요(자료 갱신은 매일 아침). 폰 알림을 켜면 새 알림을 폰 알림으로도 띄워요. 앱을 열지 않아도 오는 알림은 구독 캘린더를 쓰세요. 아이폰은 홈 화면에 추가한 앱에서만 돼요.</p>
     </Sheet>
   </>;
 }

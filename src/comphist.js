@@ -43,7 +43,7 @@ export function latestComp(c) {
   const rows = COMP_HIST[c.id];
   if (!rows?.length) return null;
   const mine = rows.filter(r => r[2] === '신혼');
-  const r = (mine.length ? mine : rows).at(-1);
+  const pool = mine.length ? mine : rows, r = pool[pool.length - 1];   // .at(-1) 은 iOS 15.4 미만 사파리에 없음
   return { round: r[0], type: r[1], tier: r[2], hh: r[3], ratio: r[4], mine: mine.length > 0 };
 }
 export const compText = c => { const l = latestComp(c); return l ? `${ratioText(l.ratio)} : 1${l.mine ? '' : ` (${l.tier})`}` : '자료 없음'; };

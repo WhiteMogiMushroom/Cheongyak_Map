@@ -5,7 +5,7 @@ import { Card, cx } from './ui.jsx';
 import { QrSheet } from './qr.jsx';
 import { ls } from './route.js';
 
-import { ALL, SHARE, collect, restore, encZ, decZ, mergeSpouseVisit } from './share.js';
+import { ALL, SHARE, collect, restore, encZ, decZ, mergeSpouseVisit, mergeAll } from './share.js';
 
 // 앱 시작 전: 주소에 #import= 가 있으면 확인 후 적용하고 주소에서 지운다. #view= 는 단지 공유(덮어쓰지 않음)라 값을 돌려준다
 export async function applyShareHash() {
@@ -28,7 +28,9 @@ export async function applyShareHash() {
   try {
     const o = await decZ(h.slice(8));
     const what = Object.keys(o).map(k => ({ profile: '내 정보', plan: '계획', extra: '공고 메모', fav: '관심 ★', memo: '메모', settings: '자금 조건', places2: '직장', log: '청약 기록', mine: '직접 추가 단지', qf: '빠른 필터', prep: '서류 준비', visit: '임장 노트', ui: '화면 설정', waitseen: '예비 알림 확인', savelog: '저축 기록', brief: '핵심만 보기', paylog: '납입 기록', alertseen: '본 알림', odsay: 'ODsay 키' }[k] || k)).join(', ');
-    if (confirm(`받은 정보(${what})로 이 기기의 값을 덮어쓸까요?`)) restore(o);
+    // 기본은 합치기 (관심 ★·청약 기록·메모를 둘 다 남김). 덮어쓰기는 한 번 더 물어본다
+    if (confirm(`받은 정보(${what})를 이 기기 값과 합칠까요?\n관심 ★·청약 기록·계획은 둘 다 남기고, 메모는 '배우자:'로 이어 붙여요. 내 정보·자금 조건은 이 기기 값을 그대로 둬요.`)) mergeAll(o);
+    else if (confirm('합치지 않고 받은 정보로 이 기기 값을 모두 덮어쓸까요?')) restore(o);
   } catch { alert('공유 링크가 깨졌어요. 다시 받아 주세요.'); }
   history.replaceState(null, '', location.pathname + location.search + '#home');
   return null;

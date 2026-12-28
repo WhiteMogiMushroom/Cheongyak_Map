@@ -74,7 +74,7 @@ function Entry({ e, ops, showName, open }) {
         <button onClick={() => ops.del(e.id)} aria-label="기록 지우기" className="-m-1 p-1 text-slate-300 hover:text-slate-500"><Icon.close className="size-4" /></button>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-1.5">
-        <label className="block"><span className="text-[12px] text-slate-500">신청일</span><input autoComplete="off" type="date" value={e.at} onChange={x => ops.upd(e.id, { at: x.target.value })} className={cx(inp, 'mt-0.5 w-full')} /></label>
+        <label className="block"><span className="text-[12px] text-slate-500">신청일</span><input autoComplete="off" type="date" placeholder="YYYY-MM-DD" value={e.at} onChange={x => ops.upd(e.id, { at: x.target.value })} className={cx(inp, 'mt-0.5 w-full')} /></label>
         <label className="block"><span className="text-[12px] text-slate-500">공고 회차</span><input autoComplete="off" value={e.round} placeholder="예: 2026년 2차" onChange={x => ops.upd(e.id, { round: x.target.value })} className={cx(inp, 'mt-0.5 w-full')} /></label>
       </div>
       <div className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">{STAGES.map(([k, t, cls]) =>

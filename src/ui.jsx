@@ -81,9 +81,9 @@ export function KeyInfo({ c, r, big }) {
   const areaSub = <>공급 {supplyText(c)}<span className="mt-0.5 block font-semibold text-slate-700">{rm.text}</span>
     <span className="mt-1.5 block rounded-lg bg-teal-50 px-2 py-1.5 text-teal-900 ring-1 ring-teal-200/70"><span className="text-[12px]">서비스 면적</span> <b className="text-[14px]">{svcText(c) ? svcText(c) + '㎡' : '확인 전'}</b>{c.svc && <span className="block text-[12px] leading-snug text-teal-800/80">{svcNote(c)}</span>}</span></>;
   const areaBox = <Box k={c.planType ? `전용 면적 · ${c.planType}형` : '전용 면적'} v={`${c.exArea || c.size}㎡`} sub={<><span className="font-semibold text-slate-700">{Math.round(py(c.exArea || c.size))}평</span> · {areaSub}</>} asm={a('size')} />;
-  const live = !!c.liveFrom;
+  const live = !!(c.liveFrom || c.schedFrom || c.fixed);   // 공고·접수 날짜가 공고문 값
   const when = (
-    <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[14px]', live ? 'bg-emerald-50' : 'bg-slate-50')}>
+    <div className={cx('flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-3.5 py-2.5 text-[14px]', live ? 'bg-emerald-50' : 'bg-slate-50')}>
       <span className="text-slate-600">공고</span><b>{ym(noticeOf(c))}</b><span className="text-slate-500">(접수 {md(c.apply)})</span>
       <span className="mx-1 h-3 w-px bg-slate-300" />
       <span className="text-slate-600">입주</span><b>{ym(c.movein)}</b>
@@ -174,9 +174,10 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         <OfferChip c={c} />
         {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}
       </div>
-      <p className="mt-1 truncate text-[14px] text-slate-600">
-        <Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}{a('walk') && '(추정)'}
-        {r.mainName && <> · {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</>}
+      {/* 위치는 길면 말줄임, 출퇴근 시간은 항상 보이게 (큰 글씨에서도) */}
+      <p className="mt-1 flex min-w-0 items-baseline gap-1 text-[14px] text-slate-600">
+        <span className="min-w-0 truncate"><Ico n="pin" className="text-brand-600" /> {c.area.replace(/^서울 (?!\()/, '')} · {c.st ? `${c.st}역 ${c.walkMode || '도보'} ${c.walk}분` : `역 ${c.walk}분`}{a('walk') && '(추정)'}</span>
+        {r.mainName && <span className="shrink-0 whitespace-nowrap">· {r.mainName.replace(/역$/, '')} <b className="text-slate-800">{r.mainTime ?? '-'}분</b>{r.mainSrc === 'est' ? '(추정)' : ''}</span>}
       </p>
       <div className="mt-2.5 flex gap-3">
         {c.planImg
@@ -308,7 +309,7 @@ export function QuickLinks({ c }) {
   ].filter(Boolean);
   if (!L.length) return null;
   return <div className="mt-2 grid gap-1.5 sm:grid-cols-2">{L.map(([t, u, sub]) =>
-    <a key={u} href={u} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 hover:bg-slate-50">
+    <a key={u} href={u} target="_blank" rel="noopener" className="flex min-w-0 items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 hover:bg-slate-50">
       <span className="min-w-0 flex-1"><b className="block text-[14px] text-slate-800">{t}</b><span className="block truncate text-[13px] text-slate-500">{sub}</span></span><Ico n="external" className="text-slate-400" /></a>)}</div>;
 }
 

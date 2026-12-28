@@ -386,3 +386,14 @@ test('신청 뒤 흐름: 대상자 발표 기다림 → 대상자인지 묻기 �
   assert.equal(afterApply(L('docs'), f, '2027-02-04')[0].kind, 'winWait');
   assert.deepEqual(afterApply(L('lose'), f, '2027-02-04'), []);
 });
+test('부부 기록 합치기: 목록은 합집합, 메모는 둘 다, 내 정보는 이 기기 값', async () => {
+  const { mergeKey, mergeAll } = await import('../src/share.js');
+  assert.deepEqual(mergeKey('fav', ['a', 'b'], ['b', 'c']), ['a', 'b', 'c']);
+  assert.deepEqual(mergeKey('log', [{ id: 1, cid: 'a' }], [{ id: 1, cid: 'a' }, { id: 2, cid: 'b' }]).map(x => x.id), [1, 2]);
+  assert.equal(mergeKey('memo', { a: '역 가까움' }, { a: '주차 좁음' }).a, '역 가까움\n— 배우자: 주차 좁음');
+  assert.equal(mergeKey('memo', { a: '같음' }, { a: '같음' }).a, '같음');
+  assert.deepEqual(mergeKey('profile', { inc1: 5000 }, { inc1: 1 }), { inc1: 5000 });
+  const m = new Map([['cy_fav', '["a"]']]), store = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  assert.equal(mergeAll({ fav: ['b'], profile: { inc1: 1 } }, store), 2);   // fav 합침 + 이 기기에 없던 profile 은 받음
+  assert.equal(m.get('cy_fav'), '["a","b"]');
+});

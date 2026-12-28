@@ -68,6 +68,7 @@ function FirstPick({ L, R }) {
         {x.warn.length > 0 && <div className="mt-0.5 text-[13px] text-amber-800">주의: {x.warn.join(' · ')}</div>}
       </li>)}</ol>
         : <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[14px] text-slate-700 ring-1 ring-slate-200">지금 정보로는 자격과 자금을 모두 맞추는 단지가 없어요. {rows[0] ? `가장 가까운 곳은 ${rows[0].c.name} (${rows[0].warn.join(' · ')})예요.` : ''}</p>}
+      <button type="button" onClick={() => import('./print.js').then(m => m.openPrint(rows.map(x => x.c), R, { title: `같은 공고 ${rows.length}곳 · ${String(L[0].next || '').split(' (')[0]}`, numbered: true, lead: '1지망 고르기 순서(자격 → 자금 → 바로 입주 → 위치 기준 → 우선순위 → 당첨 가능성 → 월 주거비)로 줄 세웠어요. 같은 공고에서는 한 곳만 신청해요.', verdict: x => rows.find(y => y.c === x)?.warn.join(' · ') || '' }))} className="mt-2 min-h-[44px] w-full rounded-xl bg-white text-[14px] font-bold text-slate-700 ring-1 ring-slate-200">{rows.length}곳 비교표 인쇄 · PDF</button>
       {good.length > 0 && <button type="button" onClick={() => shareFirst(L[0], good)} className="mt-2 min-h-[44px] w-full rounded-xl bg-white text-[14px] font-bold text-brand-700 ring-1 ring-brand-200">이 결과 보내기</button>}
       {msg && <p role="status" className="mt-1 text-[13px] font-semibold text-green-700">{msg}</p>}
       <p className="mt-1.5 text-[12px] text-slate-500">당첨 가능성은 지난 경쟁률로 계산한 추정이에요. 내 정보는 자금 탭에서 바꿀 수 있어요.</p>

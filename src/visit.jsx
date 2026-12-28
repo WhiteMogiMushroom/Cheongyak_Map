@@ -44,7 +44,7 @@ export function VisitCard({ c }) {
   return (
     <div>
       <div className="flex items-center gap-2">
-        <label className="flex items-center gap-1.5 whitespace-nowrap text-[14px] text-slate-600">가 본 날 <input autoComplete="off" type="date" value={v.date || ''} onChange={e => setV(c.id, { date: e.target.value })} className="rounded-lg bg-white px-2 py-1.5 text-[14px] ring-1 ring-slate-200" /></label>
+        <label className="flex items-center gap-1.5 whitespace-nowrap text-[14px] text-slate-600">가 본 날 <input autoComplete="off" type="date" placeholder="YYYY-MM-DD" value={v.date || ''} onChange={e => setV(c.id, { date: e.target.value })} className="rounded-lg bg-white px-2 py-1.5 text-[14px] ring-1 ring-slate-200" /></label>
         {p.avg != null && <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-[14px] font-bold text-amber-700">{p.me != null && p.sp != null ? '둘 평균' : '평균'} {p.avg}점</span>}
       </div>
       <div role="tablist" aria-label="누가 매기나요" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">

@@ -35,7 +35,7 @@ export function WinPlan({ c, e, ops }) {
           </div>
         </li>); })}</ol>
       {after.length > 0 && <details className="mt-2 rounded-lg bg-white/70 px-2.5 py-1.5 ring-1 ring-green-100">
-        <summary className="flex min-h-[40px] cursor-pointer items-center text-[13px] font-semibold text-green-800">입주 뒤 재계약 일정 ({after.filter(x => x.k.startsWith('renew-') && !x.k.includes('prep')).length}번 · 최장 {after.at(-1).t.match(/\d+/)[0]}년)</summary>
+        <summary className="flex min-h-[40px] cursor-pointer items-center text-[13px] font-semibold text-green-800">입주 뒤 재계약 일정 ({after.filter(x => x.k.startsWith('renew-') && !x.k.includes('prep')).length}번 · 최장 {after[after.length - 1].t.match(/\d+/)[0]}년)</summary>
         <ol className="space-y-1 pb-1.5">{after.map(x => <li key={x.k} className="text-[13px]"><b className="text-[13px]">{x.t}</b> <span className="asm rounded px-1">{x.d.slice(0, 4)}.{md(x.d)} 추정</span><span className="block text-slate-600">{x.sub}</span></li>)}</ol>
         <a href="https://jugeo.co.kr/blog/guide/public-rental-renewal-guide" target="_blank" rel="noopener" className="block pb-1.5 text-[12px] text-slate-500 underline">근거: 공공임대 재계약 정리 (주거나침반) ↗</a>
       </details>}
