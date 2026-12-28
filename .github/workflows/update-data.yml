@@ -4,6 +4,7 @@
 #   이 작업이 실패하면 '자동 갱신 실패' 이슈를 열고(이미 있으면 댓글), 다시 성공하면 닫는다
 #   갱신 뒤 데이터 점검(scripts/check-data.mjs)에서 사람이 볼 문제가 나오면 '데이터 점검 필요' 이슈로 남긴다
 # 매주 월요일 주변 전월세 시세(국토부 실거래가) → data/market.json
+#   시세를 못 받아도 공고 갱신은 그대로 커밋하고, 시세는 다음 날 다시 받는다
 # 필요한 Secrets (Settings → Secrets and variables → Actions). 없는 항목은 건너뜀:
 #   LH_API_KEY, MOLIT_API_KEY  : 공공데이터포털 일반 인증키 (무료)
 #   DISCORD_WEBHOOK_URL        : 디스코드 채널 웹후크 주소
@@ -39,9 +40,11 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       - name: 새 후보·구독 캘린더
         run: node scripts/derive.mjs
-      - name: 주변 시세 (월요일 또는 수동)
+      - name: 주변 시세 (월요일 · 7일 넘게 못 받았을 때 · 수동)
+        timeout-minutes: 8          # 평소 2분. 작업 전체 제한(15분)보다 짧아야 뒤의 커밋이 돈다
+        continue-on-error: true
         run: |
-          if [ "$FORCE" = "true" ] || [ "$(TZ=Asia/Seoul date +%u)" = "1" ] || [ ! -f data/market.json ]; then node scripts/fetch-market.mjs; else echo "월요일에만 받아요"; fi
+          if [ "$FORCE" = "true" ]; then node scripts/fetch-market.mjs; else node scripts/fetch-market.mjs --if-due; fi
         env:
           MOLIT_API_KEY: ${{ secrets.MOLIT_API_KEY }}
           FORCE: ${{ inputs.market }}
@@ -64,7 +67,7 @@ jobs:
             gh issue close "$N" --comment "$(TZ=Asia/Seoul date +%F) 점검에서 더 나온 문제가 없어 닫아요."
           fi
       - name: 실패하면 이슈로 알림
-        if: failure()
+        if: failure() || cancelled()   # 시간 초과는 failure 가 아니라 cancelled
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
