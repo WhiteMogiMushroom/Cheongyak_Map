@@ -375,3 +375,14 @@ test('1지망 고르기: 자격·자금 → 바로 입주할 호수 → 위치 �
   assert.deepEqual(rows.map(x => x.c.id), ['good', 'wait', 'poor']);
   assert.ok(rows[1].warn.some(w => /예비 9명/.test(w))); assert.ok(rows[2].warn.includes('자금 부족'));
 });
+test('신청 뒤 흐름: 대상자 발표 기다림 → 대상자인지 묻기 → 서류 마감 → 당첨 발표 (지난 회차 일정 사용)', async () => {
+  const { afterApply } = await import('../src/todof.js');
+  const pr = { apply: '2027-01-11', applyEnd: '2027-01-13', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], winner: '2027-05-28' };
+  const c = { id: 'a', name: '가', apply: '2027-06-15', pastRound: pr };
+  const f = () => c, L = st => [{ id: '1', cid: 'a', at: '2027-01-12', stage: st }];
+  assert.equal(afterApply(L('applied'), f, '2027-01-20')[0].kind, 'docsAnnWait');
+  assert.equal(afterApply(L('applied'), f, '2027-01-26')[0].kind, 'docsAsk');
+  assert.deepEqual(afterApply(L('docs'), f, '2027-02-02').map(x => [x.kind, x.d]), [['docsDue', 1]]);
+  assert.equal(afterApply(L('docs'), f, '2027-02-04')[0].kind, 'winWait');
+  assert.deepEqual(afterApply(L('lose'), f, '2027-02-04'), []);
+});

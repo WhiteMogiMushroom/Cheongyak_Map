@@ -106,9 +106,10 @@ const SH1 = { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16',
 const LHGY_URL = 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026';
 const LHGY = { notice: '2027-04-06', apply: '2027-04-20', contract: '2027-11-15', movein: '2027-12-01', next: '고양시 행복주택 예비입주자 통합모집 (2027.4 공고 추정)', sched: 'LH_GY', priceUrl: LHGY_URL, kw: [['고양', '행복주택', '예비']] };
 // 2026 3차 (공고문 확정 일정). 입주는 "2027년 7월 이후 예정"이라 7월 1일로 둔다
-const SH3 = { notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13', applyHours: '인터넷 10:00 ~ 마감일 17:00',  winner: '2027-05-28', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], contract: '2027-06-09', movein: '2027-07-01', next: 'SH 2026년 3차 (2026.12.23 공고 · 접수 1.11~13)', sched: 'SH3', fixed: true, checked: '2026-12-28' };
+const SH3 = { notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13', applyHours: '인터넷 10:00 ~ 마감일 17:00',  winner: '2027-05-28', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], contract: '2027-06-09', movein: '2027-07-01', next: 'SH 2026년 3차 (2026.12.23 공고 · 접수 1.11~13)', sched: 'SH3', fixed: true, checked: '2026-12-28', nextRound: { ...SH1 } };
 // LH 서울 동부 행복주택 예비자 (2026.12.22 공고). 계약은 예비 순번이 오면 개별 안내라 계약·입주는 추정
-const LHSE = { notice: '2026-12-22', apply: '2027-01-04', applyEnd: '2027-01-06', applyHours: '인터넷 · 마감일 17:00까지 (공고문 확인)', winner: '2027-05-27', docsAnn: '2027-01-12', docsDue: ['2027-01-18', '2027-01-22'], contract: '2027-07-01', movein: '2027-08-01', next: 'LH 서울 동부 행복주택 예비자 (2026.12.22 공고 · 접수 1.4~6)', sched: 'LH_SE', fixed: true, checked: '2026-12-28' };
+const LHSE = { notice: '2026-12-22', apply: '2027-01-04', applyEnd: '2027-01-06', applyHours: '인터넷 · 마감일 17:00까지 (공고문 확인)', winner: '2027-05-27', docsAnn: '2027-01-12', docsDue: ['2027-01-18', '2027-01-22'], contract: '2027-07-01', movein: '2027-08-01', next: 'LH 서울 동부 행복주택 예비자 (2026.12.22 공고 · 접수 1.4~6)', sched: 'LH_SE', fixed: true, checked: '2026-12-28',
+  nextRound: { notice: '2027-12-22', apply: '2028-01-04', contract: '2028-07-01', movein: '2028-08-01', next: 'LH 서울 동부 행복주택 예비자 다음 모집 (작년 같은 시기로 추정)', sched: 'ANY' } };
 const SH2 = { notice: '2027-08-27', apply: '2027-09-08', contract: '2028-02-10', movein: '2028-03-01', next: 'SH 2027년 2차 (8월 말 공고 추정)', sched: 'SH2' };
 
 const COMPLEXES = [
@@ -712,4 +713,26 @@ for (const c of COMPLEXES) {
   if (line === '2') c.routes.mullae = a === '대림' ? [...head, _S('2', a, '문래', m + 2, n + 1)] : [...head, _S('2', a, '문래', Math.max(2, m - 2), n - 1)];
   if (line === '1') c.routes.yeongdeungpo = ['개봉', '구일', '구로'].includes(a) ? [...head, _S('1', a, '영등포', m + 2, n + 1)] : [...head, _S('1', a, '영등포', Math.max(2, m - 2), n - 1)];
 }
+// 접수가 끝난 회차는 다음 예상 회차로 넘긴다 (지난 회차 일정은 pastRound 에 남겨 신청한 사람의 결과 일정에 쓴다)
+// now: 'YYYY-MM-DD'. 넘긴 단지 수를 돌려준다
+const ROUND_KEYS = ['notice', 'apply', 'applyEnd', 'applyHours', 'docsAnn', 'docsDue', 'winner', 'contract', 'movein', 'next', 'sched', 'fixed', 'offer', 'schedFrom'];
+const plusYear = d => d && `${+d.slice(0, 4) + 1}${d.slice(4)}`;
+export function rollOver(c, now) {
+  if ((c.applyEnd || c.apply) >= now) return false;
+  // 원래 추정이던 일정(정기 회차 주기)은 1년 뒤 같은 시기로 미룬다
+  if (!c.nextRound && !c.mine && !c.fixed && !c.liveFrom && !c.schedFrom && ['SH1', 'SH2', 'LH_GY', 'ANY'].includes(c.sched)) {
+    let n = 0;
+    while ((c.applyEnd || c.apply) < now && n++ < 5) for (const k of ['notice', 'apply', 'applyEnd', 'contract', 'movein']) if (c[k]) c[k] = plusYear(c[k]);
+    c.next = `${String(c.next || '').replace(/ \(작년 같은 시기로 추정\)$/, '').replace(/(\d{4})년/, (m, y) => `${+y + n}년`).replace(/ \((\d+)월 말 공고 추정\)/, '')} (작년 같은 시기로 추정)`; c.shifted = (c.shifted || 0) + n; c.assumed = { ...c.assumed, sched: true };
+    return true;
+  }
+  if (!c.nextRound) return false;
+  c.pastRound = Object.fromEntries(ROUND_KEYS.filter(k => c[k] != null).map(k => [k, c[k]]));
+  for (const k of ROUND_KEYS) delete c[k];
+  Object.assign(c, c.nextRound);
+  delete c.nextRound;
+  c.assumed = { ...c.assumed, sched: true };
+  return true;
+}
+export const rollAll = (now, list = COMPLEXES) => list.filter(c => { let n = 0; while (n < 3 && rollOver(c, now)) n++; return n > 0; }).length;
 export { LINES, BUS, STATIONS, DESTS, COMPLEXES, CRITERIA, SOURCES, SCHED };

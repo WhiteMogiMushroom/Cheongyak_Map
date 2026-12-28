@@ -9,7 +9,7 @@ import { useMe, VerdictChip, ScoreLine, Ref, usePayLog } from './me.jsx';
 import { ELIG_REFS } from './elig.js';
 import { useLogOps } from './record.jsx';
 import { CritChange } from './critnote.jsx';
-import { targetsOf, nextApply, noticeTasks, docWarn } from './todof.js';
+import { targetsOf, nextApply, noticeTasks, docWarn, afterApply } from './todof.js';
 import { winIcs } from './flow.js';
 import { applyFixed } from './overlay.js';
 export { targetsOf, nextApply };
@@ -27,6 +27,7 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
   const T = targetsOf(R, fav), N = nextApply(T.list);
   const docs = docsFor(P, 'docs').flatMap(g => g.items), done = docs.filter(x => prep[x.id]).length;
   const waiting = log.filter(x => x.stage === 'applied' || x.stage === 'docs');
+  const ops = useLogOps(), next = afterApply(log, id => COMPLEXES.find(c => c.id === id), today());
   const t1 = T.list.filter(c => R[c.id].hasPrice).sort((a, b) => (R[a.id].rank ?? 99) - (R[b.id].rank ?? 99))[0];
   const soon = N && N.d <= APPLY_MODE_DAYS;
   const pay = usePayLog(), tasks = noticeTasks(T.list, today());
@@ -46,6 +47,18 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
     <Card className="mt-3 scroll-mt-20" id="todo">
       <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">다음 할 일</h2><span className="text-[13px] text-slate-500">{T.from === 'fav' ? `관심 ★ ${T.list.length}곳 기준` : '★가 없어 순위 안 단지 기준'}</span></div>
       <div className="mt-1">
+        {next.map(x => {
+          const md2 = s => s.slice(5).replace('-', '.');
+          if (x.kind === 'docsAsk') return <div key={x.e.id} className="border-t border-slate-100 py-2.5 first:border-t-0">
+            <b className="block text-[15px]">{x.c.name} · 서류심사 대상자 발표됐어요</b>
+            <span className="block text-[13px] text-slate-500">{md2(x.date)} 발표{x.docs ? ` · 대상자면 ${md2(x.docs[0])}~${md2(x.docs[1])} 서류 제출` : ''}. 청약 사이트에서 확인하고 골라 주세요</span>
+            <div className="mt-1.5 flex gap-1.5">
+              <button type="button" onClick={() => ops.upd(x.e.id, { stage: 'docs' })} className="min-h-[40px] flex-1 rounded-xl bg-brand-600 text-[14px] font-bold text-white">대상자예요</button>
+              <button type="button" onClick={() => ops.upd(x.e.id, { stage: 'lose', note: [x.e.note, '서류심사 대상 아님'].filter(Boolean).join(' · ') })} className="min-h-[40px] flex-1 rounded-xl bg-white text-[14px] font-bold text-slate-700 ring-1 ring-slate-200">아니에요</button>
+            </div></div>;
+          if (x.kind === 'docsDue') return <Row key={x.e.id} icon="check" tone="bg-red-50 text-red-600" onClick={() => setMode(true)} title={`서류 제출 ${x.d > 0 ? `마감 D-${x.d}` : '오늘 마감'} · ${x.c.name}`} sub={`${md2(x.from)}~${md2(x.date)} · 서류 준비 ${done}/${docs.length} · 눌러서 체크리스트`} />;
+          return <Row key={x.e.id} icon="clock" tone="bg-slate-100 text-slate-600" onClick={() => open(x.c.id)} title={`${x.kind === 'docsAnnWait' ? '서류 대상자 발표' : '당첨 발표'} D-${x.d} · ${x.c.name}`} sub={`${x.date} · 신청한 단지`} />;
+        })}
         {N && !(T.from === 'auto' && N.date === heroDate && N.d > APPLY_MODE_DAYS) && <Row icon="cal" tone={soon ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'} onClick={() => soon ? setMode(true) : open(N.list[0].id)}
           title={`${N.d > 0 ? `D-${N.d}` : N.d === 0 ? '오늘' : '접수 중'} · ${N.list[0].name}${N.list.length > 1 ? ` 외 ${N.list.length - 1}곳` : ''} 청약`}
           sub={`${N.date}${N.list.some(c => !applyFixed(c)) ? ' · 예년 기준 추정' : ' · 공고 확정'}${soon ? ' · 눌러서 접수 모드' : ''}`} />}

@@ -167,3 +167,26 @@ export function pushRecent(list, q, n = 5) {
   if (t.length < 2) return list || [];
   return [t, ...(list || []).filter(x => x !== t)].slice(0, n);
 }
+
+// ---------- 신청 뒤 흐름 ----------
+// 신청(applied)·서류 제출(docs) 단계인 기록마다 다음에 할 일: 서류 대상자 발표 기다림 → 대상자인지 묻기 → 서류 제출 마감 → 당첨 발표
+// 접수가 끝나 다음 회차로 넘어간 단지는 지난 회차 일정(pastRound)을 쓴다
+export function afterApply(log, find, now) {
+  const last = {};
+  for (const e of log) if ((e.stage === 'applied' || e.stage === 'docs') && (!last[e.cid] || e.at > last[e.cid].at)) last[e.cid] = e;
+  const out = [];
+  for (const e of Object.values(last)) {
+    const c = find(e.cid); if (!c) continue;
+    const pr = c.pastRound, rd = pr && e.at <= (pr.applyEnd || pr.apply) ? pr : c;
+    const d = x => x ? Math.round((Date.parse(x) - Date.parse(now)) / 864e5) : null;
+    if (e.stage === 'applied' && rd.docsAnn) {
+      if (rd.docsAnn > now) out.push({ e, c, kind: 'docsAnnWait', date: rd.docsAnn, d: d(rd.docsAnn) });
+      else out.push({ e, c, kind: 'docsAsk', date: rd.docsAnn, d: d(rd.docsAnn), docs: rd.docsDue });
+      continue;
+    }
+    if (e.stage === 'docs' && rd.docsDue && rd.docsDue[1] >= now) { out.push({ e, c, kind: 'docsDue', date: rd.docsDue[1], from: rd.docsDue[0], d: d(rd.docsDue[1]) }); continue; }
+    if (rd.winner && rd.winner >= now) out.push({ e, c, kind: 'winWait', date: rd.winner, d: d(rd.winner) });
+  }
+  const rank = { docsAsk: 0, docsDue: 1, docsAnnWait: 2, winWait: 3 };
+  return out.sort((a, b) => rank[a.kind] - rank[b.kind] || a.date.localeCompare(b.date));
+}

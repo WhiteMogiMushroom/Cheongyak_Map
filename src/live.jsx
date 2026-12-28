@@ -1,6 +1,6 @@
 // 자동 수집 데이터 (GitHub Actions가 매일 data/*.json 갱신). 없으면 해당 화면을 숨긴다.
 import { createContext, useContext, useEffect, useState } from 'react';
-import { COMPLEXES } from './data.js';
+import { COMPLEXES, rollAll } from './data.js';
 import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
@@ -16,6 +16,8 @@ function noticeIncome(n) {
 import { snap, diffSnap, stampChanges, chgText } from './changes.js';
 import { ls } from './route.js';
 import { today } from './calc.js';
+// 접수가 끝난 회차는 화면을 그리기 전에 다음 예상 회차로 넘긴다
+rollAll(today());
 
 // 공고를 적용하기 전 값 (빌드에 들어 있는 값). 자동 갱신이 바꾼 값을 여기와 비교한다
 const BASE = snap(COMPLEXES);
@@ -95,7 +97,7 @@ export function FeedWarn() {
       <div className="text-[14px] leading-relaxed">
         <b className="block text-[15px]">{h.stale ? `공고 자동 확인이 ${h.age}일째 멈췄어요` : `${h.failed.join('·')} 공고를 못 가져왔어요`}</b>
         마지막 확인 {n.updated}. 그동안 나온 공고는 여기 안 보일 수 있으니 <a href={APPLY_SITES.SH} target="_blank" rel="noopener" className="font-semibold underline">SH</a>·<a href={APPLY_SITES.LH} target="_blank" rel="noopener" className="font-semibold underline">LH 청약센터</a>에서 직접 확인하세요.
-        <span className="block text-[13px] text-amber-800/80">운영자: 저장소 Actions의 update-data 작업 기록을 확인하세요.</span>
+        <span className="block text-[13px] text-amber-800">운영자: 저장소 Actions의 update-data 작업 기록을 확인하세요.</span>
       </div>
     </div>);
 }

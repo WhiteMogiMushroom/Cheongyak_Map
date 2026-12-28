@@ -9,12 +9,25 @@ import { ls } from './route.js';
 import { ICONS } from './icons.js';
 import { useIso, IsoPanel } from './iso.jsx';
 
+let leafletP = null;
+export function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  return leafletP ||= new Promise((ok, no) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = () => ok(window.L); js.onerror = e => { leafletP = null; no(e); }; document.head.appendChild(js);
+  });
+}
 export function MapView({ R, selId, setSelId, detailProps, active }) {
   const box = useRef(null), map = useRef(null), mk = useRef(null), rt = useRef(null), dl = useRef(null);
   const { places, cache } = useRoute();
   const [legend, setLegend] = useState(false);
   const [money, setMoney] = useState(true); // 핀 아래 월 주거비
-  const L = window.L;
+  // 지도 라이브러리(Leaflet)는 지도 탭을 처음 열 때(또는 첫 화면이 뜬 뒤 쉬는 틈에) 받는다
+  const [L, setL] = useState(() => window.L);
+  useEffect(() => { if (L) return; let off = false; const go = () => loadLeaflet().then(x => !off && setL(() => x)).catch(() => {});
+    if (active) go(); else { const t = setTimeout(go, 4000); return () => { off = true; clearTimeout(t); }; }
+    return () => { off = true; }; }, [active, L]);
   const iso = useIso(L, map, R, active);
 
   useEffect(() => {

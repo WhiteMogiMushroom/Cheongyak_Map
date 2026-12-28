@@ -110,6 +110,12 @@ export function buildScheduleICS(complexes, now = today()) {
       const est = c.liveFrom || ((c.schedFrom || c.fixed) && ['apply', 'winner', 'docsAnn', 'docs'].includes(k)) || (c.fixed && c.sched === 'SH3' && k !== 'movein') ? '' : ' (추정)';
       rows.push({ c, k, t, alarms, d, est });
     }
+    // 접수가 끝나 다음 회차로 넘어간 단지: 지난 회차의 서류·발표·계약 일정 (신청한 사람용)
+    const pr = c.pastRound;
+    if (pr) for (const [k, t, alarms] of KINDS.filter(([k]) => k !== 'apply' && k !== 'movein')) {
+      const d = k === 'docs' ? pr.docsDue?.[0] : pr[k]; if (!d || d < now) continue;
+      rows.push({ c: { ...c, docsDue: pr.docsDue, next: pr.next, id: c.id + '-prev' }, k, t: `${t} · ${String(pr.next || '').split(' (')[0]}`, alarms, d, est: pr.fixed && !(pr.sched === 'LH_SE' && k === 'contract') ? '' : ' (추정)', past: true });
+    }
   }
   // 같은 날 같은 일정(예: 정기공고 한 회차에 30곳)이면 알림은 첫 단지에만 한 번 "○○ 외 N곳"으로
   const group = new Map();
@@ -143,6 +149,7 @@ async function main() {
   }
   const cand = { updated: now, items };
   const ics = buildICS(n.items || [], now);
+  const { rollAll } = await import('../src/data.js'); rollAll(now, complexes);
   const { applyLive, applySHSched } = await import('../src/overlay.js'); applyLive(n, complexes); applySHSched(n, complexes);
   const plan = buildScheduleICS(complexes, now);
   if (DRY) { console.log(JSON.stringify(cand, null, 1).slice(0, 1500)); console.log(ics.slice(0, 600)); return; }

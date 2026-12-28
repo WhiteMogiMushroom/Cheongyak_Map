@@ -61,6 +61,7 @@ export function ProfileCard() {
         <div className="grid grid-cols-2 gap-2.5">
           <div><Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
             {P.kids > 0 && <Num label="그중 2023.3.28 이후 출생 (태아 포함)" value={Math.min(P.kids, P.nb ?? (P.newborn ? 1 : 0))} onChange={v => u('nb')(Math.min(v, P.kids))} suffix="명" hint="소득·자산 기준이 올라가요" />}</div>
+          {P.kids > 0 && <label className="col-span-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-[14px] text-slate-700"><input type="checkbox" checked={!!P.under2} onChange={e => u('under2')(e.target.checked)} className="size-5 accent-brand-600" />공고일 기준 2세 미만 자녀가 있어요 (태아 포함) <span className="text-[13px] text-slate-500">· SH 우선공급에서 먼저 선정</span></label>}
           <div><Num label="총자산 (차 빼고)" value={P.assets} onChange={u('assets')} hint="부채는 빼고" />
             <button type="button" onClick={() => setHelp('asset')} className="mt-0.5 text-[13px] font-semibold text-brand-600">항목별로 계산 →</button></div>
         </div>

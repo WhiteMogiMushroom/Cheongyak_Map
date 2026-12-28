@@ -48,6 +48,16 @@ function FirstPick({ L, R }) {
   const { P, extra } = useMe();
   const rows = rankFirst(L, R, P, id => extra[id]);
   const good = rows.filter(x => x.ok).slice(0, 3);
+  const [msg, setMsg] = useState('');
+  // 배우자에게 보내기: 휴대폰 공유 창, 없으면 클립보드
+  const shareFirst = (c, list) => {
+    const text = [`청약맵 1지망 고르기 · ${String(c.next || '').split(' (')[0]} (접수 ${c.apply}${c.applyEnd ? `~${c.applyEnd.slice(5)}` : ''})`,
+      ...list.map((x, i) => `${i + 1}. ${x.c.name} — ${x.why.join(' · ')}${x.warn.length ? ` (주의: ${x.warn.join(' · ')})` : ''}`),
+      '같은 공고에서는 한 곳만 신청 · 당첨 가능성은 추정', location.origin + location.pathname].join('\n');
+    const done = t => { setMsg(t); setTimeout(() => setMsg(''), 3000); };
+    if (navigator.share) navigator.share({ title: '청약맵 1지망 고르기', text }).catch(() => {});
+    else navigator.clipboard?.writeText(text).then(() => done('복사했어요. 메신저에 붙여 넣으세요')).catch(() => prompt('이 내용을 복사하세요', text));
+  };
   return (
     <div className="mb-3 rounded-2xl bg-brand-50 p-3.5 ring-1 ring-brand-100">
       <b className="text-[15px] text-brand-800">1지망 고르기</b>
@@ -58,6 +68,8 @@ function FirstPick({ L, R }) {
         {x.warn.length > 0 && <div className="mt-0.5 text-[13px] text-amber-800">주의: {x.warn.join(' · ')}</div>}
       </li>)}</ol>
         : <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[14px] text-slate-700 ring-1 ring-slate-200">지금 정보로는 자격과 자금을 모두 맞추는 단지가 없어요. {rows[0] ? `가장 가까운 곳은 ${rows[0].c.name} (${rows[0].warn.join(' · ')})예요.` : ''}</p>}
+      {good.length > 0 && <button type="button" onClick={() => shareFirst(L[0], good)} className="mt-2 min-h-[44px] w-full rounded-xl bg-white text-[14px] font-bold text-brand-700 ring-1 ring-brand-200">이 결과 보내기</button>}
+      {msg && <p role="status" className="mt-1 text-[13px] font-semibold text-green-700">{msg}</p>}
       <p className="mt-1.5 text-[12px] text-slate-500">당첨 가능성은 지난 경쟁률로 계산한 추정이에요. 내 정보는 자금 탭에서 바꿀 수 있어요.</p>
     </div>);
 }

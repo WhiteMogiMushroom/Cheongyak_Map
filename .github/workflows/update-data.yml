@@ -2,6 +2,7 @@
 #   → data/candidates.json(새 후보), data/calendar.ics(구독 캘린더)
 #   새 관련 공고·마감 3일 전·경쟁률 게시는 디스코드로 알림
 #   이 작업이 실패하면 '자동 갱신 실패' 이슈를 열고(이미 있으면 댓글), 다시 성공하면 닫는다
+#   갱신 뒤 데이터 점검(scripts/check-data.mjs)에서 사람이 볼 문제가 나오면 '데이터 점검 필요' 이슈로 남긴다
 # 매주 월요일 주변 전월세 시세(국토부 실거래가) → data/market.json
 # 필요한 Secrets (Settings → Secrets and variables → Actions). 없는 항목은 건너뜀:
 #   LH_API_KEY, MOLIT_API_KEY  : 공공데이터포털 일반 인증키 (무료)
@@ -50,6 +51,18 @@ jobs:
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "데이터 자동 갱신 $(TZ=Asia/Seoul date +%F)"
           git push
+      - name: 데이터 점검 (문제 있으면 이슈, 없으면 닫기)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/check-data.mjs > /tmp/check.md || { echo "점검 스크립트 오류"; exit 0; }
+          T="데이터 점검 필요"
+          N=$(gh issue list --state open --search "\"$T\" in:title" --json number --jq '.[0].number // empty')
+          if [ -s /tmp/check.md ]; then
+            if [ -n "$N" ]; then gh issue edit "$N" --body-file /tmp/check.md; else gh issue create --title "$T" --body-file /tmp/check.md; fi
+          elif [ -n "$N" ]; then
+            gh issue close "$N" --comment "$(TZ=Asia/Seoul date +%F) 점검에서 더 나온 문제가 없어 닫아요."
+          fi
       - name: 실패하면 이슈로 알림
         if: failure()
         env:

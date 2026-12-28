@@ -97,6 +97,9 @@ export const LOCS = {
 };
 
 export const PLANS = {
+  // LH 2026.12.22 서울 동부 예비자 공고 첨부 팸플릿
+  gongneung: {"type": "36A", "ex": 36.48, "co": 20.6169, "rooms": {"beds": 1, "baths": 1, "layout": "거실(침실 겸용)·주방/식당, 침실 1, 욕실 1"}, "src": {"label": "LH 팸플릿 · 서울공릉 행복주택 (2026.12.22 공고 첨부) · 36B는 36A의 역방향", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021142&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 15}},
+  yangwon2: {"type": "46A", "ex": 46.89, "co": 19.9467, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "LH 팸플릿 · 서울양원 S2BL 행복주택 (2026.12.22 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021143&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026", "page": 8}},
   // SH 2026년 3차 공고 신혼부부 단지 (팸플릿 쪽수는 PDF 쪽 기준, 한 쪽에 두 면이 들어 있음)
   hscheonggye: {"type": "48", "ex": 48.98, "co": 25.0, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2018년 제1차 행복주택 신규 공급 단지 (힐스테이트청계)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20180330023707004.pdf", "page": 8}},
   mapoclassy: {"type": "43A", "ex": 43.27, "co": 16.04, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2022년 1차 행복주택 신규 공급 단지 · 같은 43형 중 43A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20220617022757809.pdf", "page": 17}},
@@ -166,6 +169,7 @@ export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1
 //  ext   : 확장형(일부 발코니를 이미 방으로 넓혀 전용에 붙인 집) — 남은 발코니만 셈
 export const SVC_SRC = 'LH 단지 팸플릿 발코니면적 표 · SH 팸플릿 평면도 치수로 계산';
 export const SVC = {
+  gongneung: [10.34, 'lh'], yangwon2: [24.91, 'lh'],
   // SH 2026년 3차 신혼부부 단지 (팸플릿 평면도 치수로 계산)
   hscheonggye: [13.9, 'calc'], mapoclassy: [9.3, 'calc'], hobanmokdong: [8.8, 'calc'], paragon: [9.7, 'calc', 1], polaris: [7.4, 'calc'], cheonggyecf: [4.8, 'calc'], seoulforestriver: [6.3, 'calc'], godeokxi: [4.5, 'calc', 1], lacles: [7.0, 'calc', 1], goldenhills: [7.9, 'calc'], sagajeong: [8.4, 'calc', 1], bangbaeart: [6.2, 'calc', 1],
   daebang: [29.40, 'lh'], cr_a4: [26.91, 'lh'],

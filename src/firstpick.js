@@ -15,6 +15,7 @@ export function rankFirst(list, R, P, extraOf = () => ({})) {
     if (o?.now > 0) why.push(`바로 입주 ${o.now}호`);
     if (r?.critPass) why.push('위치 기준 충족'); else if (r?.crit) warn.push('위치 기준 미달');
     if (s?.rank === 1) why.push('우선 1순위');
+    if (s?.under2 && s.rank <= 2) why.push('2세 미만 자녀 우선');
     if (v.ch?.p != null) why.push(`당첨 가능성 ${v.t.replace('당첨 ', '')}`);
     if (r?.hasPrice) why.push(`월 ${fmt1(r.monthly)}만`);
     if (r?.mainTime != null) why.push(`${(r.mainName || '').replace(/역$/, '')} ${r.mainTime}분`);

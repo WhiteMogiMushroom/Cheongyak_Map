@@ -7,6 +7,7 @@ import { compFor, COMP_SRC } from './comp.js';
 export const PROFILE0 = { inc1: 0, inc2: 0, status: 'pre', marry: '', kids: 0, newborn: false, assets: 0, car: 0, seoul: true, homeless: true, gu: '', liveYears: 0, payCount: 0 };
 
 const R = {
+  sh3u2: ['SH 2026년 3차 행복주택 공고문: 우선공급 신청자 중 2세 미만 자녀(태아·입양 포함)가 있으면 다른 신청자보다 우선 선정 (많으면 추첨)', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316'],
   sh3: ['SH 2026년 3차 행복주택 공고문 소득기준 표: 2인 맞벌이 신혼 120% 762만 6,151원 · 3인 120% 980만 2,115원 · 4인 120% 1,056만 2,642원', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316'],
   base: ['2026 도시근로자 월평균소득표·행복주택 2인 110% (주거나침반)', 'https://jugeo.co.kr/blog/guide/gonggong-imdae-sodeuk-jasan-gijun'],
   base3: ['3인 100% 816만 8,429원 (2026 LH 공고 정리)', 'https://incomeflow.co.kr/%ED%96%89%EB%B3%B5%EC%A3%BC%ED%83%9D/'],
@@ -180,7 +181,9 @@ export function score(c, P) {
   if (!P.seoul) return { rank: 3, live: 0, pay, total: pay, max: 6, why: '서울 거주자가 아니면 우선공급 순위 밖(일반공급 추첨)', refs: [R.score], est: true };
   const rank = P.gu && gu && P.gu === gu ? 1 : 2;
   const live = y >= 3 ? 3 : 1;
-  return { rank, live, pay, total: live + pay, max: 6, why: `${rank === 1 ? `${gu} 거주 → 1순위` : `${gu || '다른 구'} 단지 → 그 외 서울 2순위`}`, refs: [R.score, R.scoreLH, R.scoreNews], est: true };
+  // SH 2026년 3차 공고문: 우선공급 1·2순위 요건을 갖추고 공고일 기준 2세 미만 자녀(태아 포함)가 있으면 우선공급 안에서 먼저 선정
+  const u2 = !!P.under2 && (P.kids || 0) > 0;
+  return { rank, live, pay, total: live + pay, max: 6, under2: u2, why: `${rank === 1 ? `${gu} 거주 → 1순위` : `${gu || '다른 구'} 단지 → 그 외 서울 2순위`}${u2 ? ' · 2세 미만 자녀 우선 선정' : ''}`, refs: [R.score, R.scoreLH, R.scoreNews, ...(u2 ? [R.sh3u2] : [])], est: true };
 }
 
 // ---------- 아이가 생기면 ----------
@@ -218,7 +221,7 @@ export function oneLine(c, r, P, extra) {
   if (v.key === 'na') return null;
   const bad = v.e.checks.find(x => x.ok === false);
   parts.push(bad ? { t: `${bad.k} 미달`, tone: 'bad' } : v.e.ok === null ? { t: '자격 확인 필요', tone: 'warn' } : { t: '자격 충족', tone: 'ok' });
-  if (s) parts.push({ t: `${s.rank === 1 ? '우선 1순위 · ' : s.rank === 2 ? '우선 2순위 · ' : s.rank === 3 ? '일반공급 · ' : ''}배점 ${s.total}/${s.max}`, tone: s.rank === 1 ? 'ok' : 'info', est: s.est });
+  if (s) parts.push({ t: `${s.rank === 1 ? '우선 1순위 · ' : s.rank === 2 ? '우선 2순위 · ' : s.rank === 3 ? '일반공급 · ' : ''}배점 ${s.total}/${s.max}${s.under2 && s.rank <= 2 ? ' · 2세 미만 자녀 우선' : ''}`, tone: s.rank === 1 || (s.under2 && s.rank <= 2) ? 'ok' : 'info', est: s.est });
   // 숫자는 상세 맨 위 "최근 경쟁률"과 같은 값 (기록이 없으면 판정에 쓴 대신값)
   const l = latestComp(c);
   if (l) parts.push({ t: `최근 경쟁률 ${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1${l.mine ? '' : ` (${l.tier})`}`, tone: 'info' });

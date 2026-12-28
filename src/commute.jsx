@@ -141,6 +141,15 @@ export function CommuteSection({ c, r }) {
             <div className="text-base font-bold"><span className={cx('rounded', src === 'est' && !on && 'asm px-1')}>{r.times[x.id] ?? '-'}분</span>{src === 'est' && <span className="ml-1 text-[12px] font-medium opacity-70">추정</span>}</div>
             {x.members && v && <div className={cx('truncate text-[12px]', on ? 'text-white' : 'text-slate-600')}>→ {v.name}</div>}</button>); })}
       </div>
+      {(() => {
+        // ODsay 길찾기 결과가 있으면 손으로 넣은 경로 시간과 비교 (차이가 크면 data.js 경로를 고칠 때 참고)
+        const api = timeOne(c, m, cache), man = c.routes?.[m.id] ? routeTotal(c.routes[m.id]) : null;
+        if (api.src !== 'api' || man == null) return null;
+        const d = api.min - man;
+        return <p className={cx('mt-2 rounded-lg px-3 py-1.5 text-[13px]', Math.abs(d) >= 10 ? 'bg-amber-50 text-amber-900' : 'bg-slate-50 text-slate-600')}>
+          {m.name} 실제 길찾기 {api.min}분 · 앱에 넣어 둔 경로 {man}분{d === 0 ? ' (같아요)' : ` (${d > 0 ? `${d}분 더 걸려요` : `${-d}분 덜 걸려요`})`} · 계산에는 실제 길찾기 값을 써요
+        </p>;
+      })()}
       {mem.length > 1 && <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]">
         <span className="text-slate-600">역별</span>
         {mem.map(x => { const t = timeOne(c, x, cache), on = x.id === m.id, best = x.id === r.via?.[p.id]?.id; return (

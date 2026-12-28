@@ -115,3 +115,9 @@ test('공고문 소득기준 표 읽기 → 앱 기준과 비교·맞추기', as
   applyIncomeTable(t);                                                          // 되돌림
   assert.equal(ok(C('hyochang'), P({ inc1: 7900 }), '소득'), false);
 });
+test('2세 미만 자녀: SH 우선공급 1·2순위 안에서 먼저 선정 (표시만, 가능성 숫자는 그대로)', () => {
+  const c = C('hyochang');
+  const s = score(c, P({ kids: 1, under2: true, gu: '마포', liveYears: 4, payCount: 30 }));
+  assert.ok(s.under2); assert.match(s.why, /2세 미만 자녀 우선 선정/);
+  assert.equal(score(c, P({ kids: 0, under2: true })).under2, false);   // 자녀가 없으면 무시
+});

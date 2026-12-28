@@ -11,6 +11,8 @@ await esbuild.build({
   entryPoints: [path.join(root, 'src/main.jsx')], bundle: true, minify: true, format: 'iife', target: 'es2020',
   jsx: 'automatic', nodePaths: [NM], outfile: path.join(root, 'assets/app.js'),
   define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning',
+  // React 대신 Preact(같은 API, 약 10KB): 첫 로딩 용량을 170KB쯤 줄인다. REACT=1 이면 원래 React 로 빌드
+  alias: process.env.REACT ? {} : { 'react': 'preact/compat', 'react-dom/client': 'preact/compat/client', 'react-dom': 'preact/compat', 'react/jsx-runtime': 'preact/jsx-runtime' },
 });
 const twBase = path.join(NM, 'tailwindcss');
 const input = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
