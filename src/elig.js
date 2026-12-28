@@ -55,7 +55,7 @@ function incomeLimit(prog, P, c) {
   const hh = 2 + (P.kids || 0), dual = P.inc1 > 0 && P.inc2 > 0;
   if (prog === 'happy' || prog === 'youth') {
     // 공고문: 신혼부부는 100%(2인은 +10%p 가산), 맞벌이는 120%. 2026.6 보도의 '맞벌이 939만'은 2026년 3차 공고에 반영되지 않았다
-    if (hh <= 2) return dual ? { lim: BASE[2] * 1.3, why: '2인 맞벌이 신혼 120% (2인 +10%p 가산) 762.6만', refs: [R.sh3], est: prog === 'youth' } : { lim: BASE[2] * 1.1, why: '2인 가구 100% (+10%p 가산)', refs: [R.base], est: prog === 'youth' };
+    if (hh <= 2) return dual ? { lim: BASE[2] * 1.3, why: '2인 맞벌이 신혼 120%, 2인 가구 +10%p 가산', refs: [R.sh3], est: prog === 'youth' } : { lim: BASE[2] * 1.1, why: '2인 가구 100% (+10%p 가산)', refs: [R.base], est: prog === 'youth' };
     return dual ? { lim: base(hh) * 1.2, why: `${Math.min(hh, 5)}인 맞벌이 신혼 120%`, refs: [R.sh3], est: hh > 5 } : { lim: base(hh), why: `${Math.min(hh, 5)}인 100%`, refs: [R.base3], est: hh > 5 };
   }
   if (prog === 'maeip') return { lim: base(hh) * (dual ? 2 : 1.3), why: dual ? '맞벌이 200%' : '130%', refs: [R.maeip, R.base], est: hh > 3 };
