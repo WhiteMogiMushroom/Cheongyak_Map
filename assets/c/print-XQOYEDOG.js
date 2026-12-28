@@ -1,4 +1,4 @@
-import{B as h,C as b,Z as f,q as m,u as p,z as i}from"./chunk-ZOZCTYIR.js";var e=o=>String(o??"").replace(/[&<>"]/g,d=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[d]),l=o=>o?"<sup>*</sup>":"";function c(o,d,a={}){let r=o.some(t=>t.offer),$=o.map((t,u)=>{let n=d[t.id]||{},s=!!(t.assumed?.price||t.depAsm),g=!!t.liveFrom;return`<tr>
+import{B as h,C as b,Z as f,q as m,u as p,z as i}from"./chunk-HMB3H6VL.js";var e=o=>String(o??"").replace(/[&<>"]/g,d=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[d]),l=o=>o?"<sup>*</sup>":"";function c(o,d,a={}){let r=o.some(t=>t.offer),$=o.map((t,u)=>{let n=d[t.id]||{},s=!!(t.assumed?.price||t.depAsm),g=!!t.liveFrom;return`<tr>
 <td>${a.numbered?`<b>${u+1}.</b> `:""}<b>${e(t.name)}</b><br><small>${e(t.area)} \xB7 ${e(t.type||"")}</small></td>
 <td>${e(m[t.pan]?.label||t.pan)}<br><small>${e(a.verdict?.(t)||"")}</small></td>
 <td>${e(t.size)}\u33A1${l(t.assumed?.size)}</td>

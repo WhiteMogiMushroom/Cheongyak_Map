@@ -5,7 +5,7 @@
 // 키·알림 설정은 모두 GitHub Secrets. 하나라도 실패하면 그 출처는 직전 결과를 그대로 둔다.
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-notices.mjs --dry
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
-import { shSection, shUnits, shIncome } from '../src/overlay.js';
+import { shSection, shUnits, shIncome, shProgram } from '../src/overlay.js';
 import { waitMeta, parseWaitText, waitRows, waitAliases } from '../src/waitparse.js';
 import { dataDir, readJSON, writeJSON, ymd, today, loadComplexes, get } from './lib.mjs';
 import { fetchSupply, fetchDetail, fetchPlans, CODE_KEYS } from './lh-detail.mjs';
@@ -98,19 +98,27 @@ async function fetchSH() {
   return items;
 }
 
-// SH 행복주택 정기 모집공고: 본문 글에 적힌 공고일·접수·서류·당첨자발표 날짜를 읽는다 (첨부 PDF는 안 읽음)
+// SH 행복주택·미리내집 모집공고: 본문 글에 적힌 공고일·접수·서류·당첨자발표 날짜를 읽는다 (첨부 PDF는 안 읽음)
 const D = String.raw`(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})`;
 const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 export const isSHHappyCall = t => /행복주택/.test(t) && /입주자\s*모집\s*공고/.test(t) && !NOISE.test(t);
+// 본문에서 일정을 읽을 SH 공고: 행복주택 + 미리내집(장기전세2 · 일반주택형 매입임대Ⅱ)
+export const isSHSchedCall = t => isSHHappyCall(t) || (!!shProgram(t) && !NOISE.test(t));
 export function parseSHDetail(html, title = '') {
   const t = strip(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' '));
   const one = re => { const m = t.match(new RegExp(re.source.replace('@', D))); return m ? iso(m[1], m[2], m[3]) : null; };
   const out = { notice: one(/모집\s*공고일\s*:\s*@/), docsAnnounce: one(/서류\s*심사\s*대상자\s*발표\s*:\s*@/), winner: one(/당첨자\s*발표\s*:\s*@/) };
-  // 인터넷 접수: 2026. 9. 9.(수) 10:00 ~ 9. 11.(금) 17:00  (끝 날짜는 연·월이 빠질 수 있음)
-  const a = t.match(new RegExp(String.raw`인터넷\s*접수\s*:\s*${D}[^~]{0,40}~\s*(?:(\d{4})\s*\.\s*)?(?:(\d{1,2})\s*\.\s*)?(\d{1,2})\s*\.`));
-  if (a) { const s = iso(a[1], a[2], a[3]); out.apply = [s, iso(a[4] || a[1], a[5] || a[2], a[6])]; }
-  const d = t.match(new RegExp(String.raw`서류\s*제출\s*기간\s*:\s*${D}[^~]{0,20}~\s*${D}`));
-  if (d) out.docs = [iso(d[1], d[2], d[3]), iso(d[4], d[5], d[6])];
+  // 인터넷 접수: 2026. 9. 9.(수) 10:00 ~ 9. 11.(금) 17:00  (끝 날짜는 연·월이 빠질 수 있음. 해를 넘기면 다음 해)
+  // 공고마다 표기가 다름: '인터넷 접수 :' · '인터넷접수:' · '[인터넷청약]'
+  const range = label => {
+    const m = t.match(new RegExp(String.raw`${label}\s*[\])]?\s*:?\s*${D}[^~]{0,40}~\s*(?:(\d{4})\s*\.\s*)?(?:(\d{1,2})\s*\.\s*)?(\d{1,2})\s*\.`));
+    if (!m) return null;
+    const s = iso(m[1], m[2], m[3]), mm = m[5] || m[2];
+    return [s, iso(m[4] || (+mm < +m[2] ? +m[1] + 1 : m[1]), mm, m[6])];
+  };
+  const a = range(String.raw`인터넷\s*(?:접수|청약)`), d = range(String.raw`서류\s*제출\s*기간`);
+  if (a && a[1] >= a[0]) out.apply = a;
+  if (d && d[1] >= d[0]) out.docs = d;
   const r = title.match(/(\d{4})년\s*(\d)차\s*행복주택/);
   if (r) out.round = { year: +r[1], n: +r[2] };
   return out.apply ? out : null;
@@ -211,8 +219,7 @@ export function matchComplexes(n, complexes) {
     const ty = c.type || '';
     // SH 정기 행복주택 공고는 SH 행복주택 단지 전부의 "다음 공고" 후보
     if (n.src === 'SH' && /행복주택/.test(ty) && /행복주택/.test(n.title) && /모집/.test(n.title) && !/결과|경쟁률|당첨|발표|서류/.test(n.title)) hits.push({ id: c.id, how: 'program' });
-    else if (/장기전세/.test(ty) && /장기전세|미리내집/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
-    else if (/매입임대/.test(ty) && /매입임대/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
+    else if (/장기전세|매입임대/.test(ty) && shProgram(n.title) && ty.includes(shProgram(n.title))) hits.push({ id: c.id, how: 'program' });
     else if (/통합공공/.test(ty) && /통합공공/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
     else if (/공공임대|청년안심/.test(ty) && /청년안심/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
   }
@@ -282,20 +289,21 @@ async function enrich(items, now) {
     try { x.plans = await fetchPlans(x.url); console.log(`  평면도 ${x.title.slice(0, 30)}: ${x.plans.length}장`); }
     catch (e) { console.warn('  평면도 실패', x.title.slice(0, 30), e.message); }
   }
-  // SH 행복주택 모집공고 본문 일정 (키 필요 없음). 한 번 읽으면 다시 안 읽음
-  for (const x of items.filter(x => x.src === 'SH' && isSHHappyCall(x.title) && ((!x.detail && !x.detailErr) || (x.detail?.sec && (!x.detail.units || !x.detail.income) && x.detail.apply?.[1] >= today()))).slice(0, 4)) {
+  // SH 행복주택·미리내집 모집공고 본문 일정 (키 필요 없음). 한 번 읽으면 다시 안 읽음
+  for (const x of items.filter(x => x.src === 'SH' && isSHSchedCall(x.title) && ((!x.detail && !x.detailErr) || (x.detail?.sec && (!x.detail.units || !x.detail.income) && x.detail.apply?.[1] >= today()))).slice(0, 4)) {
     try {
       const html = await (await get(x.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } })).text();
       const d = parseSHDetail(html, x.title);
       if (d) {
         // 첨부 공고문 PDF의 공급 표(임대 대상 및 금액 ~ 신청자격) → 단지 이름 찾기용 글자
-        const f = parseSHFiles(html).find(f => /공고문/.test(f.name) && /\.pdf$/i.test(f.name));
+        const f = isSHHappyCall(x.title) && parseSHFiles(html).find(f => /공고문/.test(f.name) && /\.pdf$/i.test(f.name));
         if (f) try { const t = await pdfText(shFileUrl(f), ['-layout', '-raw'], true); if (t) { d.sec = shSection(t.join('\n')); d.units = shUnits(t[1]); d.income = shIncome(t[0]); d.pdf = shFileUrl(f); } } catch (e) { d.secErr = e.message; }
         x.detail = d;
       } else x.detailErr = '본문에서 접수 일정을 못 찾음';
       console.log(`  SH 일정 ${x.title.slice(0, 30)}: ${d ? d.apply.join('~') : x.detailErr}`);
     } catch (e) { x.detailErr = e.message; console.warn('  SH 일정 실패', e.message); }
   }
+  fillClose(items);
   const key = process.env.LH_API_KEY;
   if (!key) return;
   const stop = { spl: null, dtl: null };
@@ -311,6 +319,9 @@ async function enrich(items, now) {
   if (stop.spl) console.warn('공급정보 API 중단:', stop.spl, '(활용신청·승인 확인)');
   if (stop.dtl) console.warn('상세정보 API 중단:', stop.dtl, '(활용신청·승인 확인)');
 }
+
+// SH 게시판 목록에는 마감일이 없어(null) 본문에서 읽은 접수 마지막 날을 마감일로 쓴다 → 마감 표시·3일 전 알림
+export const fillClose = items => { for (const x of items) if (x.src === 'SH' && x.detail?.apply) x.close = x.detail.apply[1]; return items; };
 
 // 마감 3일 이내 관련 공고 (한 번만), 경쟁률 게시 (새로 본 것만)
 export function dueSoon(items, now) {

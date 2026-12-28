@@ -55,6 +55,7 @@ const _W = (m, to) => ['W', m, to];
 const _S = (l, a, b, m, n) => ['S', l, a, b, m, n];
 const _B = (k, d, a, b, m) => ['B', k, d, a, b, m];
 
+const SH_VIEW = 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=';
 // 일정 추정 근거 (화면에 그대로 표시)
 const SCHED = {
   SH1: {
@@ -92,6 +93,11 @@ const SCHED = {
     basis: 'LH가 고양시 행복주택 단지들을 한 번에 예비자로 모집: 2024.5.7 → 2025.5.23 → 2026.4.6 공고. 2026년: 접수 4.21~23 → 서류 5월 → 예비순번 발표 8.21. 예비자는 빈 집이 생기면 순번대로 계약해서, 계약·입주 시기는 순번과 빈집 수에 따라 달라요(여기선 발표 후 약 3개월로 봄).',
     refs: [['고양시 행복주택 예비입주자 모집공고 2026.4.6 (LH청약플러스)', 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026']],
   },
+  SH_MR: {
+    label: 'SH 미리내집 (공고 확정)',
+    basis: '접수·서류·당첨 발표는 SH 공고 본문 날짜예요. 제9차 장기전세주택2: 접수 2027.1.4~6 → 서류 대상자 발표 2.15 → 서류 제출 2.22~24 → 당첨 발표 5.31. 제2차 일반주택형: 접수 1.20~22 → 서류 대상자 발표 1.27 → 서류 제출 1.28~2.3 → 당첨 발표 6.8. 계약·입주 날짜는 본문에 없어 추정이에요(일반주택형은 2027년 6월부터 차례로 입주 예정이라는 보도 기준).',
+    refs: [['제9차 장기전세주택2(미리내집) 모집공고 2026.12.21 (SH)', SH_VIEW + '315160'], ['2026년 제2차 일반주택형 미리내집 모집공고 2026.12.24 (SH)', SH_VIEW + '315491'], ['제9차 823세대·단지 (파이낸셜뉴스)', 'https://www.fnnews.com/news/202612211002251409'], ['제2차 일반주택형 86호·입주 시기 (비즈니스플러스)', 'https://www.businessplus.kr/news/articleView.html?idxno=122061']],
+  },
   ANY: {
     label: '수시·차수별 모집',
     basis: '정해진 주기가 없어 직전 차수 시기를 다음 해에 적용한 값이에요. 공고가 나오면 바로 바뀔 수 있어요.',
@@ -110,6 +116,13 @@ const SH3 = { notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13',
 // LH 서울 동부 행복주택 예비자 (2026.12.22 공고). 계약은 예비 순번이 오면 개별 안내라 계약·입주는 추정
 const LHSE = { notice: '2026-12-22', apply: '2027-01-04', applyEnd: '2027-01-06', applyHours: '인터넷 · 마감일 17:00까지 (공고문 확인)', winner: '2027-05-27', docsAnn: '2027-01-12', docsDue: ['2027-01-18', '2027-01-22'], contract: '2027-07-01', movein: '2027-08-01', next: 'LH 서울 동부 행복주택 예비자 (2026.12.22 공고 · 접수 1.4~6)', sched: 'LH_SE', fixed: true, checked: '2026-12-28',
   nextRound: { notice: '2027-12-22', apply: '2028-01-04', contract: '2028-07-01', movein: '2028-08-01', next: 'LH 서울 동부 행복주택 예비자 다음 모집 (작년 같은 시기로 추정)', sched: 'ANY' } };
+// 미리내집 두 유형 (공고 본문 확정 일정). 계약·입주는 본문에 없어 추정. 접수가 끝나면 예전 추정 회차로 돌아간다
+const MR9 = { notice: '2026-12-21', apply: '2027-01-04', applyEnd: '2027-01-06', applyHours: '인터넷 1.4 10:00 ~ 1.6 17:00', docsAnn: '2027-02-15', docsDue: ['2027-02-22', '2027-02-24'], winner: '2027-05-31', contract: '2027-06-14', movein: '2027-08-13', next: '제9차 장기전세주택2(미리내집) (접수 1.4~1.6)', sched: 'SH_MR', fixed: true,
+  schedFrom: { id: 'SH-315160', title: '제9차 장기전세주택2(미리내집) 입주자 모집 공고(2026. 12. 21.)', url: SH_VIEW + '315160', date: '2026-12-21' },
+  nextRound: { apply: '2027-05-06', contract: '2027-10-01', movein: '2027-12-01', next: '아파트형 미리내집 연 1~2회 (2026.4 제7차)', sched: 'ANY' } };
+const MRB2 = { notice: '2026-12-24', apply: '2027-01-20', applyEnd: '2027-01-22', applyHours: '인터넷 1.20 10:00 ~ 1.22 17:00', docsAnn: '2027-01-27', docsDue: ['2027-01-28', '2027-02-03'], winner: '2027-06-08', contract: '2027-06-22', movein: '2027-07-01', next: '2026년 제2차 일반주택형 미리내집 (접수 1.20~1.22)', sched: 'SH_MR', fixed: true,
+  schedFrom: { id: 'SH-315491', title: '2026년 제2차 일반주택형 미리내집 입주자 모집공고(2026.12.24.)', url: SH_VIEW + '315491', date: '2026-12-24' },
+  nextRound: { notice: '2027-08-14', apply: '2027-08-31', contract: '2028-02-01', movein: '2028-02-15', next: '2027년 1차 일반주택형 미리내집 (2026년 1차 8.31 접수 기준 추정)', sched: 'ANY' } };
 const SH2 = { notice: '2027-08-27', apply: '2027-09-08', contract: '2028-02-10', movein: '2028-03-01', next: 'SH 2027년 2차 (8월 말 공고 추정)', sched: 'SH2' };
 
 const COMPLEXES = [
@@ -524,17 +537,17 @@ const COMPLEXES = [
     next: '2027년 차수별 (2026 2차 581세대)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '역세권 위주라 작아도 위치 기준 충족 가능성 높음', memo: '36㎡ 이상 신혼 호실만 지원. 나이·서울 거주 요건은 공고마다 확인' },
   { id: 'mirinae', kw: ['힐스테이트동작시그니처'], pan: '○', area: '서울 동작', name: '미리내집 장기전세 · 힐스테이트 동작시그니처', sub: '상도동', type: 'SH 장기전세Ⅱ', sup: 'SH', depAsm: true, kind: '공공임대', size: 45,
-    st: '장승배기', walk: 5, lat: 37.5030, lng: 126.9440, dep: 46956, rent: 0, apply: '2027-05-06', contract: '2027-10-01', movein: '2027-12-01',
-    next: '아파트형 미리내집 연 1~2회 (2026.4 제7차)', priceSrc: '공고 실제값', assumed: { walk: true },
-    dev: '신혼 전용, 자녀 출산 시 최장 20년', memo: '전세 4억 6,956만(45㎡). 월세는 없지만 계약 현금이 큼',
+    st: '장승배기', walk: 5, lat: 37.5030, lng: 126.9440, dep: 46956, rent: 0, ...MR9,
+    priceSrc: '공고 실제값', assumed: { walk: true },
+    dev: '신혼 전용, 자녀 출산 시 최장 20년', memo: '전세 4억 6,956만(45㎡, 제7차 금액). 월세는 없지만 계약 현금이 큼. 제9차는 87개 단지 823세대이고 마포는 힐스테이트 마포더퍼스트 78세대·마포자이힐스테이트 라첼스 8세대가 새로 나와요. 이 단지가 들어 있는지는 공고문에서 확인',
     routes: {
       gongdeok: [_B('간선', '간선버스(노선 확인)', '@', '노량진', 8), _S('9', '노량진', '여의도', 3, 2), _S('5', '여의도', '공덕', 6, 3)],
       mapo: [_B('간선', '간선버스(노선 확인)', '@', '노량진', 8), _S('9', '노량진', '여의도', 3, 2), _S('5', '여의도', '마포', 4, 2)],
       sindorim: [_W(5, '장승배기'), _S('7', '장승배기', '대림', 8, 4), _S('2', '대림', '신도림', 2, 1)],
     } },
   { id: 'maeip2', pan: '○', area: '서울', name: '미리내집 (신혼·신생아 매입임대Ⅱ)', sub: '역세권 매물 선택', type: 'SH 매입임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 44,
-    st: null, walk: 8, gd: 35, md: 35, sd: 35, dep: 15000, rent: 35, apply: '2027-03-15', contract: '2027-09-01', movein: '2027-12-01',
-    next: '수시 (연 여러 차례)', priceSrc: '가정', assumed: { price: true, walk: true, time: true },
+    st: null, walk: 8, gd: 35, md: 35, sd: 35, dep: 15000, rent: 35, ...MRB2,
+    priceSrc: '가정', assumed: { price: true, walk: true, time: true },
     dev: '위치가 다양해 역세권 매물 선택 가능', memo: '다세대·빌라 위주, 44㎡ 이상 매물 적음. 소득 130%(맞벌이 200%) · 자산 3.62억 이하' },
   { id: 'tonghap', pan: '△', area: '서울', name: '통합공공임대 (서울 물량)', sub: '단지별', type: 'SH·LH 통합공공임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 49,
     st: null, walk: 8, gd: 35, md: 35, sd: 35, dep: 18000, rent: 60, apply: '2027-06-15', contract: '2028-04-01', movein: '2028-06-01',

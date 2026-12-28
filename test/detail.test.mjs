@@ -405,3 +405,46 @@ test('SH 청약 접수 결과 PDF(-raw)에서 단지별 경쟁률 읽기 (2026�
   assert.equal(mergeComp({ rounds: { '2026-2': { rows } } }, [C('dusanweave')]), 0);
   assert.equal(COMP_HIST.dusanweave.length, before);
 });
+
+// ---- SH 미리내집 공고 (장기전세주택2 · 일반주택형) 본문 일정 ----
+import { isSHSchedCall, fillClose, matchComplexes as matchC } from '../scripts/fetch-notices.mjs';
+import { shProgram } from '../src/overlay.js';
+import { rollAll } from '../src/data.js';
+const T9 = '제9차 장기전세주택2(미리내집) 입주자 모집 공고(2026. 12. 21.)', TB2 = '2026년 제2차 일반주택형 미리내집 입주자 모집공고(2026.12.24.)';
+// 날짜 줄은 SH 게시글 표기 그대로 (seq 315160 · 315491)
+const V9 = '<p>■ 모집공고일 : 2026. 12. 21.(월)</p><p>[인터넷청약] 2027. 1. 4.(월) 10:00 ~ 2027. 1. 6.(수) 17:00</p><p>[방문청약] 2027. 1. 4.(월) 10:00 ~ 2027. 1. 6.(수) 17:00</p><p>■ 서류심사대상자 발표 : 2027. 2. 15.(월) 17:00 이후</p><p>■ 서류심사대상자 서류제출기간 : 2027. 2. 22.(월) ~ 2027. 2. 24.(수)</p><p>■ 당첨자 발표 : 2027. 5. 31.(월) 17:00 이후</p>';
+const VB2 = '<p>■ 모집공고일: 2026.12.24.</p><p>○ 인터넷접수: 2027.01.20.(수) 10시 ~ 2027.01.22.(금) 17시</p><p>■ 서류심사대상자 발표: 2027.01.27.(수) 17시</p><p>■ 심사대상자 서류제출기간: 2027.01.28.(목) ~ 02.03.(수)</p><p>■ 당첨자발표: 2027.06.08.(화) 17시</p>';
+test('미리내집 공고: 제목으로 유형을 가리고 맞는 카드에만 잇는다', () => {
+  assert.equal(shProgram(T9), '장기전세'); assert.equal(shProgram(TB2), '매입임대');
+  for (const t of ['제52차 장기전세주택 입주자 모집공고(2026.12.21. 공고)', '제7차 장기전세주택2(2026.4.24.공고) 예비 2차 입주대상자 발표', '2026년 1차 청년 매입임대주택 입주자 모집공고', '2026년 일반주택형 미리내집(공공한옥) 잔여세대 입주자 모집공고(2026. 8. 24.)', '2026년 3차 행복주택 입주자 모집공고(2026.12.23. 공고)']) assert.equal(shProgram(t), null, t);
+  const ids = title => matchC({ src: 'SH', title }, COMPLEXES).map(m => m.id);
+  assert.deepEqual(ids(T9), ['mirinae']); assert.deepEqual(ids(TB2), ['maeip2']);
+  assert.ok(isSHSchedCall(T9) && isSHSchedCall(TB2));
+});
+test('미리내집 공고 본문 일정: 표기가 달라도, 끝 날짜에 해가 빠져도 읽는다', () => {
+  assert.deepEqual(parseSHDetail(V9, T9), { notice: '2026-12-21', docsAnnounce: '2027-02-15', winner: '2027-05-31', apply: ['2027-01-04', '2027-01-06'], docs: ['2027-02-22', '2027-02-24'] });
+  assert.deepEqual(parseSHDetail(VB2, TB2), { notice: '2026-12-24', docsAnnounce: '2027-01-27', winner: '2027-06-08', apply: ['2027-01-20', '2027-01-22'], docs: ['2027-01-28', '2027-02-03'] });
+  assert.deepEqual(parseSHDetail('<p>인터넷 접수 : 2026. 12. 30.(수) 10:00 ~ 1. 4.(월) 17:00</p>').apply, ['2026-12-30', '2027-01-04']);
+});
+test('미리내집 일정 반영: 접수 전엔 카드 일정으로, 끝나면 신청자용 지난 회차로', () => {
+  const card = () => ({ id: 'm', sup: 'SH', type: 'SH 장기전세Ⅱ', sched: 'ANY', apply: '2027-05-06', contract: '2027-10-01', movein: '2027-12-01' });
+  const n = { items: [{ src: 'SH', id: 'SH-1', title: T9, url: 'u', date: '2026-12-21', detail: parseSHDetail(V9, T9) }] };
+  const c = card(), other = { ...card(), type: 'SH 매입임대' };
+  assert.equal(applySHSched(n, [c, other], '2026-12-28'), 1);
+  assert.deepEqual([c.apply, c.applyEnd, c.contract], ['2027-01-04', '2027-01-06', '2027-06-14']);
+  assert.ok(applyFixed(c) && !applyFixed(other));
+  assert.equal(applySHSched(n, [c, other], '2026-12-28'), 0);
+  const late = card(); applySHSched(n, [late], '2027-01-07');
+  assert.equal(late.apply, '2027-05-06'); assert.deepEqual(late.pastRound.docsDue, ['2027-02-22', '2027-02-24']);
+  // 앱에 적어 둔 값과 본문 값이 같고, 접수가 끝나면 다음 추정 회차로
+  const L = structuredClone(COMPLEXES.filter(x => ['mirinae', 'maeip2'].includes(x.id)));
+  assert.deepEqual(L.map(x => [x.apply, x.applyEnd]), [['2027-01-04', '2027-01-06'], ['2027-01-20', '2027-01-22']]);
+  rollAll('2027-01-23', L);
+  assert.deepEqual(L.map(x => [x.apply, applyFixed(x), x.pastRound.winner]), [['2027-05-06', false, '2027-05-31'], ['2027-08-31', false, '2027-06-08']]);
+});
+test('SH 공고 마감일: 본문 접수 마지막 날 → 마감 3일 전 알림', async () => {
+  const { dueSoon } = await import('../scripts/fetch-notices.mjs');
+  const items = fillClose([{ src: 'SH', id: 'a', title: T9, rel: true, close: null, detail: parseSHDetail(V9, T9) }, { src: 'SH', id: 'b', title: 'x', rel: true, close: null }]);
+  assert.deepEqual(items.map(x => x.close), ['2027-01-06', null]);
+  assert.deepEqual(dueSoon(items, '2027-01-03').map(x => x.id), ['a']);
+});
