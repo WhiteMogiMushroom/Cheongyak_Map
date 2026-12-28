@@ -7,11 +7,17 @@ const C = id => COMPLEXES.find(c => c.id === id);
 const P = v => ({ ...PROFILE0, homeless: true, seoul: true, ...v });
 const ok = (c, p, k) => checkElig(c, p).checks.find(x => x.k === k).ok;
 
-test('행복주택 2인 맞벌이 소득 상한 939만', () => {
+test('행복주택 2인 맞벌이 소득 상한: SH 2026년 3차 공고문 762.6만 (120%, 2인 +10%p)', () => {
   const c = C('hyochang');
   assert.equal(progOf(c), 'happy');
-  assert.equal(ok(c, P({ inc1: 6000, inc2: 5000 }), '소득'), true);     // 월 916.7만
-  assert.equal(ok(c, P({ inc1: 6000, inc2: 5400 }), '소득'), false);    // 월 950만
+  assert.equal(ok(c, P({ inc1: 5000, inc2: 4100 }), '소득'), true);     // 월 758.3만
+  assert.equal(ok(c, P({ inc1: 5000, inc2: 4200 }), '소득'), false);    // 월 766.7만
+});
+test('3·4인 맞벌이 신혼은 120%, 4인은 공고문 4인 표', () => {
+  const c = C('hyochang');
+  assert.equal(ok(c, P({ inc1: 6000, inc2: 5700, kids: 1 }), '소득'), true);   // 975 ≤ 980.2
+  assert.equal(ok(c, P({ inc1: 6000, inc2: 5800, kids: 1 }), '소득'), false);  // 983.3
+  assert.equal(ok(c, P({ inc1: 6400, inc2: 6200, kids: 2 }), '소득'), true);   // 1,050 ≤ 1,056.3
 });
 test('외벌이 2인은 110% 기준', () => {
   assert.equal(ok(C('hyochang'), P({ inc1: 7700 }), '소득'), true);     // 641.7 ≤ 645.3
@@ -79,7 +85,7 @@ test('한 줄 요약 · 기준까지 여유', async () => {
   const bad = oneLine(c, { hasPrice: true, feasible: true }, { ...P, inc1: 9000 }, {});
   assert.equal(bad.parts[0].t, '소득 미달'); assert.equal(bad.result.tone, 'bad');
   const m = margins(P), h = m.find(x => x.prog === 'happy');
-  assert.equal(h.inc.lim, 939); assert.equal(Math.round(h.inc.left), 189);
+  assert.equal(Math.round(h.inc.lim * 10) / 10, 762.6); assert.equal(Math.round(h.inc.left), 13);
   assert.equal(h.asset.left, 34500 - 21000);
   assert.equal(margins(PROFILE0), null);
 });

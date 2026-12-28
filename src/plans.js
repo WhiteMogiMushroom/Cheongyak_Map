@@ -4,7 +4,7 @@
 // LOCS: 모집공고 단지 주소, lat/lng = 그 주소를 OpenStreetMap 에서 찾은 좌표 (건물 번호까지 맞은 것만)
 export const PRICES = {
   hongje: {"round": "2025-3", "type": "39", "tier": "신혼부부", "dep": 11977, "rent": 41.8, "ex": 39.38, "co": 19.53},
-  yeonhui: {"round": "2024-2", "type": "59", "tier": "신혼부부", "dep": 14080, "rent": 56.2, "ex": 59.98, "co": 23.88},
+  yeonhui: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 15520, "rent": 59.5, "ex": 59.98, "co": 23.88},
   eungam: {"round": "2026-1", "type": "59", "tier": "신혼부부", "dep": 13440, "rent": 53.6, "ex": 59.94, "co": 23.45},
   changjeon: {"round": "2025-3", "type": "59", "tier": "신혼부부", "dep": 13600, "rent": 52.1},
   yongsancp: {"round": "2026-1", "type": "40", "tier": "신혼부부", "dep": 19760, "rent": 84.0},
@@ -25,17 +25,45 @@ export const PRICES = {
   wangsimni: {"round": "2026-1", "type": "44", "tier": "신혼부부", "dep": 18680, "rent": 75.7},
   singil: {"round": "2026-1", "type": "49", "tier": "신혼부부", "dep": 20480, "rent": 76.9},
   baekryeon: {"round": "2026-1", "type": "43", "tier": "신혼부부", "dep": 13280, "rent": 52.8},
-  nokbeon: {"round": "2026-1", "type": "39", "tier": "신혼부부", "dep": 15246, "rent": 55.5},
+  nokbeon: {"round": "2026-3", "type": "39", "tier": "신혼부부", "dep": 15246, "rent": 55.5, "ex": 39.95, "co": 20.92},
   gyeonghui: {"round": "2026-1", "type": "39", "tier": "신혼부부", "dep": 15456, "rent": 60.6},
   dangsan: {"round": "2026-1", "type": "46", "tier": "신혼부부", "dep": 13520, "rent": 54.0},
   crosscity: {"round": "2026-2", "type": "36", "tier": "청년(소득 있음)", "dep": 13464, "rent": 52.7},
   mapoxi3: {"round": "2026-2", "type": "34", "tier": "청년(소득 있음)", "dep": 14202, "rent": 49.6},
   hyochang: {"round": "2026-1", "type": "38", "tier": "청년(소득 있음)", "dep": 16471, "rent": 61.6},
   mokdongcentral: {"round": "2026-1", "type": "34", "tier": "청년(소득 있음)", "dep": 9851, "rent": 32.0},
+  // SH 2026년 3차 공고 신혼부부 행 (보증금 천원 → 만원, 월 원 → 만원)
+  mapoclassy: {"round": "2026-3", "type": "43", "tier": "신혼부부", "dep": 13600, "rent": 53.4, "ex": 43.27, "co": 16.04},
+  hobanmokdong: {"round": "2026-3", "type": "39", "tier": "신혼부부", "dep": 12432, "rent": 46.6, "ex": 39.94, "co": 24.0},
+  parkshine: {"round": "2026-3", "type": "41", "tier": "신혼부부", "dep": 13680, "rent": 53.6, "ex": 41.81, "co": 18.84},
+  paragon: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 14800, "rent": 58.0, "ex": 59.71, "co": 19.94},
+  polaris: {"round": "2026-3", "type": "38", "tier": "신혼부부", "dep": 10143, "rent": 41.4, "ex": 38.92, "co": 13.24},
+  hscheonggye: {"round": "2026-3", "type": "48", "tier": "신혼부부", "dep": 13040, "rent": 51.2, "ex": 48.98, "co": 25.0},
+  cheonggyecf: {"round": "2026-3", "type": "46", "tier": "신혼부부", "dep": 14965, "rent": 53.5, "ex": 46.92, "co": 20.96},
+  goldenhills: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 14080, "rent": 55.0, "ex": 59.93, "co": 22.11},
+  sagajeong: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 15440, "rent": 55.2, "ex": 59.98, "co": 20.73},
+  seoulforestriver: {"round": "2026-3", "type": "38", "tier": "신혼부부", "dep": 18840, "rent": 71.4, "ex": 38.2, "co": 18.62},
+  godeokxi: {"round": "2026-3", "type": "48", "tier": "신혼부부", "dep": 12720, "rent": 51.0, "ex": 48.68, "co": 18.8},
+  bangbaeart: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 21520, "rent": 84.4, "ex": 59.98, "co": 20.77},
+  lacles: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 23120, "rent": 90.4, "ex": 59.99, "co": 21.13},
   mapogrand: {"round": "2024-2", "type": "39", "tier": "신혼부부", "dep": 17560, "rent": 67.0},
 };
 
 export const LOCS = {
+  // SH 2026년 3차 공고 주소 (좌표는 data.js 에 OpenStreetMap 값)
+  mapoclassy: {"addr": "서울 마포구 신촌로28길 50"},
+  hobanmokdong: {"addr": "서울 양천구 중앙로29길 11"},
+  parkshine: {"addr": "서울 양천구 목동남로4길 100"},
+  paragon: {"addr": "서울 양천구 오목로 55"},
+  polaris: {"addr": "서울 강북구 삼양로58길 29"},
+  hscheonggye: {"addr": "서울 동대문구 천호대로55길 11"},
+  cheonggyecf: {"addr": "서울 동대문구 무학로 91"},
+  goldenhills: {"addr": "서울 성북구 서경로 60"},
+  sagajeong: {"addr": "서울 중랑구 사가정로72길 26"},
+  seoulforestriver: {"addr": "서울 성동구 금호로 40"},
+  godeokxi: {"addr": "서울 강동구 상일로 55"},
+  bangbaeart: {"addr": "서울 서초구 명달로9길 57"},
+  lacles: {"addr": "서울 서초구 서초중앙로 206"},
   hongje: {"addr": "서울 서대문구 홍제동 474", "lat": 37.58985, "lng": 126.94791},
   yeonhui: {"addr": "서울 서대문구 연희동 747", "lat": 37.57572, "lng": 126.9286},
   hyochang: {"addr": "서울 용산구 백범로 313", "lat": 37.5393, "lng": 126.96295},
@@ -114,7 +142,7 @@ export const PLANS = {
 
 // SH 행복주택 모집공고 원문 (공고 게시판 글 번호). PRICES 의 round 로 찾는다
 export const ROUND_URL = {
-  '2024-2': 282652, '2025-3': 298109, '2026-1': 304864, '2026-2': 309337,
+  '2024-2': 282652, '2025-3': 298109, '2026-1': 304864, '2026-2': 309337, '2026-3': 315316,
 };
 export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=${seq}`;
 

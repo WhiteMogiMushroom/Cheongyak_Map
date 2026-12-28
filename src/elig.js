@@ -7,7 +7,7 @@ import { compFor, COMP_SRC } from './comp.js';
 export const PROFILE0 = { inc1: 0, inc2: 0, status: 'pre', marry: '', kids: 0, newborn: false, assets: 0, car: 0, seoul: true, homeless: true, gu: '', liveYears: 0, payCount: 0 };
 
 const R = {
-  happy939: ['행복주택 맞벌이 신혼 763만 → 939만 (YTN)', 'https://www.ytn.co.kr/_ln/0102_202606091655554007'],
+  sh3: ['SH 2026년 3차 행복주택 공고문 소득기준 표: 2인 맞벌이 신혼 120% 762만 6,151원 · 3인 120% 980만 2,115원 · 4인 120% 1,056만 2,642원', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316'],
   base: ['2026 도시근로자 월평균소득표·행복주택 2인 110% (주거나침반)', 'https://jugeo.co.kr/blog/guide/gonggong-imdae-sodeuk-jasan-gijun'],
   base3: ['3인 100% 816만 8,429원 (2026 LH 공고 정리)', 'https://incomeflow.co.kr/%ED%96%89%EB%B3%B5%EC%A3%BC%ED%83%9D/'],
   assetDef: ['총자산 = 부동산+자동차+금융+기타 − 부채 (마이홈포털)', 'https://www.myhome.go.kr/hws/portal/cont/selectNationalRentalHouseView.do'],
@@ -31,10 +31,11 @@ export const ELIG_REFS = R;
 
 // 판정 기준 판: 소득·자산 표를 새 연도/새 공고 값으로 바꿀 때 id와 label을 같이 바꾸면
 // 앱이 '기준이 바뀌었어요' 알림과 함께 바뀌기 전후 판정을 보여준다.
-export const CRIT_VER = { id: '2026-2', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 2차 공고', since: '2026-08-28' };
+export const CRIT_VER = { id: '2026-3', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 3차 공고', since: '2026-12-23' };
 // 2026 도시근로자 가구원수별 월평균소득 100% (만원/월)
-const BASE = { 2: 586.627, 3: 816.8429 };
-const base = hh => hh <= 2 ? BASE[2] : BASE[3]; // 4인 이상은 3인 값으로 보수적으로
+// 4·5인은 SH 2026년 3차 공고문 표 (6인 이상은 5인 값으로 보수적으로)
+const BASE = { 2: 586.627, 3: 816.8429, 4: 880.2202, 5: 932.6985 };
+const base = hh => BASE[Math.min(Math.max(hh, 2), 5)];
 
 export function progOf(c) {
   const t = c.type || '';
@@ -53,8 +54,9 @@ const filled = P => (P.inc1 || 0) + (P.inc2 || 0) > 0;
 function incomeLimit(prog, P, c) {
   const hh = 2 + (P.kids || 0), dual = P.inc1 > 0 && P.inc2 > 0;
   if (prog === 'happy' || prog === 'youth') {
-    if (hh <= 2) return dual ? { lim: 939, why: '2인 맞벌이 신혼 939만', refs: [R.happy939], est: prog === 'youth' } : { lim: BASE[2] * 1.1, why: '2인 가구 110%', refs: [R.base], est: prog === 'youth' };
-    return dual ? { lim: Math.max(939, BASE[3] * 1.2), why: '3인 이상 맞벌이 (완화 후 금액 미확인 → 종전 120%로 보수 계산)', refs: [R.happy939, R.base3], est: true } : { lim: BASE[3], why: '3인 100%', refs: [R.base3] };
+    // 공고문: 신혼부부는 100%(2인은 +10%p 가산), 맞벌이는 120%. 2026.6 보도의 '맞벌이 939만'은 2026년 3차 공고에 반영되지 않았다
+    if (hh <= 2) return dual ? { lim: BASE[2] * 1.3, why: '2인 맞벌이 신혼 120% (2인 +10%p 가산) 762.6만', refs: [R.sh3], est: prog === 'youth' } : { lim: BASE[2] * 1.1, why: '2인 가구 100% (+10%p 가산)', refs: [R.base], est: prog === 'youth' };
+    return dual ? { lim: base(hh) * 1.2, why: `${Math.min(hh, 5)}인 맞벌이 신혼 120%`, refs: [R.sh3], est: hh > 5 } : { lim: base(hh), why: `${Math.min(hh, 5)}인 100%`, refs: [R.base3], est: hh > 5 };
   }
   if (prog === 'maeip') return { lim: base(hh) * (dual ? 2 : 1.3), why: dual ? '맞벌이 200%' : '130%', refs: [R.maeip, R.base], est: hh > 3 };
   if (prog === 'jeonse') { const big = (c.size || 0) > 60; return { lim: base(hh) * (big ? (dual ? 2 : 1.5) : (dual ? 1.8 : 1.2)), why: `${big ? '60㎡ 초과' : '60㎡ 이하'} ${dual ? (big ? '맞벌이 200%' : '맞벌이 180%') : (big ? '150%' : '120%')}`, refs: [R.jeonse, R.base], est: hh > 3 }; }

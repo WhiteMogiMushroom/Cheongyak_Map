@@ -31,21 +31,33 @@ export function inSection(c, sec) {
 // 접수일이 공고로 확정됐는지 (공고 실제값 또는 SH 정기공고 본문 일정)
 export const applyFixed = c => !!(c.liveFrom || c.schedFrom);
 
+// 공급 표에서 이 단지 이름 바로 뒤(면적·구역명·리츠 표기 정도)에 "신혼부부" 행이 있는지. 청년·고령자만 있는 단지는 false
+export function hasNewlywed(c, sec) {
+  if (!sec) return null;
+  const keys = (c.pdfKeys ?? [c.name.replace(/\s*\(.*?\)\s*/g, ''), ...(c.alias || [])]).map(squash).filter(k => k.length >= 4);
+  for (const k of keys) for (let i = sec.indexOf(k); i >= 0; i = sec.indexOf(k, i + 1)) if (sec.slice(i + k.length, i + k.length + 24).includes('신혼부부')) return true;
+  return false;
+}
+
 // SH 행복주택 정기 모집공고(본문 일정) → 같은 회차(SH1/SH2)·같은 해 일정으로 잡힌 SH 행복주택 단지의 공고·접수일을 바꾼다.
 // 이 단지가 이번 공고 공급 목록에 실제로 들어 있는지는 첨부 공고문에만 있어 앱이 알 수 없다 → 화면에 "포함 여부는 공고문 확인"
-export function applySHSched(n, list = COMPLEXES) {
+export function applySHSched(n, list = COMPLEXES, now = new Date().toISOString().slice(0, 10)) {
   let changed = 0;
   for (const x of n?.items || []) {
     const d = x.detail;
     if (x.src !== 'SH' || !d?.round || !d.apply) continue;
     for (const c of list) {
-      if (c.sup !== 'SH' || !/행복주택/.test(c.type || '') || c.sched !== `SH${d.round.n}` || c.liveFrom || c.schedFrom) continue;
-      if (+c.apply.slice(0, 4) !== d.round.year || d.apply[0] > c.contract) continue;
+      if (c.sup !== 'SH' || !/행복주택/.test(c.type || '') || c.liveFrom || c.schedFrom) continue;
+      // 같은 회차로 잡힌 단지(회차 해 = 공고일의 해), 또는 다른 회차로 잡혀 있어도 이번 공고 표에 신혼부부 행이 있고 접수가 더 이른 단지
+      const same = c.sched === `SH${d.round.n}` && +(c.notice || c.apply).slice(0, 4) === d.round.year && d.apply[0] <= c.contract;
+      const listed = !same && d.apply[1] >= now && d.apply[0] < c.apply && hasNewlywed(c, d.sec) === true;
+      if (!same && !listed) continue;
       c.apply = d.apply[0]; c.applyEnd = d.apply[1];
       if (d.notice) c.notice = d.notice;
       c.winner = d.winner || null; c.docsDue = d.docs || null;
       c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date, pdf: d.pdf };
-      c.inNotice = inSection(c, d.sec);   // true 공급 목록에 있음 · false 없음 · null 모름
+      c.inNotice = listed || inSection(c, d.sec);   // true 공급 목록에 있음 · false 없음 · null 모름
+      if (listed) c.next = `${x.title.replace(/\s*\(.*?\)\s*$/, '')} (공고 표에 신혼부부 물량)`;
       changed++;
     }
   }

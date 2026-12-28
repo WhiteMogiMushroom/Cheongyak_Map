@@ -361,3 +361,16 @@ test('후보 이름 뽑기: 이름 조각이 없는 제목도 멈추지 않음',
   assert.deepEqual(namesFromTitle('LH 행복주택 예비입주자 모집공고'), []);
   assert.doesNotThrow(() => candidateSeeds([{ rel: true, title: '제7차 장기전세주택2 예비 2차 입주대상자 발표', match: [] }], []));
 });
+test('다른 회차로 잡힌 단지도 공고 표에 신혼부부 행이 있으면 이번 공고 일정으로 (청년·고령자만이면 그대로)', async () => {
+  const { hasNewlywed } = await import('../src/overlay.js');
+  // SH 2026년 3차 공고문 표를 글자만 남긴 모양
+  const sec = '연희파크푸르지오59신혼부부5014155200 공덕동크로시티17s고령자8017684 녹번역이편한세상캐슬응암2서울리츠2호39신혼부부9009152460';
+  const mk = (id, name, extra = {}) => ({ id, name, sup: 'SH', type: 'SH 행복주택', sched: 'SH1', notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16', movein: '2027-12-01', ...extra });
+  const list = [mk('y', '연희파크푸르지오 (연희1)'), mk('c', '공덕크로시티', { alias: ['공덕동 크로시티'] }), mk('n', '녹번역e편한세상캐슬', { alias: ['녹번역이편한세상캐슬'] })];
+  assert.equal(hasNewlywed(list[0], sec), true); assert.equal(hasNewlywed(list[1], sec), false); assert.equal(hasNewlywed(list[2], sec), true);
+  const n = { items: [{ src: 'SH', id: 'SH-3', title: '2026년 3차 행복주택 입주자 모집공고(2026.12.23. 공고)', url: 'u', detail: { round: { year: 2026, n: 3 }, apply: ['2027-01-11', '2027-01-13'], notice: '2026-12-23', winner: '2027-05-28', sec } }] };
+  assert.equal(applySHSched(n, list.map(c => ({ ...c })), '2027-01-14'), 0);   // 접수가 끝난 공고는 반영하지 않음
+  assert.equal(applySHSched(n, list, '2026-12-28'), 2);
+  assert.equal(list[0].apply, '2027-01-11'); assert.equal(list[0].inNotice, true); assert.match(list[0].next, /3차 행복주택.*신혼부부 물량/);
+  assert.equal(list[1].apply, '2027-06-15');
+});
