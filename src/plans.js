@@ -98,6 +98,7 @@ export const LOCS = {
 
 export const PLANS = {
   // SH 2026년 3차 공고 신혼부부 단지 (팸플릿 쪽수는 PDF 쪽 기준, 한 쪽에 두 면이 들어 있음)
+  hscheonggye: {"type": "48", "ex": 48.98, "co": 25.0, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2018년 제1차 행복주택 신규 공급 단지 (힐스테이트청계)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20180330023707004.pdf", "page": 8}},
   mapoclassy: {"type": "43A", "ex": 43.27, "co": 16.04, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2022년 1차 행복주택 신규 공급 단지 · 같은 43형 중 43A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20220617022757809.pdf", "page": 17}},
   hobanmokdong: {"type": "39", "ex": 39.94, "co": 24.0, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 호반써밋목동(신정2-2)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20210917113922827.pdf", "page": 6}},
   paragon: {"type": "59A", "ex": 59.71, "co": 19.94, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2022년 2차 행복주택 신규 공급 단지 · 같은 59형 중 59A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20221227030743069.pdf", "page": 24}},
@@ -166,7 +167,7 @@ export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1
 export const SVC_SRC = 'LH 단지 팸플릿 발코니면적 표 · SH 팸플릿 평면도 치수로 계산';
 export const SVC = {
   // SH 2026년 3차 신혼부부 단지 (팸플릿 평면도 치수로 계산)
-  mapoclassy: [9.3, 'calc'], hobanmokdong: [8.8, 'calc'], paragon: [9.7, 'calc', 1], polaris: [7.4, 'calc'], cheonggyecf: [4.8, 'calc'], seoulforestriver: [6.3, 'calc'], godeokxi: [4.5, 'calc', 1], lacles: [7.0, 'calc', 1], goldenhills: [7.9, 'calc'], sagajeong: [8.4, 'calc', 1], bangbaeart: [6.2, 'calc', 1],
+  hscheonggye: [13.9, 'calc'], mapoclassy: [9.3, 'calc'], hobanmokdong: [8.8, 'calc'], paragon: [9.7, 'calc', 1], polaris: [7.4, 'calc'], cheonggyecf: [4.8, 'calc'], seoulforestriver: [6.3, 'calc'], godeokxi: [4.5, 'calc', 1], lacles: [7.0, 'calc', 1], goldenhills: [7.9, 'calc'], sagajeong: [8.4, 'calc', 1], bangbaeart: [6.2, 'calc', 1],
   daebang: [29.40, 'lh'], cr_a4: [26.91, 'lh'],
   samsong10: [9.90, 'lh'], samsong11: [7.20, 'lh'], jichuk3: [7.25, 'lh'], jichuk4: [7.34, 'lh'], haengsin12: [7.13, 'lh'], hyangdong4: [7.17, 'lh'],
   hongje: [12.4, 'calc', 1], yeonhui: [9.7, 'calc', 1], eungam: [7.1, 'calc', 1], hyochang: [7.4, 'calc'], changjeon: [8.2, 'calc'],

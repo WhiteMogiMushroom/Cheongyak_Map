@@ -59,7 +59,8 @@ export function ProfileCard() {
         <div><span className="text-[14px] font-semibold text-slate-600">혼인 상태</span><div className="mt-1"><Seg2 value={P.status} onChange={u('status')} opts={[['pre', '예비 신혼'], ['married', '혼인신고 함']]} /></div></div>
         {P.status === 'married' && <label className="block"><span className="text-[14px] font-semibold text-slate-600">혼인신고 연월</span><input autoComplete="off" type="month" value={P.marry} onChange={e => u('marry')(e.target.value)} className="mt-1 w-full rounded-xl bg-slate-50 px-3 py-2.5 text-[15px] ring-1 ring-slate-200" /></label>}
         <div className="grid grid-cols-2 gap-2.5">
-          <Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
+          <div><Num label="자녀 수 (태아 포함)" value={P.kids} onChange={u('kids')} suffix="명" />
+            {P.kids > 0 && <Num label="그중 2023.3.28 이후 출생 (태아 포함)" value={Math.min(P.kids, P.nb ?? (P.newborn ? 1 : 0))} onChange={v => u('nb')(Math.min(v, P.kids))} suffix="명" hint="소득·자산 기준이 올라가요" />}</div>
           <div><Num label="총자산 (차 빼고)" value={P.assets} onChange={u('assets')} hint="부채는 빼고" />
             <button type="button" onClick={() => setHelp('asset')} className="mt-0.5 text-[13px] font-semibold text-brand-600">항목별로 계산 →</button></div>
         </div>

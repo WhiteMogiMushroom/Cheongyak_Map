@@ -6,6 +6,13 @@ import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive, applySHSched, hasNewlywed } from './overlay.js';
 import { mergeComp } from './comphist.js';
+import { applyIncomeTable } from './elig.js';
+// 가장 최근 SH 행복주택 공고문의 소득기준 표를 판정 기준으로 (앱 값과 다르면 바뀐 칸을 알려준다)
+function noticeIncome(n) {
+  const x = (n?.items || []).filter(x => x.src === 'SH' && x.detail?.income?.['100']).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!x) return null;
+  return { title: x.title, url: x.url, date: x.date, diffs: applyIncomeTable(x.detail.income, x.title) };
+}
 import { snap, diffSnap, stampChanges, chgText } from './changes.js';
 import { ls } from './route.js';
 import { today } from './calc.js';
@@ -33,7 +40,7 @@ export function useLiveState() {
     // SH 청약 접수 결과(경쟁률) 자동 수집분 → 과거 경쟁률에 더함
     get('comp').then(v => { if (v && mergeComp(v, COMPLEXES)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
-      get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; const ch = k === 'notices' ? trackChanges() : null; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied, changes: ch || s.changes || [] })); });
+      get(k).then(v => { if (!v) return; const inc = k === 'notices' ? noticeIncome(v) : null; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; const ch = k === 'notices' ? trackChanges() : null; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, ...(inc ? { income: inc } : {}), applied: k === 'notices' ? n : s.applied, changes: ch || s.changes || [] })); });
   }, [tick]);
   return { ...d, reload: () => setTick(t => t + 1) };
 }
@@ -262,6 +269,18 @@ export function CalendarSubscribe() {
       </details>
     </Card>
   );
+}
+
+// 홈: 공고문 소득기준이 앱에 적힌 값과 달라 공고문 값으로 바꿨을 때
+export function IncomeNote() {
+  const { income } = useLive();
+  if (!income?.diffs?.length) return null;
+  return (
+    <div role="status" className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-[14px] leading-relaxed text-amber-900 ring-1 ring-amber-200">
+      <b><Ico n="warning" /> 소득 기준을 최신 공고문 값으로 바꿨어요</b>
+      <ul className="mt-1 text-[13px]">{income.diffs.map(d => <li key={d.n}>{d.n}인 100%: 앱 {fmt1(d.app)}만 → 공고문 {fmt1(d.notice)}만</li>)}</ul>
+      <a href={income.url} target="_blank" rel="noopener" className="mt-1 inline-block text-[13px] font-semibold underline">{income.title.replace(/\s*\(.*?\)\s*$/, '')}</a>
+    </div>);
 }
 
 // 상세: 이 단지에서 자동 갱신으로 바뀐 값

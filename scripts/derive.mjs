@@ -84,7 +84,11 @@ export function buildICS(items, now = today()) {
       // 여러 날 접수면 마지막 날도 따로 알려준다
       if (d.apply[1] && d.apply[1] !== d.apply[0]) add(x, 'applyend', d.apply[1], null, '접수 마지막 날', ['D0']);
     }
+    // 서류: SH 공고는 서류심사 대상자 발표 → 등기우편 제출 기간
+    if (d?.docsAnnounce) add(x, 'docsann', d.docsAnnounce, null, '서류 대상자 발표', ['D0']);
+    if (d?.docs) { add(x, 'docs', d.docs[0], d.docs[1], '서류 제출', ['D3', 'D0']); if (d.docs[1] && d.docs[1] !== d.docs[0]) add(x, 'docsend', d.docs[1], null, '서류 제출 마지막 날', ['D0']); }
     if (d?.win) add(x, 'win', d.win, null, '발표', ['D0']);
+    if (d?.winner && !d.win) add(x, 'win', d.winner, null, '당첨 발표', ['D0']);
     if (d?.contract) add(x, 'contract', d.contract, null, '계약', ['D1', 'D0']);
     if (x.close) add(x, 'close', x.close, null, '마감', ['D3', 'D0']);
   }
@@ -97,13 +101,13 @@ export function buildScheduleICS(complexes, now = today()) {
   const stamp = now.replace(/-/g, '') + 'T000000Z';
   const from = new Date(Date.parse(now) - 30 * 864e5).toISOString().slice(0, 10);
   const ev = [], rows = [];
-  const KINDS = [['apply', '청약', ['D14', 'D3', 'D0']], ['winner', '당첨 발표', ['D0']], ['contract', '계약', ['D3', 'D0']], ['movein', '입주', ['D14']]];
+  const KINDS = [['apply', '청약', ['D14', 'D3', 'D0']], ['docsAnn', '서류 대상자 발표', ['D0']], ['docs', '서류 제출', ['D3', 'D0']], ['winner', '당첨 발표', ['D0']], ['contract', '계약', ['D3', 'D0']], ['movein', '입주', ['D14']]];
   for (const c of complexes) {
     if (c.pan === '✕' || c.pan === '참고') continue;
     for (const [k, t, alarms] of KINDS) {
-      const d = c[k]; if (!d || d < from) continue;
+      const d = k === 'docs' ? c.docsDue?.[0] : c[k]; if (!d || d < from) continue;
       // SH 정기공고 본문으로 접수·발표일만 확정된 단지는 계약·입주가 여전히 추정
-      const est = c.liveFrom || (c.schedFrom && (k === 'apply' || k === 'winner')) ? '' : ' (추정)';
+      const est = c.liveFrom || ((c.schedFrom || c.fixed) && ['apply', 'winner', 'docsAnn', 'docs'].includes(k)) || (c.fixed && c.sched === 'SH3' && k !== 'movein') ? '' : ' (추정)';
       rows.push({ c, k, t, alarms, d, est });
     }
   }
@@ -113,7 +117,7 @@ export function buildScheduleICS(complexes, now = today()) {
   for (const r of rows) {
     const { c, k, t, d, est } = r, same = group.get(`${k}|${d}`), lead = same[0] === r;
     const who = same.length > 1 ? `${c.name} 외 ${same.length - 1}곳` : c.name;
-    ev.push(['BEGIN:VEVENT', `UID:${c.id}-${k}@cheongyak-map-plan`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d)}`, `DTEND;VALUE=DATE:${d8(next(d))}`,
+    ev.push(['BEGIN:VEVENT', `UID:${c.id}-${k}@cheongyak-map-plan`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(d)}`, `DTEND;VALUE=DATE:${d8(next(k === 'docs' ? c.docsDue[1] || d : d))}`,
       `SUMMARY:${esc(`[${t}${est}] ${c.name}`)}`, `DESCRIPTION:${esc(`${c.type || ''} · ${c.next || ''}${est ? ' · 예년 일정 기준 추정이라 실제 공고일을 확인하세요' : ''}`)}`,
       ...(lead ? r.alarms.flatMap(a => valarm(a, `${who} ${t}${est} ${ALARM[a]}`)) : []), 'END:VEVENT']);
   }

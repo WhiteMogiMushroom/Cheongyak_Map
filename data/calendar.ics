@@ -85,6 +85,84 @@ DESCRIPTION:접수 마지막 날 오늘 · 2026년 3차 행복주택 입
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:SH-315316-docsann@cheongyak-map
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 2026년 3차 행복주택 입주자 모
+ 집공고(2026.12.23. 공고)
+URL:https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/vie
+ w.do?multi_itm_seq=2&seq=315316
+DESCRIPTION:SH 공고 · https://www.i-sh.co.kr/app/lay2/program/S48T1581C
+ 563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서류 대상자 발표 오늘 · 2026년 3차 행복주택 
+ 입주자 모집공고(2026.12.23. 공고)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SH-315316-docs@cheongyak-map
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 2026년 3차 행복주택 입주자 모집공고(2
+ 026.12.23. 공고)
+URL:https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/vie
+ w.do?multi_itm_seq=2&seq=315316
+DESCRIPTION:SH 공고 · https://www.i-sh.co.kr/app/lay2/program/S48T1581C
+ 563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:서류 제출 3일 전 · 2026년 3차 행복주택 입주자 
+ 모집공고(2026.12.23. 공고)
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서류 제출 오늘 · 2026년 3차 행복주택 입주자 
+ 모집공고(2026.12.23. 공고)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SH-315316-docsend@cheongyak-map
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출 마지막 날] 2026년 3차 행복주택 입주자 
+ 모집공고(2026.12.23. 공고)
+URL:https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/vie
+ w.do?multi_itm_seq=2&seq=315316
+DESCRIPTION:SH 공고 · https://www.i-sh.co.kr/app/lay2/program/S48T1581C
+ 563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서류 제출 마지막 날 오늘 · 2026년 3차 행복주
+ 택 입주자 모집공고(2026.12.23. 공고)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SH-315316-win@cheongyak-map
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:[당첨 발표] 2026년 3차 행복주택 입주자 모집공고(2
+ 026.12.23. 공고)
+URL:https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/vie
+ w.do?multi_itm_seq=2&seq=315316
+DESCRIPTION:SH 공고 · https://www.i-sh.co.kr/app/lay2/program/S48T1581C
+ 563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:당첨 발표 오늘 · 2026년 3차 행복주택 입주자 
+ 모집공고(2026.12.23. 공고)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:LH-2015122300021142-notice@cheongyak-map
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261222

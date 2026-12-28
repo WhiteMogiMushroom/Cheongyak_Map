@@ -363,3 +363,15 @@ test('추정값 목록: 확인값만 있으면 비고, 공고 확정이면 접�
   assert.deepEqual(estList({ ...base, schedFrom: {} }, { mainSrc: 'manual' }), []);
   assert.deepEqual(estList({ ...base, assumed: { price: true }, mgmtAsm: true }, { mainSrc: 'est' }), ['임대조건', '관리비', '접수일', '출퇴근']);
 });
+test('1지망 고르기: 자격·자금 → 바로 입주할 호수 → 위치 기준 순', async () => {
+  const { rankFirst } = await import('../src/firstpick.js');
+  const { PROFILE0 } = await import('../src/elig.js');
+  const mk = (id, offer) => ({ id, name: id, type: 'SH 행복주택', sup: 'SH', area: '서울 마포', size: 40, offer });
+  const r = (o = {}) => ({ feasible: true, hasPrice: true, monthly: 60, critPass: true, crit: {}, mainTime: 30, mainName: '공덕역', ...o });
+  const P = { ...PROFILE0, status: 'married', marry: '2025-05', inc1: 5000, inc2: 3000, homeless: true, seoul: true, assets: 10000, car: 0 };
+  const L = [mk('wait', { n: 9, now: 0, wait: 9 }), mk('poor', { n: 5, now: 2, wait: 3 }), mk('good', { n: 22, now: 6, wait: 16 })];
+  const R = { wait: r(), poor: r({ feasible: false }), good: r() };
+  const rows = rankFirst(L, R, P);
+  assert.deepEqual(rows.map(x => x.c.id), ['good', 'wait', 'poor']);
+  assert.ok(rows[1].warn.some(w => /예비 9명/.test(w))); assert.ok(rows[2].warn.includes('자금 부족'));
+});

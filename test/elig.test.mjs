@@ -89,3 +89,29 @@ test('한 줄 요약 · 기준까지 여유', async () => {
   assert.equal(h.asset.left, 34500 - 21000);
   assert.equal(margins(PROFILE0), null);
 });
+test('2023.3.28 이후 출생 자녀: 소득 110~140% · 자산·자동차 상한 (SH 2026년 3차 공고문 표)', async () => {
+  const { happyAsset } = await import('../src/elig.js');
+  const c = C('hyochang'), L = p => checkElig(c, P(p)).checks.find(x => x.k === '소득').text;
+  assert.match(L({ inc1: 9000, kids: 1, nb: 1 }), /상한 899만.*3인 신혼 110%/);              // 8,985,272원
+  assert.match(L({ inc1: 6000, inc2: 5000, kids: 1, nb: 1 }), /상한 1,062만.*3인 맞벌이 신혼 130%/);   // 10,618,958원
+  assert.match(L({ inc1: 6000, inc2: 5000, kids: 2, nb: 1 }), /4인 맞벌이 신혼 140%/);        // 12,323,083원
+  assert.deepEqual(happyAsset(P({ kids: 1, nb: 1 })), [37900, 4996]);
+  assert.deepEqual(happyAsset(P({ kids: 2, nb: 2 })), [41300, 5451]);
+  assert.deepEqual(happyAsset(P({ kids: 1, newborn: true })), [37900, 4996]);                // 예전 기록
+  assert.deepEqual(happyAsset(P({ kids: 1 })), [34500, 4542]);
+});
+test('공고문 소득기준 표 읽기 → 앱 기준과 비교·맞추기', async () => {
+  const fs = await import('node:fs');
+  const { shIncome } = await import('../src/overlay.js');
+  const { applyIncomeTable } = await import('../src/elig.js');
+  const t = shIncome(fs.readFileSync(new URL('./fixtures/sh-income-layout.txt', import.meta.url), 'utf8'));
+  assert.deepEqual(t['100'], [4576036, 6452897, 8168429, 8802202, 9326985]);
+  assert.deepEqual(t['120'], [null, 7626151, 9802115, 10562642, 11192382]);
+  assert.deepEqual(applyIncomeTable(t), []);                                   // 3차 공고 = 앱 기준
+  const next = { '100': [0, 6600000, 8400000, 9000000, 9500000] };              // 다음 해 표가 올라가면
+  const d = applyIncomeTable(next);
+  assert.deepEqual(d.map(x => x.n), [2, 3, 4, 5]);
+  assert.equal(ok(C('hyochang'), P({ inc1: 7900 }), '소득'), true);           // 658만 ≤ 660만 (전엔 645.3만)
+  applyIncomeTable(t);                                                          // 되돌림
+  assert.equal(ok(C('hyochang'), P({ inc1: 7900 }), '소득'), false);
+});

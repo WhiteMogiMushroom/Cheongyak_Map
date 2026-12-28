@@ -5,7 +5,7 @@
 // 키·알림 설정은 모두 GitHub Secrets. 하나라도 실패하면 그 출처는 직전 결과를 그대로 둔다.
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-notices.mjs --dry
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
-import { shSection, shUnits } from '../src/overlay.js';
+import { shSection, shUnits, shIncome } from '../src/overlay.js';
 import { waitMeta, parseWaitText, waitRows, waitAliases } from '../src/waitparse.js';
 import { dataDir, readJSON, writeJSON, ymd, today, loadComplexes, get } from './lib.mjs';
 import { fetchSupply, fetchDetail, fetchPlans, CODE_KEYS } from './lh-detail.mjs';
@@ -283,14 +283,14 @@ async function enrich(items, now) {
     catch (e) { console.warn('  평면도 실패', x.title.slice(0, 30), e.message); }
   }
   // SH 행복주택 모집공고 본문 일정 (키 필요 없음). 한 번 읽으면 다시 안 읽음
-  for (const x of items.filter(x => x.src === 'SH' && isSHHappyCall(x.title) && ((!x.detail && !x.detailErr) || (x.detail?.sec && !x.detail.units && x.detail.apply?.[1] >= today()))).slice(0, 4)) {
+  for (const x of items.filter(x => x.src === 'SH' && isSHHappyCall(x.title) && ((!x.detail && !x.detailErr) || (x.detail?.sec && (!x.detail.units || !x.detail.income) && x.detail.apply?.[1] >= today()))).slice(0, 4)) {
     try {
       const html = await (await get(x.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cheongyak-map-bot)' } })).text();
       const d = parseSHDetail(html, x.title);
       if (d) {
         // 첨부 공고문 PDF의 공급 표(임대 대상 및 금액 ~ 신청자격) → 단지 이름 찾기용 글자
         const f = parseSHFiles(html).find(f => /공고문/.test(f.name) && /\.pdf$/i.test(f.name));
-        if (f) try { const t = await pdfText(shFileUrl(f), ['-layout', '-raw'], true); if (t) { d.sec = shSection(t.join('\n')); d.units = shUnits(t[1]); d.pdf = shFileUrl(f); } } catch (e) { d.secErr = e.message; }
+        if (f) try { const t = await pdfText(shFileUrl(f), ['-layout', '-raw'], true); if (t) { d.sec = shSection(t.join('\n')); d.units = shUnits(t[1]); d.income = shIncome(t[0]); d.pdf = shFileUrl(f); } } catch (e) { d.secErr = e.message; }
         x.detail = d;
       } else x.detailErr = '본문에서 접수 일정을 못 찾음';
       console.log(`  SH 일정 ${x.title.slice(0, 30)}: ${d ? d.apply.join('~') : x.detailErr}`);

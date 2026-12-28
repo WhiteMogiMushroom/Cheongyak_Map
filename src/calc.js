@@ -148,7 +148,7 @@ export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 
 export function estList(c, r) {
   const a = c.assumed || {}, out = [];
   if (a.price || c.depAsm) out.push('임대조건'); if (a.size) out.push('면적'); if (c.mgmtAsm) out.push('관리비');
-  if (!(c.liveFrom || c.schedFrom)) out.push('접수일'); if (r?.mainSrc === 'est' || a.time) out.push('출퇴근'); if (a.walk) out.push('역 도보'); if (a.loc) out.push('위치');
+  if (!(c.liveFrom || c.schedFrom || c.fixed)) out.push('접수일'); if (r?.mainSrc === 'est' || a.time) out.push('출퇴근'); if (a.walk) out.push('역 도보'); if (a.loc) out.push('위치');
   return out;
 }
 export function roomsOf(c) {

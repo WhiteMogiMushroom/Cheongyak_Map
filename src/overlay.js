@@ -43,6 +43,21 @@ export function shUnits(raw) {
   });
   return out;
 }
+// SH 공고문(-layout) 소득기준 표: "가구원수별 가구당 월평균소득의 N퍼센트" 줄 → 1~5인 금액(원). 칸이 없으면 null
+export function shIncome(text) {
+  const lines = String(text || '').split(/\r?\n/), out = {};
+  const money = /^(?:-|\d{1,2},\d{3},\d{3})$/;
+  lines.forEach((l, i) => {
+    const m = l.match(/(\d{3})퍼센트/); if (!m || out[m[1]]) return;
+    for (const j of [i - 1, i - 2, i]) {
+      const toks = (lines[j] || '').trim().split(/\s+/); const tail = [];
+      for (let k = toks.length - 1; k >= 0 && money.test(toks[k]); k--) tail.unshift(toks[k]);
+      if (tail.length === 5 && tail.some(t => t !== '-')) { out[m[1]] = tail.map(t => t === '-' ? null : +t.replace(/,/g, '')); return; }
+    }
+  });
+  return Object.keys(out).length ? out : null;
+}
+
 // 이 단지의 신혼부부 행 (이름 또는 alias가 행 이름 안에 있는 것, 면적이 가장 가까운 것)
 export function unitFor(c, units) {
   const keys = (c.pdfKeys ?? [c.name.replace(/\s*\(.*?\)\s*/g, ''), ...(c.alias || [])]).map(squash).filter(k => k.length >= 4);
@@ -60,7 +75,7 @@ export function inSection(c, sec) {
 }
 
 // 접수일이 공고로 확정됐는지 (공고 실제값 또는 SH 정기공고 본문 일정)
-export const applyFixed = c => !!(c.liveFrom || c.schedFrom);
+export const applyFixed = c => !!(c.liveFrom || c.schedFrom || c.fixed);   // fixed: data.js 에 공고문 일정을 직접 넣은 회차
 
 // 공급 표에서 이 단지 이름 바로 뒤(면적·구역명·리츠 표기 정도)에 "신혼부부" 행이 있는지. 청년·고령자만 있는 단지는 false
 export function hasNewlywed(c, sec) {
@@ -85,7 +100,7 @@ export function applySHSched(n, list = COMPLEXES, now = new Date().toISOString()
       if (!same && !listed) continue;
       c.apply = d.apply[0]; c.applyEnd = d.apply[1];
       if (d.notice) c.notice = d.notice;
-      c.winner = d.winner || null; c.docsDue = d.docs || null;
+      c.winner = d.winner || null; c.docsDue = d.docs || null; c.docsAnn = d.docsAnnounce || null;
       c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date, pdf: d.pdf };
       // 공고문 표에서 읽은 이 단지 신혼부부 행: 임대조건·면적·이번 공급 호수
       const u = d.units && c.name ? unitFor(c, d.units) : null;

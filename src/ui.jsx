@@ -1,3 +1,4 @@
+import { waitRate, monthsFor } from './waitflow.js';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { PAN, won, fmt, fmt1, ym, md, noticeOf, py, areaText, supplyText, roomsOf, svcText, svcNote } from './calc.js';
@@ -239,6 +240,7 @@ export function OfferNote({ c }) {
   const o = c.offer; if (!o) return null;
   return <p className={cx('mt-1.5 text-[13px]', o.now === 0 ? 'text-amber-800' : 'text-slate-600')}>
     이번 공고 신혼부부 {o.n}호: {o.now === 0 ? `바로 입주할 집은 없고 예비입주자 ${o.wait}명을 뽑아요 (빈집이 생기면 순번대로).` : `바로 입주 ${o.now}호 · 예비입주자 ${o.wait}명.`}
+    {(() => { const w = o.wait > 0 && waitRate(c.id), m = w && monthsFor(o.wait, w); return m ? <> 지난 예비자 공급 속도(한 달 약 {Math.round(w.perMonth * 10) / 10}번)면 예비 {o.wait}번까지 약 {m}개월이에요 <Est /></> : null; })()}
   </p>;
 }
 

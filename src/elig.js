@@ -36,6 +36,21 @@ export const CRIT_VER = { id: '2026-3', year: 2026, label: '2026년 도시근로
 // 4·5인은 SH 2026년 3차 공고문 표 (6인 이상은 5인 값으로 보수적으로)
 const BASE = { 2: 586.627, 3: 816.8429, 4: 880.2202, 5: 932.6985 };
 const base = hh => BASE[Math.min(Math.max(hh, 2), 5)];
+// 최신 SH 행복주택 공고문의 소득기준 표(원, 1~5인)로 2~5인 100% 기준을 맞춘다. 2인 칸은 +10%p 가산된 금액.
+// 바뀐 칸 목록을 돌려준다 (앱에 적힌 값과 1천 원 넘게 다르면)
+export function applyIncomeTable(t, src) {
+  const row = t?.['100']; if (!row) return [];
+  const diffs = [];
+  for (const n of [2, 3, 4, 5]) {
+    const v = row[n - 1]; if (!v) continue;
+    const want = n === 2 ? v / 1.1 / 1e4 : v / 1e4;
+    if (Math.abs(want - BASE[n]) * 1e4 > 1000) diffs.push({ n, app: BASE[n] * (n === 2 ? 1.1 : 1), notice: v / 1e4 });
+    BASE[n] = want;
+  }
+  if (src) INCOME_SRC.v = src;
+  return diffs;
+}
+export const INCOME_SRC = { v: null };
 
 export function progOf(c) {
   const t = c.type || '';
@@ -54,14 +69,29 @@ const filled = P => (P.inc1 || 0) + (P.inc2 || 0) > 0;
 function incomeLimit(prog, P, c) {
   const hh = 2 + (P.kids || 0), dual = P.inc1 > 0 && P.inc2 > 0;
   if (prog === 'happy' || prog === 'youth') {
-    // 공고문: 신혼부부는 100%(2인은 +10%p 가산), 맞벌이는 120%. 2026.6 보도의 '맞벌이 939만'은 2026년 3차 공고에 반영되지 않았다
-    if (hh <= 2) return dual ? { lim: BASE[2] * 1.3, why: '2인 맞벌이 신혼 120%, 2인 가구 +10%p 가산', refs: [R.sh3], est: prog === 'youth' } : { lim: BASE[2] * 1.1, why: '2인 가구 100% (+10%p 가산)', refs: [R.base], est: prog === 'youth' };
-    return dual ? { lim: base(hh) * 1.2, why: `${Math.min(hh, 5)}인 맞벌이 신혼 120%`, refs: [R.sh3], est: hh > 5 } : { lim: base(hh), why: `${Math.min(hh, 5)}인 100%`, refs: [R.base3], est: hh > 5 };
+    // SH 2026년 3차 공고문 소득기준 표 (신혼부부 계층). 2인 가구는 표 금액에 +10%p 가 이미 들어 있다
+    //  외벌이 100% · 2023.3.28 이후 출생 자녀(태아 포함) 1명 110% · 그 자녀 2명 이상 또는 1명 + 그 전 자녀 120%
+    //  맞벌이 120% · 맞벌이 + 그 자녀 1명 130% · 맞벌이 + (그 자녀 2명 이상 또는 1명 + 그 전 자녀) 140%
+    const { nb, older } = kidsOf(P);
+    const many = nb >= 2 || (nb === 1 && older >= 1);
+    const pct = dual ? (many ? 140 : nb === 1 ? 130 : 120) : (many ? 120 : nb === 1 ? 110 : 100);
+    const add = hh <= 2 ? 10 : 0, kid = nb ? ` · 2023.3.28 이후 출생 ${nb}명${older ? `+그 전 ${older}명` : ''}` : '';
+    const lim = base(hh) * (pct + add) / 100;
+    return { lim, why: `${Math.min(hh, 5)}인 ${dual ? '맞벌이 ' : ''}신혼 ${pct}%${add ? ' (2인 +10%p 가산)' : ''}${kid}`, refs: [R.sh3], est: prog === 'youth' || hh > 5 };
   }
   if (prog === 'maeip') return { lim: base(hh) * (dual ? 2 : 1.3), why: dual ? '맞벌이 200%' : '130%', refs: [R.maeip, R.base], est: hh > 3 };
   if (prog === 'jeonse') { const big = (c.size || 0) > 60; return { lim: base(hh) * (big ? (dual ? 2 : 1.5) : (dual ? 1.8 : 1.2)), why: `${big ? '60㎡ 초과' : '60㎡ 이하'} ${dual ? (big ? '맞벌이 200%' : '맞벌이 180%') : (big ? '150%' : '120%')}`, refs: [R.jeonse, R.base], est: hh > 3 }; }
   if (prog === 'tonghap') return dual && hh <= 2 ? { lim: 924, why: '2인 맞벌이 일반공급 924만', refs: [R.tonghap] } : { lim: null, why: '외벌이·3인 이상 금액은 공고 확인', refs: [R.tonghap] };
   return null;
+}
+// 자녀: kids = 전체(태아 포함), nb = 그중 2023.3.28 이후 출생(태아 포함). 예전 기록의 newborn: true 는 1명으로
+export const kidsOf = P => { const kids = P.kids || 0, nb = Math.min(kids, P.nb ?? (P.newborn ? 1 : 0)); return { kids, nb, older: kids - nb }; };
+// 행복주택 자산·자동차 상한: 2023.3.28 이후 출생 자녀가 있으면 올라간다 (SH 2026년 3차 공고문)
+export function happyAsset(P) {
+  const { nb, older } = kidsOf(P);
+  if (nb >= 2 || (nb === 1 && older >= 1)) return [41300, 5451];
+  if (nb === 1) return [37900, 4996];
+  return [34500, 4542];
 }
 const ASSET = { happy: [34500, 4542, R.asset], youth: [34500, 4542, R.asset], tonghap: [34500, 4542, R.asset], maeip: [36200, null, R.maeip], jeonse: [66200, null, R.jeonse] };
 
@@ -85,7 +115,7 @@ export function checkElig(c, P) {
   else if (L?.lim == null) checks.push({ k: '소득', ok: null, text: `월 ${won(mon)} · 기준: ${L?.why}`, refs: L?.refs });
   else { const ok = mon <= L.lim; checks.push({ k: '소득', ok, text: `월 ${won(mon)} / 상한 ${won(L.lim)} (${L.why})${ok ? ` · 여유 ${won(L.lim - mon)}` : ` · ${won(mon - L.lim)} 초과`}`, refs: L.refs, est: L.est }); }
   // 자산·차량
-  const A = ASSET[prog];
+  const A0 = ASSET[prog], A = A0 && (prog === 'happy' ? [...happyAsset(P), A0[2]] : A0);
   if (A) {
     // 총자산 = 부동산 + 자동차 + 금융자산 + 기타자산 − 부채 → 자동차도 총자산에 들어감 (자동차 상한은 따로 한 번 더)
     const tot = (P.assets || 0) + (P.car || 0);
@@ -155,7 +185,7 @@ export function score(c, P) {
 
 // ---------- 아이가 생기면 ----------
 // 가구원 +1, 신생아. 소득 기준은 3인 가구 값(맞벌이 완화 미확인분은 보수 계산), 버팀목은 신생아 특례 한도로 본다.
-export function withKid(P) { return { ...P, kids: (P.kids || 0) + 1, newborn: true }; }
+export function withKid(P) { const { nb } = kidsOf(P); return { ...P, kids: (P.kids || 0) + 1, newborn: true, nb: nb + 1 }; }
 export function checkLoanNewborn(P) {
   if (!filled(P)) return { ok: null, text: '연봉을 넣으면 봐요' };
   const sum = (P.inc1 || 0) + (P.inc2 || 0), dual = P.inc1 > 0 && P.inc2 > 0, lim = dual ? 20000 : 13000;
@@ -204,7 +234,7 @@ export function margins(P) {
   if (!filled(P)) return null;
   const mon = ((P.inc1 || 0) + (P.inc2 || 0)) / 12, tot = (P.assets || 0) + (P.car || 0);
   return ['happy', 'jeonse', 'maeip', 'tonghap'].map(prog => {
-    const L = incomeLimit(prog, P, { size: 59 }), A = ASSET[prog];
+    const L = incomeLimit(prog, P, { size: 59 }), A0 = ASSET[prog], A = A0 && (prog === 'happy' ? [...happyAsset(P), A0[2]] : A0);
     return {
       prog, name: PROG_NAME[prog],
       inc: L?.lim != null ? { now: mon, lim: L.lim, left: L.lim - mon, why: L.why, est: L.est } : null,

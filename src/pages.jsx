@@ -29,7 +29,7 @@ import { TodoCard } from './todo.jsx';
 import { QuickChips, useQuick, qfPass } from './quick.jsx';
 import { AptCard, builtText, builtYear, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
-import { FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, STALE_DAYS, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
+import { IncomeNote, FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, STALE_DAYS, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { MOVE_ITEMS, moveSum, today } from './calc.js';
 import { checkList, ASM_LABEL, MONEY_ASM, homeLayout, homeMove, homeToggle, pushRecent } from './todof.js';
@@ -186,7 +186,7 @@ export function MonthlyBox({ c, r }) {
       <NowDiff monthly={r.monthly} />
       <p className="mt-2 text-[13px] text-slate-600">대출 {won(r.loanAmt)} × 금리 {r.rate}% ÷ 12. 버팀목은 이자만 내고 원금은 만기(최장 10년)에 갚아요.</p>
       <p className="mt-1 text-[13px] text-slate-600">관리비 = ㎡당 {fmt(f.per)}원 × 전용 {fmt1(c.exArea || c.size)}㎡{f.asm
-        ? <> · <b>추정</b>: K-apt에 이 단지 자료가 없어 다른 후보 단지들의 중간값을 썼어요.</>
+        ? <> · <b>추정</b>: K-apt에 이 단지 자료가 없어 {c.fee?.basis || '다른 후보 단지들의 중간값'}을 썼어요.</>
         : <> · K-apt {f.kname} {f.year}년 월평균 (공용 {fmt(f.common)} + 개별사용료 {fmt(f.indiv)}원/㎡). 단지 전체 평균이라 겨울엔 더, 여름엔 덜 나와요.</>}
         {' '}장기수선충당금{f.ltr ? `(${fmt(f.ltr)}원/㎡)` : ''}은 임대주택에선 SH·LH가 내서 뺐어요.</p>
     </div>
@@ -268,6 +268,7 @@ export function Home({ R, S, fav, cardProps, go, open }) {
       </div>
 
       <FeedWarn />
+      <IncomeNote />
       {lay.left.filter(x => !x.hidden).map(x => <Fragment key={x.k}>{{
         wait: <WaitNews open={open} />,
         todo: <TodoCard R={R} fav={fav} open={open} go={go} heroDate={next?.apply} />,

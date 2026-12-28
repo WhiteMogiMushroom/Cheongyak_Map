@@ -120,3 +120,10 @@ test('후보 단지 예상 일정 캘린더: ✕ 제외, 일정마다 알림, �
   assert.match(s.replace(/\r\n /g, ''), /DESCRIPTION:가단지 청약 \(추정\) 3일 전/);
   assert.match(s, /\[청약 \(추정\)\] 가단지/); assert.match(s, /\[계약\] 다단지/); assert.doesNotMatch(s, /나단지/);
 });
+test('후보 단지 캘린더: 서류 대상자 발표·서류 제출 기간 일정과 알림', async () => {
+  const { buildScheduleICS } = await import('../scripts/derive.mjs');
+  const s = buildScheduleICS([{ id: 'a', name: '가단지', pan: '○', apply: '2027-01-11', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], schedFrom: {} }], '2026-12-28').replace(/\r\n /g, '');
+  assert.match(s, /SUMMARY:\[서류 대상자 발표\] 가단지/);
+  assert.match(s, /DTSTART;VALUE=DATE:20270201\r\nDTEND;VALUE=DATE:20270204\r\nSUMMARY:\[서류 제출\] 가단지/);   // 기간 전체
+  assert.match(s, /가단지 서류 제출 3일 전/);
+});

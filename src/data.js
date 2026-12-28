@@ -40,6 +40,7 @@ const STATIONS = {
   '교대': [37.4934, 127.0141], '금호': [37.5482, 127.0157], '길음': [37.6034, 127.0251], '양천구청': [37.5125, 126.8659], '신정네거리': [37.5205, 126.8527], '사가정': [37.5807, 127.0881],
   // 환승역 (경로 그림용)
   '서울': [37.5547, 126.9707], '종로3가': [37.5714, 126.9915], '군자': [37.5571, 127.0794], '약수': [37.5543, 127.0107], '충무로': [37.5612, 126.9942], '사당': [37.4766, 126.9816],
+  '공릉': [37.6256, 127.0731], '태릉입구': [37.6177, 127.0756], '양원': [37.6066, 127.1079],
 };
 
 // 목적지 3곳
@@ -81,6 +82,11 @@ const SCHED = {
     basis: 'A-4 입주 2028.1. 예비자는 계약 포기·퇴거로 빈 집이 생겨야 연락이 와서, 입주 후 2~5개월 뒤로 봄.',
     refs: [['A-4 공고·계약 일정 (주거나침반)', 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86']],
   },
+  LH_SE: {
+    label: 'LH 서울 동부 행복주택 예비입주자 모집 (2026.12.22 공고)',
+    basis: '공고문 일정: 인터넷 접수 2027.1.4~6 → 서류제출 대상자 발표 1.12 → 서류 접수 1.18~22 → 당첨(예비 순번) 발표 2027.5.27 → 계약은 순번이 오면 개별 안내. 그래서 계약·입주 날짜는 발표 뒤 한두 달로 잡은 추정이에요',
+    refs: [['서울공릉·서울양원S1BL 행복주택 예비입주자 모집공고 (LH청약플러스)', 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021142&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026'], ['서울양원S2BL 신혼희망타운 행복주택 예비입주자 모집공고 (LH청약플러스)', 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021143&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026']],
+  },
   LH_GY: {
     label: '고양시 행복주택 예비입주자 통합모집',
     basis: 'LH가 고양시 행복주택 단지들을 한 번에 예비자로 모집: 2024.5.7 → 2025.5.23 → 2026.4.6 공고. 2026년: 접수 4.21~23 → 서류 5월 → 예비순번 발표 8.21. 예비자는 빈 집이 생기면 순번대로 계약해서, 계약·입주 시기는 순번과 빈집 수에 따라 달라요(여기선 발표 후 약 3개월로 봄).',
@@ -100,7 +106,9 @@ const SH1 = { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16',
 const LHGY_URL = 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026';
 const LHGY = { notice: '2027-04-06', apply: '2027-04-20', contract: '2027-11-15', movein: '2027-12-01', next: '고양시 행복주택 예비입주자 통합모집 (2027.4 공고 추정)', sched: 'LH_GY', priceUrl: LHGY_URL, kw: [['고양', '행복주택', '예비']] };
 // 2026 3차 (공고문 확정 일정). 입주는 "2027년 7월 이후 예정"이라 7월 1일로 둔다
-const SH3 = { notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13', applyHours: '인터넷 10:00 ~ 마감일 17:00',  winner: '2027-05-28', contract: '2027-06-09', movein: '2027-07-01', next: 'SH 2026년 3차 (2026.12.23 공고 · 접수 1.11~13)', sched: 'SH3', checked: '2026-12-28' };
+const SH3 = { notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13', applyHours: '인터넷 10:00 ~ 마감일 17:00',  winner: '2027-05-28', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], contract: '2027-06-09', movein: '2027-07-01', next: 'SH 2026년 3차 (2026.12.23 공고 · 접수 1.11~13)', sched: 'SH3', fixed: true, checked: '2026-12-28' };
+// LH 서울 동부 행복주택 예비자 (2026.12.22 공고). 계약은 예비 순번이 오면 개별 안내라 계약·입주는 추정
+const LHSE = { notice: '2026-12-22', apply: '2027-01-04', applyEnd: '2027-01-06', applyHours: '인터넷 · 마감일 17:00까지 (공고문 확인)', winner: '2027-05-27', docsAnn: '2027-01-12', docsDue: ['2027-01-18', '2027-01-22'], contract: '2027-07-01', movein: '2027-08-01', next: 'LH 서울 동부 행복주택 예비자 (2026.12.22 공고 · 접수 1.4~6)', sched: 'LH_SE', fixed: true, checked: '2026-12-28' };
 const SH2 = { notice: '2027-08-27', apply: '2027-09-08', contract: '2028-02-10', movein: '2028-03-01', next: 'SH 2027년 2차 (8월 말 공고 추정)', sched: 'SH2' };
 
 const COMPLEXES = [
@@ -490,6 +498,25 @@ const COMPLEXES = [
       mapo: [_W(13, '교대'), _S('2', '교대', '사당', 6, 3), _S('4', '사당', '삼각지', 12, 5), _S('6', '삼각지', '공덕', 4, 2), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(13, '교대'), _S('2', '교대', '신도림', 23, 11)],
     } },
+  // LH 서울 동부 행복주택 예비입주자 (2026.12.22 공고, 1.6 마감). 신혼부부 물량만. 임대조건·면적은 공고문 표 실제값
+  { id: 'gongneung', pan: '○', area: '서울 노원', name: '서울공릉 행복주택', sub: '공릉동 · 공릉로51길 20', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.48, supply: 57.1, planType: '36A,B',
+    st: '공릉', walk: 8, lat: 37.62876, lng: 127.07597, dep: 8400, rent: 33.6, ...LHSE, priceSrc: 'LH 2026.12.22 공고 · 36A,B형 신혼부부', priceUrl: 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021142&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026', kw: [['서울공릉', '행복주택']],
+    assumed: { sched: true }, offer: { n: 12, now: 0, wait: 12, title: 'LH 2026.12.22 공고' },
+    dev: '7호선 공릉역 · 2020.12 입주 100세대', memo: '2026.12.22 공고: 신혼부부 36A,B형 예비입주자 12명 (40A,B형 5명은 보증금 9,200만 / 월 36.8만). 보증금 8,400만(계약금 5%) / 월 33.6만. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(8, '공릉'), _S('7', '공릉', '태릉입구', 2, 1), _S('6', '태릉입구', '공덕', 42, 21)],
+      mapo: [_W(8, '공릉'), _S('7', '공릉', '태릉입구', 2, 1), _S('6', '태릉입구', '공덕', 42, 21), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(8, '공릉'), _S('7', '공릉', '대림', 56, 28), _S('2', '대림', '신도림', 2, 1)],
+    } },
+  { id: 'yangwon2', pan: '○', area: '서울 중랑', name: '서울양원 S2BL 행복주택 (중랑숲 시티프라디움)', sub: '망우동 · 양원역로10길 47', type: 'LH 행복주택 예비자', sup: 'LH', size: 46, exArea: 46.89, supply: 66.84, planType: '46A',
+    st: '양원', walk: 7, lat: 37.60716, lng: 127.10965, dep: 12409, rent: 46.5, ...LHSE, priceSrc: 'LH 2026.12.22 공고 · 46A형 신혼부부·한부모', priceUrl: 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021143&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026', kw: [['서울양원', 'S2BL']],
+    assumed: { sched: true }, offer: { n: 6, now: 0, wait: 6, title: 'LH 2026.12.22 공고' },
+    dev: '경의중앙선 양원역 · 신혼희망타운 2022.1 입주', memo: '2026.12.22 공고: 신혼부부·한부모 46A형 예비입주자 6명 (주거약자형 46AHS·55A는 따로). 보증금 1억 2,409만(계약금 5%) / 월 46.5만. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(7, '양원'), _S('K', '양원', '공덕', 34, 14)],
+      mapo: [_W(7, '양원'), _S('K', '양원', '공덕', 34, 14), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(7, '양원'), _S('K', '양원', '용산', 29, 12), _S('1', '용산', '신도림', 12, 5)],
+    } },
   // 공공임대
   { id: 'youthsafe', pan: '◎', area: '서울 (역세권)', name: '청년안심주택 (공공임대분)', sub: '단지 미정 · 역세권', type: 'SH·서울시 공공임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 36,
     st: null, walk: 5, gd: 30, md: 30, sd: 30, dep: 12000, rent: 40, apply: '2027-03-15', contract: '2027-10-01', movein: '2027-12-01',
@@ -657,10 +684,20 @@ for (const c of COMPLEXES) {
 // K-apt에 없는 단지(미준공·소규모·공고 전)는 있는 단지들의 중간값으로 추정
 const FEE_VALS = Object.values(FEES).map(f => f.common + f.indiv).sort((a, b) => a - b);
 export const FEE_MED = FEE_VALS[Math.floor(FEE_VALS.length / 2)];
+// 추정할 때는 가까운 단지부터: 같은 구(area) 2곳 이상 → 같은 시(서울·고양) → 전체 중간값
+const med = xs => { const v = [...xs].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+const feeOf = id => { const f = FEES[id]; return f ? f.common + f.indiv : null; };
+function feeGuess(c) {
+  const near = k => COMPLEXES.filter(o => o.id !== c.id && FEES[o.id] && k(o)).map(o => feeOf(o.id));
+  const gu = near(o => o.area === c.area), city = near(o => o.area.split(' ')[0] === c.area.split(' ')[0]);
+  if (gu.length >= 2) return { per: med(gu), basis: `같은 ${c.area.replace(/^\S+ /, '')} 단지 ${gu.length}곳 중간값` };
+  if (city.length >= 3) return { per: med(city), basis: `${c.area.split(' ')[0]} 단지 ${city.length}곳 중간값` };
+  return { per: FEE_MED, basis: `후보 단지 전체 ${FEE_VALS.length}곳 중간값` };
+}
 for (const c of COMPLEXES) {
   const f = FEES[c.id], area = c.exArea || c.size;
-  const per = f ? f.common + f.indiv : FEE_MED;
-  c.fee = f ? { ...f, per } : { per, asm: true };
+  const g = f ? null : feeGuess(c), per = f ? f.common + f.indiv : g.per;
+  c.fee = f ? { ...f, per } : { per, asm: true, basis: g.basis };
   c.mgmt = Math.round(per * area / 1000) / 10;   // 만원, 소수 첫째 자리
   c.mgmtAsm = !f || !!c.assumed?.size;
 }

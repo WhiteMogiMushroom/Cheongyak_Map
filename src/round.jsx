@@ -6,6 +6,8 @@ import { sameRound } from './todof.js';
 import { PROG_NAME, progOf } from './elig.js';
 import { VerdictChip } from './me.jsx';
 import { Sheet, cx } from './ui.jsx';
+import { useMe } from './me.jsx';
+import { rankFirst } from './firstpick.js';
 
 const key = r => r.tier * 1e7 + (r.rank ?? 1e6 + (r.savedNeeded ?? 0));
 export function RoundButton({ c, R, className, label }) {
@@ -27,6 +29,7 @@ function RoundSheet({ c, L, R, onClose }) {
   const go = () => { onClose(); dispatchEvent(new CustomEvent('cy-compare', { detail: [...pick] })); };
   return (
     <Sheet open onClose={onClose} title={`같은 공고 · ${c.sup} ${PROG_NAME[progOf(c)] || ''}`}>
+      <FirstPick L={L} R={R} />
       <p className="text-[13px] text-slate-600">접수 {c.apply}{applyFixed(c) ? ' (공고 기준)' : ' · 예년 일정으로 추정한 날짜라, 실제 공고에 어느 단지가 들어갈지는 공고문에서 확인해야 해요'}. 순위순이에요. 최대 3곳 골라 나란히 비교해요.</p>
       <ul className="mt-2 divide-y divide-slate-100">{list.map(x => { const r = R[x.id], on = pick.has(x.id);
         return <li key={x.id}><label className="flex min-h-[56px] cursor-pointer items-center gap-2.5 py-1.5">
@@ -38,4 +41,23 @@ function RoundSheet({ c, L, R, onClose }) {
         </label></li>; })}</ul>
       <button type="button" disabled={pick.size < 2} onClick={go} className="sticky bottom-0 mt-3 min-h-[48px] w-full rounded-xl bg-brand-600 text-[15px] font-bold text-white disabled:bg-slate-300 disabled:text-slate-600">{pick.size < 2 ? '2곳 이상 고르세요' : `고른 ${pick.size}곳 나란히 비교`}</button>
     </Sheet>);
+}
+
+// 1지망 추천: 같은 공고 안에서는 한 곳만 신청 (두 곳 이상 내면 모두 무효)
+function FirstPick({ L, R }) {
+  const { P, extra } = useMe();
+  const rows = rankFirst(L, R, P, id => extra[id]);
+  const good = rows.filter(x => x.ok).slice(0, 3);
+  return (
+    <div className="mb-3 rounded-2xl bg-brand-50 p-3.5 ring-1 ring-brand-100">
+      <b className="text-[15px] text-brand-800">1지망 고르기</b>
+      <p className="mt-0.5 text-[13px] text-slate-600">같은 공고에서는 한 곳만 신청할 수 있어요. 내 정보로 자격 → 자금 → 바로 입주할 집 → 위치 기준 → 우선순위 → 당첨 가능성 → 월 주거비 순으로 줄 세웠어요.</p>
+      {good.length ? <ol className="mt-2 space-y-1.5">{good.map((x, i) => <li key={x.c.id} className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
+        <div className="flex items-baseline gap-2"><b className="text-[15px] text-brand-700">{i + 1}</b><b className="min-w-0 flex-1 truncate text-[15px]">{x.c.name}</b></div>
+        <div className="mt-0.5 text-[13px] text-slate-600">{x.why.join(' · ')}</div>
+        {x.warn.length > 0 && <div className="mt-0.5 text-[13px] text-amber-800">주의: {x.warn.join(' · ')}</div>}
+      </li>)}</ol>
+        : <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[14px] text-slate-700 ring-1 ring-slate-200">지금 정보로는 자격과 자금을 모두 맞추는 단지가 없어요. {rows[0] ? `가장 가까운 곳은 ${rows[0].c.name} (${rows[0].warn.join(' · ')})예요.` : ''}</p>}
+      <p className="mt-1.5 text-[12px] text-slate-500">당첨 가능성은 지난 경쟁률로 계산한 추정이에요. 내 정보는 자금 탭에서 바꿀 수 있어요.</p>
+    </div>);
 }

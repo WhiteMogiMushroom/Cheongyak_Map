@@ -364,6 +364,42 @@ DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 청약 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:yeonhui-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 연희파크푸르지오 (연희1)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 서류 대상자 
+ 발표 오늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:yeonhui-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 연희파크푸르지오 (연희1)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 서류 제출 3
+ 일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 서류 제출 오
+ 늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:yeonhui-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -383,21 +419,18 @@ UID:yeonhui-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 연희파크푸르지오 (연희1)
+SUMMARY:[계약] 연희파크푸르지오 (연희1)
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 BEGIN:VALARM
 TRIGGER:-P2DT15H
 ACTION:DISPLAY
-DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 계약 (추정) 3
- 일 전
+DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 계약 3일 전
 END:VALARM
 BEGIN:VALARM
 TRIGGER:PT9H
 ACTION:DISPLAY
-DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 계약 (추정) 
- 오늘
+DESCRIPTION:연희파크푸르지오 (연희1) 외 14곳 계약 오늘
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -480,6 +513,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:nokbeon-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 녹번역e편한세상캐슬
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:nokbeon-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 녹번역e편한세상캐슬
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:nokbeon-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -493,10 +544,9 @@ UID:nokbeon-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 녹번역e편한세상캐슬
+SUMMARY:[계약] 녹번역e편한세상캐슬
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:nokbeon-movein@cheongyak-map-plan
@@ -1106,6 +1156,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:mapoclassy-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 마포더클래시
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:mapoclassy-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 마포더클래시
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:mapoclassy-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1119,10 +1187,9 @@ UID:mapoclassy-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 마포더클래시
+SUMMARY:[계약] 마포더클래시
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:mapoclassy-movein@cheongyak-map-plan
@@ -1144,6 +1211,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:hobanmokdong-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 호반써밋목동 (신정2-2)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:hobanmokdong-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 호반써밋목동 (신정2-2)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:hobanmokdong-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1157,10 +1242,9 @@ UID:hobanmokdong-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 호반써밋목동 (신정2-2)
+SUMMARY:[계약] 호반써밋목동 (신정2-2)
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:hobanmokdong-movein@cheongyak-map-plan
@@ -1182,6 +1266,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:parkshine-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 신정 파크샤인
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:parkshine-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 신정 파크샤인
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:parkshine-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1195,10 +1297,9 @@ UID:parkshine-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 신정 파크샤인
+SUMMARY:[계약] 신정 파크샤인
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:parkshine-movein@cheongyak-map-plan
@@ -1220,6 +1321,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:paragon-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 신목동 파라곤
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:paragon-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 신목동 파라곤
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:paragon-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1233,10 +1352,9 @@ UID:paragon-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 신목동 파라곤
+SUMMARY:[계약] 신목동 파라곤
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:paragon-movein@cheongyak-map-plan
@@ -1258,6 +1376,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:polaris-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 북서울자이폴라리스 (미아3)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:polaris-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 북서울자이폴라리스 (미아3)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:polaris-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1271,10 +1407,9 @@ UID:polaris-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 북서울자이폴라리스 (미아3)
+SUMMARY:[계약] 북서울자이폴라리스 (미아3)
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:polaris-movein@cheongyak-map-plan
@@ -1296,6 +1431,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:hscheonggye-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 힐스테이트 청계
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:hscheonggye-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 힐스테이트 청계
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:hscheonggye-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1309,10 +1462,9 @@ UID:hscheonggye-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 힐스테이트 청계
+SUMMARY:[계약] 힐스테이트 청계
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:hscheonggye-movein@cheongyak-map-plan
@@ -1334,6 +1486,25 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:cheonggyecf-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] e편한세상 청계센트럴포레 (용
+ 두5)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:cheonggyecf-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] e편한세상 청계센트럴포레 (용두5)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:cheonggyecf-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1347,10 +1518,9 @@ UID:cheonggyecf-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] e편한세상 청계센트럴포레 (용두5)
+SUMMARY:[계약] e편한세상 청계센트럴포레 (용두5)
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:cheonggyecf-movein@cheongyak-map-plan
@@ -1372,6 +1542,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:goldenhills-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 롯데캐슬 골든힐스
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:goldenhills-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 롯데캐슬 골든힐스
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:goldenhills-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1385,10 +1573,9 @@ UID:goldenhills-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 롯데캐슬 골든힐스
+SUMMARY:[계약] 롯데캐슬 골든힐스
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:goldenhills-movein@cheongyak-map-plan
@@ -1410,6 +1597,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:sagajeong-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 한양수자인 사가정파크
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:sagajeong-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 한양수자인 사가정파크
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:sagajeong-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1423,10 +1628,9 @@ UID:sagajeong-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 한양수자인 사가정파크
+SUMMARY:[계약] 한양수자인 사가정파크
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:sagajeong-movein@cheongyak-map-plan
@@ -1448,6 +1652,25 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:seoulforestriver-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 힐스테이트 서울숲리버 (금호2
+ 0)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:seoulforestriver-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 힐스테이트 서울숲리버 (금호20)
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:seoulforestriver-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1461,10 +1684,9 @@ UID:seoulforestriver-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 힐스테이트 서울숲리버 (금호20)
+SUMMARY:[계약] 힐스테이트 서울숲리버 (금호20)
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:seoulforestriver-movein@cheongyak-map-plan
@@ -1486,6 +1708,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:godeokxi-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 고덕자이
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:godeokxi-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 고덕자이
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:godeokxi-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1499,10 +1739,9 @@ UID:godeokxi-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 고덕자이
+SUMMARY:[계약] 고덕자이
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:godeokxi-movein@cheongyak-map-plan
@@ -1524,6 +1763,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:bangbaeart-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 방배아트자이
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:bangbaeart-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 방배아트자이
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:bangbaeart-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1537,10 +1794,9 @@ UID:bangbaeart-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 방배아트자이
+SUMMARY:[계약] 방배아트자이
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:bangbaeart-movein@cheongyak-map-plan
@@ -1562,6 +1818,24 @@ DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
+UID:lacles-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:[서류 대상자 발표] 디에이치 반포 라클라스
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
+UID:lacles-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:[서류 제출] 디에이치 반포 라클라스
+DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
+ 수 1.11~13)
+END:VEVENT
+BEGIN:VEVENT
 UID:lacles-winner@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270528
@@ -1575,10 +1849,9 @@ UID:lacles-contract@cheongyak-map-plan
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
-SUMMARY:[계약 (추정)] 디에이치 반포 라클라스
+SUMMARY:[계약] 디에이치 반포 라클라스
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
- 수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
- 인하세요
+ 수 1.11~13)
 END:VEVENT
 BEGIN:VEVENT
 UID:lacles-movein@cheongyak-map-plan
@@ -1589,6 +1862,175 @@ SUMMARY:[입주 (추정)] 디에이치 반포 라클라스
 DESCRIPTION:SH 행복주택 · SH 2026년 3차 (2026.12.23 공고 · 접
  수 1.11~13) · 예년 일정 기준 추정이라 실제 공고일을 확
  인하세요
+END:VEVENT
+BEGIN:VEVENT
+UID:gongneung-apply@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:[청약] 서울공릉 행복주택
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 청약 2주 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 청약 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 청약 오늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gongneung-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:[서류 대상자 발표] 서울공릉 행복주택
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 서류 대상자 발표 오
+ 늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gongneung-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270123
+SUMMARY:[서류 제출] 서울공릉 행복주택
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 서류 제출 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 서류 제출 오늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gongneung-winner@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270528
+SUMMARY:[당첨 발표] 서울공릉 행복주택
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 당첨 발표 오늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gongneung-contract@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:[계약 (추정)] 서울공릉 행복주택
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6) · 예년 일정 기준 추정
+ 이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P2DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 계약 (추정) 3일 전
+END:VALARM
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 계약 (추정) 오늘
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gongneung-movein@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:[입주 (추정)] 서울공릉 행복주택
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6) · 예년 일정 기준 추정
+ 이라 실제 공고일을 확인하세요
+BEGIN:VALARM
+TRIGGER:-P13DT15H
+ACTION:DISPLAY
+DESCRIPTION:서울공릉 행복주택 외 1곳 입주 (추정) 2주 전
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:yangwon2-apply@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:[청약] 서울양원 S2BL 행복주택 (중랑숲 시티프라디
+ 움)
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+END:VEVENT
+BEGIN:VEVENT
+UID:yangwon2-docsAnn@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:[서류 대상자 발표] 서울양원 S2BL 행복주택 (중랑
+ 숲 시티프라디움)
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+END:VEVENT
+BEGIN:VEVENT
+UID:yangwon2-docs@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270123
+SUMMARY:[서류 제출] 서울양원 S2BL 행복주택 (중랑숲 시티
+ 프라디움)
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+END:VEVENT
+BEGIN:VEVENT
+UID:yangwon2-winner@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270528
+SUMMARY:[당첨 발표] 서울양원 S2BL 행복주택 (중랑숲 시티
+ 프라디움)
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6)
+END:VEVENT
+BEGIN:VEVENT
+UID:yangwon2-contract@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:[계약 (추정)] 서울양원 S2BL 행복주택 (중랑숲 시티
+ 프라디움)
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6) · 예년 일정 기준 추정
+ 이라 실제 공고일을 확인하세요
+END:VEVENT
+BEGIN:VEVENT
+UID:yangwon2-movein@cheongyak-map-plan
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:[입주 (추정)] 서울양원 S2BL 행복주택 (중랑숲 시티
+ 프라디움)
+DESCRIPTION:LH 행복주택 예비자 · LH 서울 동부 행복주택 예
+ 비자 (2026.12.22 공고 · 접수 1.4~6) · 예년 일정 기준 추정
+ 이라 실제 공고일을 확인하세요
 END:VEVENT
 BEGIN:VEVENT
 UID:youthsafe-apply@cheongyak-map-plan
