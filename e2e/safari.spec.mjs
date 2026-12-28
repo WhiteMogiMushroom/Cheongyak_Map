@@ -159,6 +159,7 @@ test('단지를 직접 추가한다 (날짜 칸)', async ({ page, context }) => 
   await page.goto('#list');
   await page.getByRole('button', { name: /직접 추가/ }).click();
   const s = sheet(page);
+  await expect(s).toBeFocused();   // 열리면서 초점이 창으로 옮겨진 뒤에 입력해야 글자가 엉뚱한 곳으로 가지 않는다
   await s.getByLabel('단지 이름').fill('우리동네 행복주택');
   await s.getByLabel('전용면적').fill('36');
   await s.getByLabel('보증금').fill('9000');
