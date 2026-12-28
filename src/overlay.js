@@ -19,6 +19,37 @@ export function shSection(text) {
   }
   return squash(parts.join(' ')).slice(0, 60000);
 }
+// SH 공고문 PDF(-raw 글자)의 공급 표에서 신혼부부 행 읽기.
+// 한 행: [단지명] 주택형 신혼부부 공급계 우선 일반 예비 보증금 계약금 잔금 월임대료 전용 주거공용 기타공용 합계 (금액 천원·원)
+// 단지명이 길면 그 행 바로 위 줄들에 나뉘어 있고, 세로로 쓴 자치구 이름(한 글자 줄)이 끼어 있다
+const UNIT_ROW = /^(.*?)\s*(\d{2,3}[A-Z]?)\s+신혼부부\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*$/;
+const STOP = /청년|고령자|신혼부부|대학생|주거급여|소득있음|소득없음|\d{1,3},\d{3}/;
+export function shUnits(raw) {
+  const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()), out = [], seen = new Set();
+  lines.forEach((l, i) => {
+    const m = l.match(UNIT_ROW); if (!m) return;
+    const num = k => +m[k].replace(/,/g, '');
+    const [n, pri, gen, wait] = [3, 4, 5, 6].map(num), dep = num(7);
+    if (pri + gen + wait !== n || num(8) + num(9) !== dep) return;   // 표가 아닌 줄
+    let name = m[1].trim();
+    if (!name) {
+      const got = [];
+      for (let j = i - 1; j >= 0 && got.length < 4; j--) { const t = lines[j]; if (!t || t.length <= 1) continue; if (STOP.test(t)) break; got.unshift(t); }
+      name = got.join('');
+    }
+    const u = { name, type: m[2], n, pri, gen, wait, dep: Math.round(dep / 10), rent: Math.round(num(10) / 1000) / 10, ex: +m[11], co: +m[12] };
+    const k = `${u.type}|${dep}|${u.rent}|${n}`; if (seen.has(k) || !name) return; seen.add(k);
+    out.push(u);
+  });
+  return out;
+}
+// 이 단지의 신혼부부 행 (이름 또는 alias가 행 이름 안에 있는 것, 면적이 가장 가까운 것)
+export function unitFor(c, units) {
+  const keys = (c.pdfKeys ?? [c.name.replace(/\s*\(.*?\)\s*/g, ''), ...(c.alias || [])]).map(squash).filter(k => k.length >= 4);
+  const hit = (units || []).filter(u => keys.some(k => squash(u.name).includes(k)));
+  return hit.sort((a, b) => Math.abs(parseFloat(a.type) - (c.size || 0)) - Math.abs(parseFloat(b.type) - (c.size || 0)))[0] || null;
+}
+
 // 이 단지가 공급 표에 있는지: 이름(괄호 뺀 것)이나 alias. 괄호 안 구역명(대흥2 등)은 다른 단지와 겹쳐 쓰지 않는다
 export function inSection(c, sec) {
   if (!sec) return null;
@@ -56,6 +87,14 @@ export function applySHSched(n, list = COMPLEXES, now = new Date().toISOString()
       if (d.notice) c.notice = d.notice;
       c.winner = d.winner || null; c.docsDue = d.docs || null;
       c.schedFrom = { id: x.id, title: x.title, url: x.url, date: x.date, pdf: d.pdf };
+      // 공고문 표에서 읽은 이 단지 신혼부부 행: 임대조건·면적·이번 공급 호수
+      const u = d.units && c.name ? unitFor(c, d.units) : null;
+      if (u) {
+        c.dep = u.dep; c.rent = u.rent; c.size = Math.floor(u.ex); c.exArea = u.ex; c.supply = Math.round((u.ex + u.co) * 100) / 100;
+        c.depAsm = false; c.assumed = { ...c.assumed, price: false, size: false };
+        c.priceSrc = `${x.title.replace(/\s*\(.*?\)\s*$/, '').replace(/ 입주자 모집공고/, '')} 공고문 표 · ${u.type}형 신혼부부 (자동)`; c.priceUrl = x.url;
+        c.offer = { n: u.n, now: u.pri + u.gen, wait: u.wait, title: x.title };
+      }
       c.inNotice = listed || inSection(c, d.sec);   // true 공급 목록에 있음 · false 없음 · null 모름
       if (listed) c.next = `${x.title.replace(/\s*\(.*?\)\s*$/, '')} (공고 표에 신혼부부 물량)`;
       changed++;

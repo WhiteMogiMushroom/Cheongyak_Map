@@ -170,6 +170,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <PanBadge pan={c.pan} size="sm" />
         <VerdictChip c={c} r={r} />
+        <OfferChip c={c} />
         {live && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}
       </div>
       <p className="mt-1 truncate text-[14px] text-slate-600">
@@ -220,11 +221,25 @@ export function ComplexRow({ c, r, fav, onFav, onOpen, compare, onCompare }) {
       <span className={cx('w-6 shrink-0 text-center font-bold', r.rank ? 'text-[15px] text-brand-600' : 'text-[12px] text-slate-500')}>{r.rank || (c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스')}</span>
       <span className="min-w-0 flex-1">
         <button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} className="block max-w-full truncate text-left text-[15px] font-bold leading-tight focus-visible:underline">{c.name}</button>
-        <span className="mt-0.5 flex items-center gap-1 overflow-hidden"><VerdictChip c={c} r={r} />{c.liveFrom && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}</span>
+        <span className="mt-0.5 flex items-center gap-1 overflow-hidden"><VerdictChip c={c} r={r} /><OfferChip c={c} />{c.liveFrom && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}</span>
       </span>
       <span className="shrink-0 text-right"><b className={cx('block text-[15px] font-bold text-brand-600', r.hasPrice && pa && 'asm rounded px-1')}>{r.hasPrice ? `${fmt1(r.monthly)}만` : '-'}</b><span className="block text-[12px] text-slate-500">월 주거비</span></span>
       <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-5" /></button>
     </div>);
+}
+
+// 이번 공고 공급 호수 (공고문 표에서 읽은 값). 바로 입주할 집이 0이면 "예비만"
+export function OfferChip({ c }) {
+  const o = c.offer; if (!o) return null;
+  return o.now === 0
+    ? <span className="shrink-0 rounded-full bg-amber-50 px-1.5 py-0.5 text-[12px] font-bold text-amber-800" title={`바로 입주할 집 없음 · 예비입주자 ${o.wait}명`}>예비만 {o.wait}명</span>
+    : <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[12px] font-bold text-slate-700" title={`바로 입주 ${o.now} · 예비 ${o.wait}`}>이번 {o.n}호</span>;
+}
+export function OfferNote({ c }) {
+  const o = c.offer; if (!o) return null;
+  return <p className={cx('mt-1.5 text-[13px]', o.now === 0 ? 'text-amber-800' : 'text-slate-600')}>
+    이번 공고 신혼부부 {o.n}호: {o.now === 0 ? `바로 입주할 집은 없고 예비입주자 ${o.wait}명을 뽑아요 (빈집이 생기면 순번대로).` : `바로 입주 ${o.now}호 · 예비입주자 ${o.wait}명.`}
+  </p>;
 }
 
 // 추정값 표시: 작은 "추정" 꼬리표 (배경 전체를 칠하지 않음)

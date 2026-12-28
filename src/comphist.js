@@ -48,3 +48,56 @@ export function latestComp(c) {
 }
 export const compText = c => { const l = latestComp(c); return l ? `${ratioText(l.ratio)} : 1${l.mine ? '' : ` (${l.tier})`}` : '자료 없음'; };
 
+
+// ---------- 자동 수집: SH '청약 접수 결과(게시)' PDF(-raw 글자) → 단지·주택형·계층별 경쟁률 ----------
+// 표 한 덩어리: 단지명(여러 줄) [주택형] [계층] / 우선 모집 … 계 우선경쟁률 / 단지경쟁률 / 일반 모집 … 계
+// 단지 경쟁률 = (우선 신청자 + 일반 신청자) ÷ (우선 모집 + 일반 모집)
+const TIERS = { 신혼부부: '신혼', 청년: '청년', 대학생: '대학', 고령자: '고령', 주거급여수급자: '주거급여' };
+const TIER_RE = '(신혼부부|청년|대학생|고령자|주거급여수급자)';
+export function parseCompPdf(raw) {
+  const out = [];
+  let name = [], type = null, tier = null, hh = null, done = true;
+  const dec = /^[\d,]+\.\d+$/;
+  for (const l0 of String(raw || '').split(/\r?\n/)) {
+    let l = l0.trim(); if (!l || /^</.test(l) || /^계\s/.test(l)) continue;
+    if (/^[가-힣]+구$/.test(l)) { name = []; continue; }                       // 자치구 (세로 칸)
+    l = l.replace(/^[가-힣]+구\s+(?=\S)/, '');                                  // "강남구 디에이치…" 처럼 같은 줄
+    // 예비자만 모집: "[단지] 29 청년 예비자 6 0 6 306 0 306 51.0"
+    const w = l.match(new RegExp(`^(.*?)\\s*(\\d{2,3}[A-Z]?)\\s+${TIER_RE}\\s+예비자\\s+(\\d+)\\s.*?([\\d,]+\\.\\d+)$`));
+    if (w) { if (done && w[1]) name = []; if (w[1]) name.push(w[1]); out.push({ name: name.join(''), type: w[2], tier: TIERS[w[3]], n: +w[4], ratio: +w[5].replace(/,/g, '') }); done = true; type = w[2]; tier = w[3]; continue; }
+    const u = l.match(/^우선\s+(\d+)/);
+    if (u) { hh = +u[1]; continue; }
+    if (/^일반\s/.test(l)) continue;
+    if (dec.test(l)) { if (hh != null && type && tier) { out.push({ name: name.join(''), type, tier: TIERS[tier], n: hh, ratio: +l.replace(/,/g, '') }); done = true; } hh = null; continue; }   // 단지 경쟁률
+    if (/^[\d,.\s]+$/.test(l)) continue;                                        // 숫자만 있는 칸
+    const t = l.match(new RegExp(`^${TIER_RE}$`));
+    if (t) { tier = t[1]; continue; }
+    const h = l.match(new RegExp(`^(.*?)\\s*(\\d{2,3}[A-Z]?)(?:\\s+${TIER_RE})?$`));
+    if (h && (h[3] || /\d{2,3}[A-Z]?$/.test(l))) {
+      if (h[1]) { if (done) name = []; name.push(h[1]); }
+      type = h[2]; if (h[3]) tier = h[3]; done = false; continue;
+    }
+    if (done) { name = []; done = false; }
+    name.push(l);
+  }
+  return out;
+}
+// 앱 단지와 잇기: 이름(괄호 뺀 것)·alias 가 표 단지명 안에 있고 주택형이 ±1㎡
+const sq = s => (s || '').replace(/[\s·()_\-,.㈜]/g, '').toLowerCase();
+export function compRowsFor(c, rows, round) {
+  const keys = (c.pdfKeys ?? [c.name.replace(/\s*\(.*?\)\s*/g, ''), ...(c.alias || [])]).map(sq).filter(k => k.length >= 4);
+  return rows.filter(r => keys.some(k => sq(r.name).includes(k)) && Math.abs(parseFloat(r.type) - c.size) <= 1)
+    .map(r => [round, r.type, r.tier, r.n, r.ratio]);
+}
+// data/comp.json 의 회차들을 COMP_HIST 에 더한다 (같은 회차·주택형·계층이면 넘김). 더한 줄 수
+export function mergeComp(json, list) {
+  let n = 0;
+  for (const [round, rows] of Object.entries(json?.rounds || {})) for (const c of list) {
+    for (const r of compRowsFor(c, rows.rows || [], round).filter(r => r[3] > 0)) {
+      const h = COMP_HIST[c.id] || (COMP_HIST[c.id] = []);
+      if (h.some(x => x[0] === r[0] && x[1] === r[1] && x[2] === r[2])) continue;
+      h.push(r); h.sort((a, b) => a[0].localeCompare(b[0])); n++;
+    }
+  }
+  return n;
+}

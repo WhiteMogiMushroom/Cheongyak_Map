@@ -1,8 +1,9 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
+import { APPLY_SITES } from './config.js';
 import { ChangeNote } from './live.jsx';
 import { openMine } from './minesheet.jsx';
 import { COMPLEXES, SOURCES, SCHED } from './data.js';
-import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2 } from './calc.js';
+import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2, estList } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, IncomeScenario, VerdictChip, OneLine, MarginCard, useMe } from './me.jsx';
 import { verdict } from './elig.js';
@@ -33,7 +34,7 @@ import { BackupCard } from './backup.jsx';
 import { MOVE_ITEMS, moveSum, today } from './calc.js';
 import { checkList, ASM_LABEL, MONEY_ASM, homeLayout, homeMove, homeToggle, pushRecent } from './todof.js';
 import { PAN_ICON } from './panicons.js';
-import { Card, Chip, Sheet, ComplexCard, ComplexRow, useSwipe, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
+import { OfferChip, OfferNote, Card, Chip, Sheet, ComplexCard, ComplexRow, useSwipe, Section, Seg, Stat, Leg, PanBadge, AsmLegend, Icon, cx, FeasChips, KeyInfo, Est, Ico, QuickLinks, SvcSwitch, EmptyState } from './ui.jsx';
 
 // ---------- 상세 ----------
 const DTABS = [['sum', '요약'], ['money', '돈'], ['way', '출퇴근'], ['near', '주변'], ['info', '정보']];
@@ -58,7 +59,9 @@ export function Detail({ c, r, R, fav, onFav, memo, setMemo, onMap, inMap }) {
       <p className="break-keep text-[14px] text-slate-600">{c.area} · {c.sub} · {c.type}{a('loc') && <> <Est /></>}</p>
       <p className="mt-0.5 text-[13px] text-slate-500">종합 {r.rank ? `${r.rank}위` : '순위 밖'}<StaleNote c={c} quiet /></p>
       {/* 판정 배지는 세 가지만: 위치 기준 · 자금 · 자격 (오래된 값 경고는 따로) */}
-      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><StaleNote c={c} warnOnly /></div>
+      <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone={r.critPass ? 'green' : 'amber'}>{r.critText}</Chip><FeasChips r={r} /><VerdictChip c={c} r={r} /><OfferChip c={c} /><StaleNote c={c} warnOnly /></div>
+      <OfferNote c={c} />
+      {(() => { const e = estList(c, r); return e.length ? <p className="mt-1 text-[13px] text-slate-500">추정 {e.length}개: {e.join(' · ')}</p> : <p className="mt-1 text-[13px] text-green-700">계산에 쓴 값이 모두 확인값이에요</p>; })()}
       {c.mine && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-violet-50 px-3 py-2 text-[14px] text-violet-900 ring-1 ring-violet-100"><span>직접 추가한 단지예요. 값은 넣은 그대로 계산해요.</span><button type="button" onClick={() => openMine(c.id)} className="min-h-[40px] shrink-0 rounded-lg bg-white px-3 font-semibold text-violet-800 ring-1 ring-violet-200">고치기</button></div>}
       <OneLine c={c} r={r} />
       <ChangeNote id={c.id} />
@@ -222,8 +225,11 @@ export function MoneyFlow({ c, r }) {
 // ---------- 홈 ----------
 export function Home({ R, S, fav, cardProps, go, open }) {
   const live = COMPLEXES.filter(c => !R[c.id].excluded);
-  const upcoming = live.filter(c => daysUntil(c.apply) >= 0 && c.pan !== '후순위').sort((a, b) => a.apply.localeCompare(b.apply));
-  const next = upcoming[0];
+  // 접수 기간 중인 단지는 마감일까지 '다음 청약'에 남긴다 (첫날이 지나도 사라지지 않게)
+  const endOf = c => c.applyEnd || c.apply;
+  const upcoming = live.filter(c => daysUntil(endOf(c)) >= 0 && c.pan !== '후순위').sort((a, b) => a.apply.localeCompare(b.apply));
+  const next = upcoming[0], openNow = next && daysUntil(next.apply) <= 0;
+  const site = next && (APPLY_SITES[next.sup] || APPLY_SITES.SH);
   const top = live.filter(c => R[c.id].rank).sort((a, b) => R[a.id].rank - R[b.id].rank).slice(0, 3);
   const near = live.filter(c => c.pan !== '후순위' && R[c.id].hasPrice && !R[c.id].feasible && R[c.id].critPass)
     .sort((a, b) => (PAN_ORDER[a.pan] - PAN_ORDER[b.pan]) || (R[a.id].savedNeeded - R[b.id].savedNeeded)).slice(0, 3);
@@ -239,11 +245,18 @@ export function Home({ R, S, fav, cardProps, go, open }) {
       <div className="lg:sticky lg:top-6">
       <div className="hero rounded-3xl bg-brand-600 p-5 text-white shadow-sm">
         {next ? <>
-          <div className="text-[14px] text-white/75">다음 청약 {applyFixed(next) ? '(공고 확정)' : '(추정)'}</div>
-          <div className="mt-1 flex items-end gap-2"><span className="text-[44px] font-bold leading-none tracking-tight">D-{daysUntil(next.apply)}</span><span className="pb-1 text-sm text-white/80">{next.apply}</span></div>
+          <div className="text-[14px] text-white/75">{openNow ? '지금 접수 중' : `다음 청약 ${applyFixed(next) ? '(공고 확정)' : '(추정)'}`}</div>
+          {openNow
+            ? <div className="mt-1 flex items-end gap-2"><span className="text-[44px] font-bold leading-none tracking-tight">{daysUntil(endOf(next)) === 0 ? '오늘 마감' : `마감 D-${daysUntil(endOf(next))}`}</span><span className="pb-1 text-sm text-white/80">{next.apply.slice(5).replace('-', '.')} ~ {endOf(next).slice(5).replace('-', '.')}</span></div>
+            : <div className="mt-1 flex items-end gap-2"><span className="text-[44px] font-bold leading-none tracking-tight">D-{daysUntil(next.apply)}</span><span className="pb-1 text-sm text-white/80">{next.apply}{next.applyEnd ? ` ~ ${next.applyEnd.slice(5)}` : ''}</span></div>}
           <div className="mt-2 text-[15px] font-semibold">{next.next}</div>
           <div className="mt-0.5 text-[14px] text-white/75">{upcoming.filter(c => c.apply === next.apply).length}곳 해당 · {applyFixed(next) ? '날짜는 공고 본문 기준' : '날짜는 예년 일정 기준 추정'}</div>
-          <RoundButton c={next} R={R} className="mt-2 min-h-[40px] rounded-full bg-white/15 px-3.5 text-[14px] font-semibold text-white hover:bg-white/25" label="같은 공고 단지 비교하기" />
+          {next.applyHours && <div className="mt-0.5 text-[14px] text-white/75">접수 시간 {next.applyHours}</div>}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {openNow && <a href={site[1]} target="_blank" rel="noopener" className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-white px-3.5 text-[14px] font-bold text-brand-700">{site[0]} <Ico n="external" /></a>}
+            <RoundButton c={next} R={R} className="min-h-[40px] rounded-full bg-white/15 px-3.5 text-[14px] font-semibold text-white hover:bg-white/25" label="같은 공고 단지 비교하기" />
+          </div>
+          {openNow && <p className="mt-2 text-[13px] text-white/80">같은 공고 안에서는 한 곳만 신청하세요. 두 곳 이상 내면 모두 무효예요.</p>}
         </> : <div className="text-xl font-bold">예정된 청약이 없어요</div>}
         <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/20 pt-3">
           {[['가능', feas, 'bg-green-400'], ['패스', pass, 'bg-red-400'], ['관심', fav.size, 'bg-amber-300']].map(([k, v, dot]) =>
@@ -316,7 +329,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
   const nMore = (F.pan !== '전체') + (F.group !== '전체') + (F.feas !== '전체');
   const set = (k, v) => setF(f => ({ ...f, [k]: v }));
   const list = useMemo(() => {
-    const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9, space: c => -realArea(c), perm2: c => perM2(c, R[c.id]) ?? 1e9 }[F.sort];
+    const key = { rank: c => R[c.id].tier * 1e7 + (R[c.id].rank ?? (R[c.id].savedNeeded ?? 0) + R[c.id].score / 1e3), monthly: c => R[c.id].monthly ?? 1e9, gongdeok: c => R[c.id].mainTime ?? 999, apply: c => c.apply, need: c => R[c.id].need ?? 1e9, space: c => -realArea(c), perm2: c => perM2(c, R[c.id]) ?? 1e9, est: c => estList(c, R[c.id]).length * 1e4 + (R[c.id].rank ?? 999) }[F.sort];
     return COMPLEXES.filter(c => (F.pan === '전체' || c.pan === F.pan) && (F.group === '전체' || R[c.id].group === F.group)
       && (F.feas === '전체' || (F.feas === '가능' ? R[c.id].feasible : R[c.id].hasPrice && !R[c.id].feasible)) && (!F.fav || fav.has(c.id)) && qfPass(q.cfg, q.active, c, R[c.id]) && searchMatch(c, qs))
       .sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
@@ -340,7 +353,7 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           <button onClick={() => set('fav', !F.fav)} aria-label="관심 단지만" aria-pressed={F.fav} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
           <button onClick={() => setCompact(!compact)} aria-pressed={compact} aria-label={compact ? '카드로 보기' : '간단히 보기'} title={compact ? '카드로 보기' : '간단히 보기'} className={cx('grid min-h-[44px] shrink-0 place-items-center rounded-full px-3 ring-1', compact ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}><Icon.list className="size-5" /></button>
           <select value={F.sort} onChange={e => set('sort', e.target.value)} aria-label="정렬" className="ml-auto min-h-[44px] min-w-0 max-w-[48%] shrink truncate rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
-            <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option>
+            <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option><option value="est">추정 적은 순</option>
           </select>
         </div>
         {more && <div className="space-y-1.5">
@@ -391,7 +404,7 @@ export function Compare({ ids, R, memo = {} }) {
     ...(curMonthly(S.cur) != null ? [['지금 집 대비', c => R[c.id].hasPrice ? vsText(vsNow(R[c.id].monthly, S.cur)) : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly : null]] : []),
   ];
   const more = [
-    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['기준', c => R[c.id].critText], ['공급', c => supplyText(c), c => areaOf(c).supAsm],
+    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['기준', c => R[c.id].critText], ['이번 공급', c => c.offer ? (c.offer.now ? `${c.offer.n}호 (입주 ${c.offer.now} · 예비 ${c.offer.wait})` : `예비만 ${c.offer.wait}명`) : '-'], ['공급', c => supplyText(c), c => areaOf(c).supAsm],
     ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만'], ['└ 관리비', c => fmt1(R[c.id].mgmt) + '만', c => c.mgmtAsm],
     ['필요 현금 합계', c => won(R[c.id].cashTotal)], ['계약금 (계약 때)', c => won(R[c.id].contractCash)], ['대출 (입주 때)', c => won(R[c.id].loanAmt)], ['잔액 (입주 때 현금)', c => won(R[c.id].moveinCash)],
     ['월 추가 저축', c => fmt(R[c.id].need) + '만'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],

@@ -144,6 +144,13 @@ export const perM2 = (c, r) => r?.hasPrice && r.monthly ? Math.round(r.monthly *
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${x.supAsm ? Math.round(x.sup) : x.sup}㎡ (${Math.round(x.supPy)}평)`; };
 
 // 방 구성: 실제 평면도로 확인된 값(c.rooms = { beds, baths, layout })만. 없으면 '도면 확인 전'.
+// 이 단지 값 중 추정인 것: 계산에 들어가는 순서대로 (임대조건·면적·관리비·접수일·출퇴근·역 도보·위치)
+export function estList(c, r) {
+  const a = c.assumed || {}, out = [];
+  if (a.price || c.depAsm) out.push('임대조건'); if (a.size) out.push('면적'); if (c.mgmtAsm) out.push('관리비');
+  if (!(c.liveFrom || c.schedFrom)) out.push('접수일'); if (r?.mainSrc === 'est' || a.time) out.push('출퇴근'); if (a.walk) out.push('역 도보'); if (a.loc) out.push('위치');
+  return out;
+}
 export function roomsOf(c) {
   const r = c.rooms;
   if (!r) return c.planImg ? { beds: null, baths: null, text: '방 구성은 평면도 그림 참고', short: '평면도 참고', known: false } : { beds: null, baths: null, text: '도면 확인 전', short: '도면 확인 전', known: false };

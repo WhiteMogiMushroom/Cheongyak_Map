@@ -357,3 +357,9 @@ test('검색 최근 기록: 앞에 넣고 중복 없이 5개', async () => {
   assert.deepEqual(pushRecent(['a1'], 'x'), ['a1']);
   assert.equal(pushRecent(['1a', '2a', '3a', '4a', '5a'], '6a').length, 5);
 });
+test('추정값 목록: 확인값만 있으면 비고, 공고 확정이면 접수일은 빠짐', async () => {
+  const { estList } = await import('../src/calc.js');
+  const base = { assumed: {}, depAsm: false, mgmtAsm: false };
+  assert.deepEqual(estList({ ...base, schedFrom: {} }, { mainSrc: 'manual' }), []);
+  assert.deepEqual(estList({ ...base, assumed: { price: true }, mgmtAsm: true }, { mainSrc: 'est' }), ['임대조건', '관리비', '접수일', '출퇴근']);
+});

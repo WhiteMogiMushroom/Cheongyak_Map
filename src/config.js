@@ -6,6 +6,7 @@ export const QUICK_FILTERS = [
   { id: 'commute', v: 45, on: true, unit: '분', step: 5, label: v => `직장 ${v}분 이내`, hint: '★ 기준 직장까지 대중교통' },
   { id: 'movein', v: '2027-12', on: true, unit: '', step: null, label: v => `입주 ${v.replace('-', '.')} 이전`, hint: '입주 예정 연월 (YYYY-MM)' },
   { id: 'live', v: null, on: true, label: () => '공고 확정만', hint: '실제 공고 값이 반영된 단지만' },
+  { id: 'noest', v: null, on: false, label: () => '추정 없는 단지만', hint: '임대조건·면적·관리비·접수일·출퇴근이 모두 확인값인 단지' },
   { id: 'area', v: 40, on: false, unit: '㎡', step: 1, label: v => `전용 ${v}㎡ 이상`, hint: '전용면적' },
   { id: 'comp', v: 50, on: false, unit: ':1', step: 10, label: v => `경쟁률 ${v}:1 이하`, hint: '최근 신혼 경쟁률 (자료 있는 단지만)' },
   { id: 'park', v: 1, on: false, unit: '대', step: 0.1, label: v => `주차 세대당 ${v}대 이상`, hint: 'K-apt 주차대수 ÷ 세대수' },

@@ -5,6 +5,7 @@ import { won, fmt1, daysUntil } from './calc.js';
 import { estimateMin } from './route.js';
 import { useRoute } from './commute.jsx';
 import { applyLive, applySHSched, hasNewlywed } from './overlay.js';
+import { mergeComp } from './comphist.js';
 import { snap, diffSnap, stampChanges, chgText } from './changes.js';
 import { ls } from './route.js';
 import { today } from './calc.js';
@@ -29,6 +30,8 @@ export function useLiveState() {
       .then(v => { setD(s => ({ ...s, failed: s.failed.filter(x => x !== k) })); return v; })
       .catch(() => { setD(s => ({ ...s, failed: s.failed.includes(k) ? s.failed : [...s.failed, k] })); return null; });
     get('wait').then(v => { if (v && applyWait(v)) setD(s => ({ ...s, ver: s.ver + 1 })); });
+    // SH 청약 접수 결과(경쟁률) 자동 수집분 → 과거 경쟁률에 더함
+    get('comp').then(v => { if (v && mergeComp(v, COMPLEXES)) setD(s => ({ ...s, ver: s.ver + 1 })); });
     for (const k of ['notices', 'market', 'candidates'])
       get(k).then(v => { if (!v) return; const n = k === 'notices' ? applyLive(v) + applySHSched(v) : 0; const ch = k === 'notices' ? trackChanges() : null; setD(s => ({ ...s, [k]: v, ver: s.ver + 1, applied: k === 'notices' ? n : s.applied, changes: ch || s.changes || [] })); });
   }, [tick]);

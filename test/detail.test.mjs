@@ -374,3 +374,34 @@ test('다른 회차로 잡힌 단지도 공고 표에 신혼부부 행이 있으
   assert.equal(list[0].apply, '2027-01-11'); assert.equal(list[0].inNotice, true); assert.match(list[0].next, /3차 행복주택.*신혼부부 물량/);
   assert.equal(list[1].apply, '2027-06-15');
 });
+test('SH 공고문 표(-raw)에서 신혼부부 행 읽기: 단지명·호수·임대조건·면적 (2026년 3차)', async () => {
+  const { shUnits, unitFor, applySHSched } = await import('../src/overlay.js');
+  const u = shUnits(fs.readFileSync(new URL('./fixtures/sh-units-raw.txt', import.meta.url), 'utf8'));
+  assert.equal(u.length, 15);
+  const m = u.find(x => x.name === '마포더클래시');
+  assert.deepEqual({ ...m }, { name: '마포더클래시', type: '43', n: 22, pri: 3, gen: 3, wait: 16, dep: 13600, rent: 53.4, ex: 43.27, co: 16.04 });
+  assert.equal(u.find(x => /폴라리스/.test(x.name)).name, '북서울자이폴라리스(미아3)_서울리츠2호');   // 여러 줄 이름 + 세로 자치구 글자 건너뜀
+  const C = id => COMPLEXES.find(c => c.id === id);
+  assert.equal(unitFor(C('nokbeon'), u).wait, 9);          // alias 녹번역이편한세상캐슬
+  assert.equal(unitFor(C('dmccxi'), u), null);
+  // 공고 일정을 받는 단지에는 표 값과 이번 공급 호수가 들어간다
+  const c = { id: 'z', name: '마포더클래시', sup: 'SH', type: 'SH 행복주택', sched: 'SH1', notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16', movein: '2027-12-01', size: 40, dep: 1, rent: 1 };
+  const n = { items: [{ src: 'SH', id: 'SH-3', title: '2026년 3차 행복주택 입주자 모집공고(2026.12.23. 공고)', url: 'u', detail: { round: { year: 2026, n: 3 }, apply: ['2027-01-11', '2027-01-13'], sec: '마포더클래시43신혼부부', units: u } }] };
+  assert.equal(applySHSched(n, [c], '2026-12-28'), 1);
+  assert.equal(c.dep, 13600); assert.equal(c.rent, 53.4); assert.equal(c.size, 43);
+  assert.deepEqual({ n: c.offer.n, now: c.offer.now, wait: c.offer.wait }, { n: 22, now: 6, wait: 16 });
+});
+test('SH 청약 접수 결과 PDF(-raw)에서 단지별 경쟁률 읽기 (2026년 2차 표 = 손으로 옮긴 값과 같음)', async () => {
+  const { parseCompPdf, compRowsFor, mergeComp, COMP_HIST } = await import('../src/comphist.js');
+  const { compRound } = await import('../scripts/fetch-notices.mjs');
+  const rows = parseCompPdf(fs.readFileSync(new URL('./fixtures/sh-comp-2026-2-raw.txt', import.meta.url), 'utf8'));
+  const C = id => COMPLEXES.find(c => c.id === id);
+  assert.deepEqual(compRowsFor(C('dusanweave'), rows, '2026-2'), [['2026-2', '40', '신혼', 34, 31.8]]);   // 한 줄짜리 행
+  assert.deepEqual(compRowsFor(C('dmccxi'), rows, '2026-2'), [['2026-2', '39', '신혼', 1, 14.2]]);       // 여러 줄 이름 · 칸이 나뉜 행
+  assert.ok(rows.some(r => r.name === '고덕 그라시움' && r.n === 7 && r.ratio === 219.4));                  // 예비자만 모집 행
+  assert.equal(compRound('2026년 2차 행복주택 입주자 모집(2026.08.28.공고) 최종 청약 경쟁률 게시'), '2026-2');
+  // 같은 회차·주택형·계층은 두 번 넣지 않는다
+  const before = COMP_HIST.dusanweave.length;
+  assert.equal(mergeComp({ rounds: { '2026-2': { rows } } }, [C('dusanweave')]), 0);
+  assert.equal(COMP_HIST.dusanweave.length, before);
+});
