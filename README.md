@@ -156,6 +156,7 @@
 - `npm run validate`: 일정 순서(공고 ≤ 접수 ≤ 계약 ≤ 입주), 좌표 범위, 역·노선 이름, 가격 단위 검사
 - `npm test`: 자격·배점·돈 계산, 공고·시세 파싱, 공유 링크, 빠른 필터·할 일·예비번호 흐름 테스트
 - 푸시할 때마다 `.github/workflows/ci.yml`이 둘 다 돌려요.
+- `npm run e2e`: 사파리 엔진(WebKit)으로 아이폰·맥 크기에서 주요 화면을 실제로 눌러 봐요(탭 6개·상세·비교·지도·공유 링크·백업·사진·오프라인). 처음 한 번 `npx playwright install webkit`. PR마다 GitHub에서 자동으로 돌고, 실행 기록의 `safari-report`에 화면 그림이 있어요. 실제 아이폰과 글꼴·키보드·알림은 다를 수 있어요.
 - `npm run geocode` (옵션 `--write`): 위치를 가정·근사한 단지 좌표를 다시 찾아요. `VWORLD_KEY`가 있으면 브이월드, 없으면 OpenStreetMap.
 
 ## 데이터 수정

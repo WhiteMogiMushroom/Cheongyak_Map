@@ -350,11 +350,11 @@ export function List({ R, fav, cardProps, cmp, toggleCmp }) {
           <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => setQh([])} className="min-h-[36px] px-2 text-[13px] text-slate-500 underline-offset-2 hover:underline">지우기</button>
         </div>}
         <QuickChips q={q} />
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button onClick={() => setMore(v => !v)} aria-expanded={more} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', more || nMore ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}>판정·면적·가능{nMore ? ` ${nMore}` : ''} <Ico n={more ? 'chevUp' : 'chevDown'} /></button>
           <button onClick={() => set('fav', !F.fav)} aria-label="관심 단지만" aria-pressed={F.fav} className={cx('min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1', F.fav ? 'bg-amber-400 text-white ring-amber-400' : 'bg-white text-slate-600 ring-slate-200')}><Ico n="star" /></button>
           <button onClick={() => setCompact(!compact)} aria-pressed={compact} aria-label={compact ? '카드로 보기' : '간단히 보기'} title={compact ? '카드로 보기' : '간단히 보기'} className={cx('grid min-h-[44px] shrink-0 place-items-center rounded-full px-3 ring-1', compact ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-slate-600 ring-slate-200')}><Icon.list className="size-5" /></button>
-          <select value={F.sort} onChange={e => set('sort', e.target.value)} aria-label="정렬" className="ml-auto min-h-[44px] min-w-0 max-w-[48%] shrink truncate rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
+          <select value={F.sort} onChange={e => set('sort', e.target.value)} aria-label="정렬" className="ml-auto min-h-[44px] min-w-0 max-w-[48%] flex-[1_1_96px] lg:max-w-60 truncate rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-slate-200">
             <option value="rank">순위순</option><option value="monthly">월 주거비순</option><option value="gongdeok">직장 시간순</option><option value="apply">청약일순</option><option value="need">월 추가 저축순</option><option value="space">넓은 순 (전용+서비스)</option><option value="perm2">㎡당 월 주거비순</option><option value="est">추정 적은 순</option>
           </select>
         </div>
