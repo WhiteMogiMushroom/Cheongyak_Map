@@ -60,7 +60,7 @@ export function calcOne(c, S, ctx) {
   r.mainName = main ? (r.via[main.id]?.name || main.name) : null; r.mainTime = main ? r.times[main.id] : null; r.mainSrc = main ? r.timeSrc[main.id] : 'none';
   r.crit = crit(c.size);
   r.critPass = !!r.crit && c.walk <= r.crit.walk && (r.mainTime == null || r.mainTime <= r.crit.gongdeok);
-  r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
+  r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '위치 기준 충족' : '위치 기준 미달';   // 면적별 역 도보·출퇴근 기준
   r.hasPrice = c.dep != null;
   if (r.hasPrice) {
     Object.assign(r, moneyAt(c, S, S.loan));
@@ -101,7 +101,7 @@ export function downloadICS(list) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   list.forEach(c => [['apply', '청약(추정)'], ['contract', '계약(추정)'], ['movein', '입주(추정)']].forEach(([k, t]) => {
     s += `BEGIN:VEVENT\r\nUID:${c.id}-${k}@cheongyak_map\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${d8(c[k])}\r\nDTEND;VALUE=DATE:${nx(c[k])}\r\nSUMMARY:[${t}] ${c.name}\r\nDESCRIPTION:${(c.next || '').replace(/[,;]/g, ' ')} · 실제 공고일 확인 필요\r\n` +
-      (k === 'apply' ? 'BEGIN:VALARM\r\nTRIGGER:-P14D\r\nACTION:DISPLAY\r\nDESCRIPTION:청약 2주 전\r\nEND:VALARM\r\n' : '') + 'END:VEVENT\r\n';
+      (k === 'apply' ? [['-P13DT15H', '2주 전'], ['-P2DT15H', '3일 전'], ['PT9H', '오늘']].map(([g, w]) => `BEGIN:VALARM\r\nTRIGGER:${g}\r\nACTION:DISPLAY\r\nDESCRIPTION:${c.name} 청약(추정) ${w}\r\nEND:VALARM\r\n`).join('') : '') + 'END:VEVENT\r\n';
   }));
   s += 'END:VCALENDAR\r\n';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = '청약일정.ics'; a.click();
@@ -144,6 +144,13 @@ export const perM2 = (c, r) => r?.hasPrice && r.monthly ? Math.round(r.monthly *
 export const supplyText = c => { const x = areaOf(c); return `${x.supAsm ? '약 ' : ''}${x.supAsm ? Math.round(x.sup) : x.sup}㎡ (${Math.round(x.supPy)}평)`; };
 
 // 방 구성: 실제 평면도로 확인된 값(c.rooms = { beds, baths, layout })만. 없으면 '도면 확인 전'.
+// 이 단지 값 중 추정인 것: 계산에 들어가는 순서대로 (임대조건·면적·관리비·접수일·출퇴근·역 도보·위치)
+export function estList(c, r) {
+  const a = c.assumed || {}, out = [];
+  if (a.price || c.depAsm) out.push('임대조건'); if (a.size) out.push('면적'); if (c.mgmtAsm) out.push('관리비');
+  if (!(c.liveFrom || c.schedFrom || c.fixed)) out.push('접수일'); if (r?.mainSrc === 'est' || a.time) out.push('출퇴근'); if (a.walk) out.push('역 도보'); if (a.loc) out.push('위치');
+  return out;
+}
 export function roomsOf(c) {
   const r = c.rooms;
   if (!r) return c.planImg ? { beds: null, baths: null, text: '방 구성은 평면도 그림 참고', short: '평면도 참고', known: false } : { beds: null, baths: null, text: '도면 확인 전', short: '도면 확인 전', known: false };

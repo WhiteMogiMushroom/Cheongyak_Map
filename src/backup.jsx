@@ -5,7 +5,7 @@ import { Card, cx } from './ui.jsx';
 import { QrSheet } from './qr.jsx';
 import { ls } from './route.js';
 
-import { ALL, SHARE, collect, restore, encZ, decZ, mergeSpouseVisit } from './share.js';
+import { ALL, SHARE, collect, restore, encZ, decZ, mergeSpouseVisit, mergeAll } from './share.js';
 
 // 앱 시작 전: 주소에 #import= 가 있으면 확인 후 적용하고 주소에서 지운다. #view= 는 단지 공유(덮어쓰지 않음)라 값을 돌려준다
 export async function applyShareHash() {
@@ -28,7 +28,9 @@ export async function applyShareHash() {
   try {
     const o = await decZ(h.slice(8));
     const what = Object.keys(o).map(k => ({ profile: '내 정보', plan: '계획', extra: '공고 메모', fav: '관심 ★', memo: '메모', settings: '자금 조건', places2: '직장', log: '청약 기록', mine: '직접 추가 단지', qf: '빠른 필터', prep: '서류 준비', visit: '임장 노트', ui: '화면 설정', waitseen: '예비 알림 확인', savelog: '저축 기록', brief: '핵심만 보기', paylog: '납입 기록', alertseen: '본 알림', odsay: 'ODsay 키' }[k] || k)).join(', ');
-    if (confirm(`받은 정보(${what})로 이 기기의 값을 덮어쓸까요?`)) restore(o);
+    // 기본은 합치기 (관심 ★·청약 기록·메모를 둘 다 남김). 덮어쓰기는 한 번 더 물어본다
+    if (confirm(`받은 정보(${what})를 이 기기 값과 합칠까요?\n관심 ★·청약 기록·계획은 둘 다 남기고, 메모는 '배우자:'로 이어 붙여요. 내 정보·자금 조건은 이 기기 값을 그대로 둬요.`)) mergeAll(o);
+    else if (confirm('합치지 않고 받은 정보로 이 기기 값을 모두 덮어쓸까요?')) restore(o);
   } catch { alert('공유 링크가 깨졌어요. 다시 받아 주세요.'); }
   history.replaceState(null, '', location.pathname + location.search + '#home');
   return null;
@@ -70,12 +72,12 @@ export function BackupCard() {
         <B onClick={share} primary>공유 링크</B>
       </div>
       <div className="mt-2 rounded-xl bg-slate-50 p-3">
-        <div className="flex items-center gap-2"><b className="flex-1 text-[14px]">다른 기기로 옮기기</b><button type="button" onClick={() => setQr(true)} className="rounded-lg bg-white px-3 py-1.5 text-[13.5px] font-bold ring-1 ring-slate-200">QR 코드</button><button type="button" onClick={move} className="rounded-lg bg-brand-600 px-3 py-1.5 text-[13.5px] font-bold text-white">나에게 보내기</button></div>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">새 폰 카메라로 QR을 찍거나, 링크를 카톡 '나와의 채팅'으로 보내 새 기기에서 열면 그대로 옮겨져요.</p>
+        <div className="flex items-center gap-2"><b className="flex-1 text-[14px]">다른 기기로 옮기기</b><button type="button" onClick={() => setQr(true)} className="rounded-lg bg-white px-3 py-1.5 text-[14px] font-bold ring-1 ring-slate-200">QR 코드</button><button type="button" onClick={move} className="rounded-lg bg-brand-600 px-3 py-1.5 text-[14px] font-bold text-white">나에게 보내기</button></div>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-500">새 폰 카메라로 QR을 찍거나, 링크를 카톡 '나와의 채팅'으로 보내 새 기기에서 열면 그대로 옮겨져요.</p>
         <label className="mt-1.5 flex items-center gap-2 text-[13px] text-slate-600"><input type="checkbox" checked={withKey} onChange={e => setWithKey(e.target.checked)} className="size-4 accent-brand-600" />ODsay 키도 같이 옮기기 (내 기기끼리만)</label>
       </div>
       <QrSheet open={qr} onClose={() => setQr(false)} make={moveUrl} title="다른 기기로 옮기기" />
-      <p className="mt-2 text-[12.5px] leading-relaxed text-slate-500">공유 링크에는 내 정보·계획·청약 기록·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-slate-500">공유 링크에는 내 정보·계획·청약 기록·★·메모·자금 조건·직장이 주소 안에 들어가요(ODsay 키 제외). 서버엔 저장되지 않지만, 링크를 받은 사람은 내용을 볼 수 있으니 배우자에게만 보내세요.</p>
     </Card>
   );
 }

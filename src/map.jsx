@@ -4,16 +4,30 @@ import { useRoute } from './commute.jsx';
 import { routeKey, membersOf } from './route.js';
 import { PAN, crit, fmt1 } from './calc.js';
 import { Detail } from './pages.jsx';
-import { Icon, cx, PanBadge, ComplexCard, Ico } from './ui.jsx';
+import { Icon, cx, PanBadge, ComplexCard, ComplexRow, Ico } from './ui.jsx';
+import { ls } from './route.js';
 import { ICONS } from './icons.js';
 import { useIso, IsoPanel } from './iso.jsx';
 
+let leafletP = null;
+export function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  return leafletP ||= new Promise((ok, no) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = () => ok(window.L); js.onerror = e => { leafletP = null; no(e); }; document.head.appendChild(js);
+  });
+}
 export function MapView({ R, selId, setSelId, detailProps, active }) {
   const box = useRef(null), map = useRef(null), mk = useRef(null), rt = useRef(null), dl = useRef(null);
   const { places, cache } = useRoute();
   const [legend, setLegend] = useState(false);
   const [money, setMoney] = useState(true); // 핀 아래 월 주거비
-  const L = window.L;
+  // 지도 라이브러리(Leaflet)는 지도 탭을 처음 열 때(또는 첫 화면이 뜬 뒤 쉬는 틈에) 받는다
+  const [L, setL] = useState(() => window.L);
+  useEffect(() => { if (L) return; let off = false; const go = () => loadLeaflet().then(x => !off && setL(() => x)).catch(() => {});
+    if (active) go(); else { const t = setTimeout(go, 4000); return () => { off = true; clearTimeout(t); }; }
+    return () => { off = true; }; }, [active, L]);
   const iso = useIso(L, map, R, active);
 
   useEffect(() => {
@@ -32,7 +46,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
   useEffect(() => {
     if (!map.current) return;
     dl.current.clearLayers();
-    places.forEach((d, i) => membersOf(d).forEach(m => L.marker([m.lat, m.lng], { icon: L.divIcon({ className: '', html: `<div class="dest">${d.main ? `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" style="color:#fbbf24">${ICONS.star}</svg>` : i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
+    places.forEach((d, i) => membersOf(d).forEach(m => L.marker([m.lat, m.lng], { title: m.name, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="dest">${d.main ? `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" style="color:#fbbf24">${ICONS.star}</svg>` : i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 })
       .bindTooltip(m.name, { permanent: true, direction: 'right', className: 'lbl', offset: [12, 0] }).addTo(dl.current)));
   }, [places, L]);
   useEffect(() => { if (active && map.current) setTimeout(() => map.current.invalidateSize(), 60); }, [active]);
@@ -43,7 +57,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
     mk.current.clearLayers();
     COMPLEXES.filter(c => c.lat && c.pan !== '✕').forEach(c => {
       const r = R[c.id], dim = r.hasPrice && !r.feasible;
-      L.marker([c.lat, c.lng], { icon: L.divIcon({ className: '', html: `<div class="pin${dim ? ' dim' : ''}${selId === c.id ? ' sel' : ''}" style="background:${PAN[c.pan].color}"><span>${r.rank ?? ''}</span></div>${money && r.hasPrice ? `<b class="pin-m${dim ? ' dim' : ''}">${fmt1(r.monthly)}만</b>` : ''}`, iconSize: [30, 30], iconAnchor: [15, 30] }), zIndexOffset: selId === c.id ? 900 : 0 })
+      L.marker([c.lat, c.lng], { title: `${c.name}${r.rank ? ` · ${r.rank}위` : ''}`, alt: c.name, icon: L.divIcon({ className: '', html: `<div class="pin${dim ? ' dim' : ''}${selId === c.id ? ' sel' : ''}" style="background:${PAN[c.pan].color}"><span>${r.rank ?? ''}</span></div>${money && r.hasPrice ? `<b class="pin-m${dim ? ' dim' : ''}">${fmt1(r.monthly)}만</b>` : ''}`, iconSize: [30, 30], iconAnchor: [15, 30] }), zIndexOffset: selId === c.id ? 900 : 0 })
         .bindTooltip(c.name, { direction: 'top', offset: [0, -28], className: 'lbl' })
         .on('click', e => { L.DomEvent.stopPropagation(e); setSelId(c.id); }).addTo(mk.current);
     });
@@ -102,8 +116,22 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
   const sel = COMPLEXES.find(x => x.id === selId);
   const [full, setFull] = useState(false);
   useEffect(() => setFull(false), [selId]);
+  // PC: 지도 왼쪽에 순위 목록 (누르면 그 단지로 이동). 접기 상태는 ls ui.mapList
+  const [side, setSide0] = useState(() => ls.get('ui', {}).mapList !== false);
+  const setSide = v => { setSide0(v); ls.set('ui', { ...ls.get('ui', {}), mapList: v }); setTimeout(() => map.current?.invalidateSize(), 60); };
+  const rows = COMPLEXES.filter(c => c.lat && c.pan !== '✕' && c.pan !== '참고').sort((a, b) => (R[a.id].tier - R[b.id].tier) || ((R[a.id].rank ?? 999) - (R[b.id].rank ?? 999)) || R[a.id].score - R[b.id].score);
+  const listRef = useRef(null);
+  useEffect(() => { if (selId) listRef.current?.querySelector(`[data-id="${selId}"]`)?.scrollIntoView({ block: 'nearest' }); }, [selId]);
   return (
-    <div className="relative -mx-4 -mt-4 h-[calc(100dvh-57px-68px)] lg:-mx-8 lg:-mt-6 lg:-mb-12 lg:h-[100dvh]">
+    <div className="-mx-4 -mt-4 flex h-[calc(100dvh-57px-68px)] lg:-mx-8 lg:-mt-6 lg:-mb-12 lg:h-[100dvh]">
+      {side && <aside aria-label="지도 단지 목록" className="hidden w-[320px] shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4"><h2 className="text-[15px] font-bold">단지 {rows.length}곳 <span className="text-[13px] font-normal text-slate-500">순위순</span></h2>
+          <button type="button" onClick={() => setSide(false)} className="min-h-[36px] rounded-lg px-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-100">목록 접기</button></div>
+        <ul ref={listRef} className="flex-1 divide-y divide-slate-100 overflow-y-auto">{rows.map(c => <li key={c.id} data-id={c.id} className={cx(selId === c.id && 'ring-2 ring-inset ring-brand-500')}>
+          <ComplexRow c={c} r={R[c.id]} fav={detailProps(c).fav} onFav={detailProps(c).onFav} onOpen={() => setSelId(c.id)} /></li>)}</ul>
+      </aside>}
+    <div className="relative min-w-0 flex-1">
+      {!side && <button type="button" onClick={() => setSide(true)} className="absolute bottom-4 left-3 z-[500] hidden rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold shadow ring-1 ring-slate-200 lg:block">목록 보기</button>}
       {!L && <div className="p-6 text-sm text-slate-600">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
       <div ref={box} className="h-full w-full" />
       <div className="absolute left-3 top-3 z-[500] flex gap-1.5">
@@ -116,7 +144,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
         <div className="mb-1 font-bold">판정</div>
         <div className="flex flex-wrap gap-1">{['◎', '○', '△', '후순위'].map(p => <PanBadge key={p} pan={p} size="sm" />)}</div>
         <div className="flex items-center gap-2 py-0.5 text-slate-600"><span className="size-3 rounded-full bg-slate-300 opacity-50" />흐림 = 패스</div>
-        <div className="flex items-center gap-2 py-0.5 text-slate-600"><b className="rounded bg-white px-1 text-[11px] ring-1 ring-slate-300">72만</b>핀 아래 = 월 주거비 (확대할수록 더 많이 보여요)</div>
+        <div className="flex items-center gap-2 py-0.5 text-slate-600"><b className="rounded bg-white px-1 text-[12px] ring-1 ring-slate-300">72만</b>핀 아래 = 월 주거비 (확대할수록 더 많이 보여요)</div>
         <div className="mb-1 mt-2 font-bold">경로</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dotted border-slate-500" />도보</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dashed" style={{ borderColor: '#3D5BAB' }} />버스 (간선·지선·광역 색)</div>
@@ -135,6 +163,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
         <div className="sticky top-0 z-10 -mx-4 flex justify-between bg-white px-4 pb-1 pt-1"><button onClick={() => setFull(false)} className="rounded-full bg-slate-100 px-2.5 py-1 text-[14px] font-bold text-slate-600"><Ico n="chevDown" /> 접기</button><div className="mx-auto h-1.5 w-10 rounded-full bg-slate-200" /><button onClick={() => setSelId(null)} className="rounded-full bg-slate-100 p-1 text-slate-600" aria-label="닫기"><Icon.close className="size-4" /></button></div>
         <Detail key={sel.id} c={sel} r={R[sel.id]} inMap {...detailProps(sel)} />
       </div>}
+    </div>
     </div>
   );
 }

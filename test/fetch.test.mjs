@@ -101,13 +101,52 @@ test('법정동·날짜 정규화', () => {
   assert.equal(ymd('2026.4.1'), '2026-04-01');
 });
 
-test('후보 단지 예상 일정 캘린더: ✕ 제외, 청약 알림 2개, 추정 표시', async () => {
+test('후보 단지 캘린더: 같은 날 청약하는 단지가 많으면 알림은 한 번만 "외 N곳"', async () => {
+  const { buildScheduleICS } = await import('../scripts/derive.mjs');
+  const cs = ['가', '나', '다'].map(n => ({ id: n, name: n + '단지', pan: '◎', apply: '2027-06-15' }));
+  const s = buildScheduleICS(cs, '2026-12-09');
+  assert.equal((s.match(/BEGIN:VEVENT/g) || []).length, 3);
+  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 3);   // 2주·3일·당일, 첫 단지에만
+  assert.match(s.replace(/\r\n /g, ''), /가단지 외 2곳 청약 \(추정\) 오늘/);
+});
+test('후보 단지 예상 일정 캘린더: ✕ 제외, 일정마다 알림, 추정 표시', async () => {
   const { buildScheduleICS } = await import('../scripts/derive.mjs');
   const cs = [{ id: 'a', name: '가단지', pan: '◎', apply: '2027-03-02', contract: '2027-05-01', movein: '2027-07-01' },
     { id: 'b', name: '나단지', pan: '✕', apply: '2027-03-02', contract: '2027-05-01', movein: '2027-07-01' },
     { id: 'c', name: '다단지', pan: '○', apply: '2026-01-01', contract: '2027-02-01', movein: '2027-04-01', liveFrom: { id: 'x' } }];
   const s = buildScheduleICS(cs, '2026-12-09');
   assert.equal((s.match(/BEGIN:VEVENT/g) || []).length, 5);
-  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 2);
+  assert.equal((s.match(/BEGIN:VALARM/g) || []).length, 9);   // 청약 2주·3일·당일, 계약 3일·당일, 입주 2주 (× 가단지, 다단지는 청약 지남)
+  assert.match(s.replace(/\r\n /g, ''), /DESCRIPTION:가단지 청약 \(추정\) 3일 전/);
   assert.match(s, /\[청약 \(추정\)\] 가단지/); assert.match(s, /\[계약\] 다단지/); assert.doesNotMatch(s, /나단지/);
+});
+test('후보 단지 캘린더: 서류 대상자 발표·서류 제출 기간 일정과 알림', async () => {
+  const { buildScheduleICS } = await import('../scripts/derive.mjs');
+  const s = buildScheduleICS([{ id: 'a', name: '가단지', pan: '○', apply: '2027-01-11', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], schedFrom: {} }], '2026-12-28').replace(/\r\n /g, '');
+  assert.match(s, /SUMMARY:\[서류 대상자 발표\] 가단지/);
+  assert.match(s, /DTSTART;VALUE=DATE:20270201\r\nDTEND;VALUE=DATE:20270204\r\nSUMMARY:\[서류 제출\] 가단지/);   // 기간 전체
+  assert.match(s, /가단지 서류 제출 3일 전/);
+});
+test('접수가 끝난 회차는 다음 예상 회차로 넘기고, 지난 회차 발표·계약 일정은 캘린더에 남긴다', async () => {
+  const { rollOver } = await import('../src/data.js');
+  const { buildScheduleICS } = await import('../scripts/derive.mjs');
+  const c = { id: 'a', name: '가단지', pan: '○', notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13', winner: '2027-05-28', contract: '2027-06-09', movein: '2027-07-01', next: 'SH 2026년 3차 (공고)', sched: 'SH3', fixed: true, offer: { n: 3, now: 1, wait: 2 },
+    nextRound: { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16', movein: '2027-12-01', next: 'SH 2027년 1차 (추정)', sched: 'SH1' } };
+  assert.equal(rollOver({ ...c }, '2027-01-13'), false);                  // 마감일까지는 그대로
+  assert.equal(rollOver(c, '2027-01-14'), true);
+  assert.equal(c.apply, '2027-06-15'); assert.equal(c.sched, 'SH1'); assert.ok(!c.fixed && !c.offer && c.assumed.sched);
+  assert.equal(c.pastRound.winner, '2027-05-28'); assert.equal(c.pastRound.offer.n, 3);
+  const s = buildScheduleICS([c], '2027-01-14').replace(/\r\n /g, '');
+  assert.match(s, /\[당첨 발표 · SH 2026년 3차\] 가단지/);
+  assert.match(s, /\[청약 \(추정\)\] 가단지/);
+});
+test('추정 회차는 접수일이 지나면 1년 뒤 같은 시기로, 데이터 점검은 문제만 보고', async () => {
+  const { rollAll } = await import('../src/data.js');
+  const { checkData, toMarkdown } = await import('../scripts/check-data.mjs');
+  const c = { id: 'a', name: '가', pan: '○', sched: 'SH1', notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16', movein: '2027-12-01', next: 'SH 2027년 1차 (추정)', size: 40, area: '서울 마포', type: 'SH 행복주택' };
+  assert.equal(rollAll('2027-07-01', [c]), 1);
+  assert.equal(c.apply, '2028-06-15'); assert.equal(c.movein, '2028-12-01'); assert.match(c.next, /작년 같은 시기로 추정/);
+  assert.equal(toMarkdown([], '2027-07-01'), '');
+  const rows = await checkData([{ ...c, apply: '2027-06-15', sched: 'X' }], { items: [] }, '2027-07-01');
+  assert.ok(rows.some(([t]) => /다음 일정이 없는/.test(t)));
 });

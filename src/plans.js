@@ -4,7 +4,7 @@
 // LOCS: 모집공고 단지 주소, lat/lng = 그 주소를 OpenStreetMap 에서 찾은 좌표 (건물 번호까지 맞은 것만)
 export const PRICES = {
   hongje: {"round": "2025-3", "type": "39", "tier": "신혼부부", "dep": 11977, "rent": 41.8, "ex": 39.38, "co": 19.53},
-  yeonhui: {"round": "2024-2", "type": "59", "tier": "신혼부부", "dep": 14080, "rent": 56.2, "ex": 59.98, "co": 23.88},
+  yeonhui: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 15520, "rent": 59.5, "ex": 59.98, "co": 23.88},
   eungam: {"round": "2026-1", "type": "59", "tier": "신혼부부", "dep": 13440, "rent": 53.6, "ex": 59.94, "co": 23.45},
   changjeon: {"round": "2025-3", "type": "59", "tier": "신혼부부", "dep": 13600, "rent": 52.1},
   yongsancp: {"round": "2026-1", "type": "40", "tier": "신혼부부", "dep": 19760, "rent": 84.0},
@@ -25,17 +25,45 @@ export const PRICES = {
   wangsimni: {"round": "2026-1", "type": "44", "tier": "신혼부부", "dep": 18680, "rent": 75.7},
   singil: {"round": "2026-1", "type": "49", "tier": "신혼부부", "dep": 20480, "rent": 76.9},
   baekryeon: {"round": "2026-1", "type": "43", "tier": "신혼부부", "dep": 13280, "rent": 52.8},
-  nokbeon: {"round": "2026-1", "type": "39", "tier": "신혼부부", "dep": 15246, "rent": 55.5},
+  nokbeon: {"round": "2026-3", "type": "39", "tier": "신혼부부", "dep": 15246, "rent": 55.5, "ex": 39.95, "co": 20.92},
   gyeonghui: {"round": "2026-1", "type": "39", "tier": "신혼부부", "dep": 15456, "rent": 60.6},
   dangsan: {"round": "2026-1", "type": "46", "tier": "신혼부부", "dep": 13520, "rent": 54.0},
   crosscity: {"round": "2026-2", "type": "36", "tier": "청년(소득 있음)", "dep": 13464, "rent": 52.7},
   mapoxi3: {"round": "2026-2", "type": "34", "tier": "청년(소득 있음)", "dep": 14202, "rent": 49.6},
   hyochang: {"round": "2026-1", "type": "38", "tier": "청년(소득 있음)", "dep": 16471, "rent": 61.6},
   mokdongcentral: {"round": "2026-1", "type": "34", "tier": "청년(소득 있음)", "dep": 9851, "rent": 32.0},
+  // SH 2026년 3차 공고 신혼부부 행 (보증금 천원 → 만원, 월 원 → 만원)
+  mapoclassy: {"round": "2026-3", "type": "43", "tier": "신혼부부", "dep": 13600, "rent": 53.4, "ex": 43.27, "co": 16.04},
+  hobanmokdong: {"round": "2026-3", "type": "39", "tier": "신혼부부", "dep": 12432, "rent": 46.6, "ex": 39.94, "co": 24.0},
+  parkshine: {"round": "2026-3", "type": "41", "tier": "신혼부부", "dep": 13680, "rent": 53.6, "ex": 41.81, "co": 18.84},
+  paragon: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 14800, "rent": 58.0, "ex": 59.71, "co": 19.94},
+  polaris: {"round": "2026-3", "type": "38", "tier": "신혼부부", "dep": 10143, "rent": 41.4, "ex": 38.92, "co": 13.24},
+  hscheonggye: {"round": "2026-3", "type": "48", "tier": "신혼부부", "dep": 13040, "rent": 51.2, "ex": 48.98, "co": 25.0},
+  cheonggyecf: {"round": "2026-3", "type": "46", "tier": "신혼부부", "dep": 14965, "rent": 53.5, "ex": 46.92, "co": 20.96},
+  goldenhills: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 14080, "rent": 55.0, "ex": 59.93, "co": 22.11},
+  sagajeong: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 15440, "rent": 55.2, "ex": 59.98, "co": 20.73},
+  seoulforestriver: {"round": "2026-3", "type": "38", "tier": "신혼부부", "dep": 18840, "rent": 71.4, "ex": 38.2, "co": 18.62},
+  godeokxi: {"round": "2026-3", "type": "48", "tier": "신혼부부", "dep": 12720, "rent": 51.0, "ex": 48.68, "co": 18.8},
+  bangbaeart: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 21520, "rent": 84.4, "ex": 59.98, "co": 20.77},
+  lacles: {"round": "2026-3", "type": "59", "tier": "신혼부부", "dep": 23120, "rent": 90.4, "ex": 59.99, "co": 21.13},
   mapogrand: {"round": "2024-2", "type": "39", "tier": "신혼부부", "dep": 17560, "rent": 67.0},
 };
 
 export const LOCS = {
+  // SH 2026년 3차 공고 주소 (좌표는 data.js 에 OpenStreetMap 값)
+  mapoclassy: {"addr": "서울 마포구 신촌로28길 50"},
+  hobanmokdong: {"addr": "서울 양천구 중앙로29길 11"},
+  parkshine: {"addr": "서울 양천구 목동남로4길 100"},
+  paragon: {"addr": "서울 양천구 오목로 55"},
+  polaris: {"addr": "서울 강북구 삼양로58길 29"},
+  hscheonggye: {"addr": "서울 동대문구 천호대로55길 11"},
+  cheonggyecf: {"addr": "서울 동대문구 무학로 91"},
+  goldenhills: {"addr": "서울 성북구 서경로 60"},
+  sagajeong: {"addr": "서울 중랑구 사가정로72길 26"},
+  seoulforestriver: {"addr": "서울 성동구 금호로 40"},
+  godeokxi: {"addr": "서울 강동구 상일로 55"},
+  bangbaeart: {"addr": "서울 서초구 명달로9길 57"},
+  lacles: {"addr": "서울 서초구 서초중앙로 206"},
   hongje: {"addr": "서울 서대문구 홍제동 474", "lat": 37.58985, "lng": 126.94791},
   yeonhui: {"addr": "서울 서대문구 연희동 747", "lat": 37.57572, "lng": 126.9286},
   hyochang: {"addr": "서울 용산구 백범로 313", "lat": 37.5393, "lng": 126.96295},
@@ -69,6 +97,22 @@ export const LOCS = {
 };
 
 export const PLANS = {
+  // LH 2026.12.22 서울 동부 예비자 공고 첨부 팸플릿
+  gongneung: {"type": "36A", "ex": 36.48, "co": 20.6169, "rooms": {"beds": 1, "baths": 1, "layout": "거실(침실 겸용)·주방/식당, 침실 1, 욕실 1"}, "src": {"label": "LH 팸플릿 · 서울공릉 행복주택 (2026.12.22 공고 첨부) · 36B는 36A의 역방향", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021142&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 15}},
+  yangwon2: {"type": "46A", "ex": 46.89, "co": 19.9467, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "LH 팸플릿 · 서울양원 S2BL 행복주택 (2026.12.22 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021143&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026", "page": 8}},
+  // SH 2026년 3차 공고 신혼부부 단지 (팸플릿 쪽수는 PDF 쪽 기준, 한 쪽에 두 면이 들어 있음)
+  hscheonggye: {"type": "48", "ex": 48.98, "co": 25.0, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2018년 제1차 행복주택 신규 공급 단지 (힐스테이트청계)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20180330023707004.pdf", "page": 8}},
+  mapoclassy: {"type": "43A", "ex": 43.27, "co": 16.04, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2022년 1차 행복주택 신규 공급 단지 · 같은 43형 중 43A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20220617022757809.pdf", "page": 17}},
+  hobanmokdong: {"type": "39", "ex": 39.94, "co": 24.0, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 호반써밋목동(신정2-2)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20210917113922827.pdf", "page": 6}},
+  paragon: {"type": "59A", "ex": 59.71, "co": 19.94, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2022년 2차 행복주택 신규 공급 단지 · 같은 59형 중 59A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20221227030743069.pdf", "page": 24}},
+  polaris: {"type": "38A", "ex": 38.92, "co": 13.24, "rooms": {"beds": 1, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2024년 1차 행복주택 신규 공급 단지 · 같은 38형 중 38A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20240801110120563.pdf", "page": 19}},
+  cheonggyecf: {"type": "46", "ex": 46.92, "co": 20.96, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 e편한세상청계센트럴포레(용두5)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20210428094930473.pdf", "page": 6}},
+  seoulforestriver: {"type": "38", "ex": 38.2, "co": 18.62, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 서울리츠 행복주택 힐스테이트서울숲리버(금호20)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20230428114141132.pdf", "page": 7}},
+  godeokxi: {"type": "48A", "ex": 48.68, "co": 18.8, "rooms": {"beds": 2, "baths": 1}, "src": {"label": "SH 전자팸플릿 · 2020년 2차 행복주택 신규 공급 단지 · 같은 48형 중 48A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20201223125954166.pdf", "page": 15}},
+  lacles: {"type": "59A", "ex": 59.99, "co": 21.13, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2020년 2차 행복주택 신규 공급 단지 · 같은 59형 중 59A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20201223125954166.pdf", "page": 18}},
+  goldenhills: {"type": "59A", "ex": 59.93, "co": 22.11, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2019년 1차 행복주택 서울시 재건축 매입형 · 같은 59형 중 59A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20190328013308248.pdf", "page": 6}},
+  sagajeong: {"type": "59C", "ex": 59.98, "co": 20.73, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2019년 1차 행복주택 서울시 재건축 매입형 · 같은 59형 중 59C 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20190328013308248.pdf", "page": 63}},
+  bangbaeart: {"type": "59A", "ex": 59.98, "co": 20.77, "rooms": {"beds": 3, "baths": 2}, "src": {"label": "SH 전자팸플릿 · 2019년 1차 행복주택 서울시 재건축 매입형 · 같은 59형 중 59A 평면 (공급 호실의 세부 형은 공고문 확인)", "url": "https://www.i-sh.co.kr/app/upload/bbs/JI1901/20190328013308248.pdf", "page": 50}},
   samsong10: {"type": "36A", "ex": 36.95, "co": 18.34, "rooms": {"beds": 1, "baths": 1, "layout": "주방·거실, 침실 1, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양삼송10 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 11}},
   samsong11: {"type": "36A", "ex": 36.7, "co": 20.93, "rooms": {"beds": 1, "baths": 1, "layout": "주방·식당, 침실 1 + 거실 겸 침실, 욕실 1"}, "src": {"label": "LH 팸플릿 · 고양삼송11 행복주택 (2026.4 고양시 행복주택 예비자 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026", "page": 18}},
   daebang: {"type": "55AH", "ex": 55.99, "co": 25.042, "rooms": {"beds": 2, "baths": 2, "layout": "거실, 주방·식당, 침실 2 + 알파룸, 드레스룸, 욕실 2"}, "src": {"label": "LH 팸플릿 · 서울대방 신혼희망타운 행복주택 (2026.6.29 공고 첨부)", "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020297&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026", "page": 12}},
@@ -114,7 +158,7 @@ export const PLANS = {
 
 // SH 행복주택 모집공고 원문 (공고 게시판 글 번호). PRICES 의 round 로 찾는다
 export const ROUND_URL = {
-  '2024-2': 282652, '2025-3': 298109, '2026-1': 304864, '2026-2': 309337,
+  '2024-2': 282652, '2025-3': 298109, '2026-1': 304864, '2026-2': 309337, '2026-3': 315316,
 };
 export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=${seq}`;
 
@@ -125,6 +169,9 @@ export const shNoticeUrl = seq => `https://www.i-sh.co.kr/app/lay2/program/S48T1
 //  ext   : 확장형(일부 발코니를 이미 방으로 넓혀 전용에 붙인 집) — 남은 발코니만 셈
 export const SVC_SRC = 'LH 단지 팸플릿 발코니면적 표 · SH 팸플릿 평면도 치수로 계산';
 export const SVC = {
+  gongneung: [10.34, 'lh'], yangwon2: [24.91, 'lh'],
+  // SH 2026년 3차 신혼부부 단지 (팸플릿 평면도 치수로 계산)
+  hscheonggye: [13.9, 'calc'], mapoclassy: [9.3, 'calc'], hobanmokdong: [8.8, 'calc'], paragon: [9.7, 'calc', 1], polaris: [7.4, 'calc'], cheonggyecf: [4.8, 'calc'], seoulforestriver: [6.3, 'calc'], godeokxi: [4.5, 'calc', 1], lacles: [7.0, 'calc', 1], goldenhills: [7.9, 'calc'], sagajeong: [8.4, 'calc', 1], bangbaeart: [6.2, 'calc', 1],
   daebang: [29.40, 'lh'], cr_a4: [26.91, 'lh'],
   samsong10: [9.90, 'lh'], samsong11: [7.20, 'lh'], jichuk3: [7.25, 'lh'], jichuk4: [7.34, 'lh'], haengsin12: [7.13, 'lh'], hyangdong4: [7.17, 'lh'],
   hongje: [12.4, 'calc', 1], yeonhui: [9.7, 'calc', 1], eungam: [7.1, 'calc', 1], hyochang: [7.4, 'calc'], changjeon: [8.2, 'calc'],

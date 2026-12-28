@@ -13,7 +13,7 @@ export function TextScale() {
   const pick = v => { set(v); ls.set('ui', { ...ls.get('ui', {}), scale: v }); applyScale(v); };
   return <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span className="text-[13px] text-slate-600">글자</span>
     <div className="flex rounded-full bg-white p-0.5 ring-1 ring-slate-200">{TEXT_SCALES.map(([v, t]) =>
-      <button key={v} type="button" onClick={() => pick(v)} aria-pressed={k === v} className={cx('rounded-full px-2.5 py-1 text-[12.5px] font-semibold', k === v ? 'bg-brand-600 text-white' : 'text-slate-600')}>{t}</button>)}</div></div>;
+      <button key={v} type="button" onClick={() => pick(v)} aria-pressed={k === v} className={cx('rounded-full px-2.5 py-1 text-[13px] font-semibold', k === v ? 'bg-brand-600 text-white' : 'text-slate-600')}>{t}</button>)}</div></div>;
 }
 
 // 화면 밝기: 자동(기기 설정) · 밝게 · 어둡게 (localStorage 'cy_ui'.theme). 첫 그림은 index.html 맨 앞 스크립트가 맞춘다
@@ -29,5 +29,5 @@ export function ThemePick() {
   const pick = v => { set(v); ls.set('ui', { ...ls.get('ui', {}), theme: v }); applyTheme(v); };
   return <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span className="text-[13px] text-slate-600">화면</span>
     <div className="flex rounded-full bg-white p-0.5 ring-1 ring-slate-200">{[['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(([v, x]) =>
-      <button key={v} type="button" onClick={() => pick(v)} aria-pressed={t === v} className={cx('rounded-full px-2.5 py-1 text-[12.5px] font-semibold', t === v ? 'bg-brand-600 text-white' : 'text-slate-600')}>{x}</button>)}</div></div>;
+      <button key={v} type="button" onClick={() => pick(v)} aria-pressed={t === v} className={cx('rounded-full px-2.5 py-1 text-[13px] font-semibold', t === v ? 'bg-brand-600 text-white' : 'text-slate-600')}>{x}</button>)}</div></div>;
 }

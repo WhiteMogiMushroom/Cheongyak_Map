@@ -10,7 +10,7 @@ export function PlanThumb({ c, mini }) {
   if (c.planImg) return <img src={c.planImg} alt={`${c.name} ${c.size}㎡ 평면도`} loading="lazy" referrerPolicy="no-referrer" className="plan-img h-full w-full object-contain" />;
   return (
     <div className="grid h-full w-full place-items-center rounded-md bg-slate-50 text-center text-slate-500">
-      <span className={mini ? 'text-[11px] font-bold leading-tight' : 'text-[13px] font-bold'}>도면<br />확인 전</span>
+      <span className={mini ? 'text-[12px] font-bold leading-tight' : 'text-[13px] font-bold'}>도면<br />확인 전</span>
     </div>);
 }
 // 카카오맵: 단지 위치에 핀을 꽂은 지도로 열기 (로드뷰는 지도 화면에서 직접 켬)
@@ -24,7 +24,7 @@ function LocTile({ c }) {
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) tiles.push([tx + dx, ty + dy]);
   return (
     <a href={kakaoMapUrl(c)} target="_blank" rel="noopener" className="relative block h-full overflow-hidden rounded-xl bg-slate-100" aria-label="카카오맵에서 위치 보기 (로드뷰는 지도에서 켜기)">
-      {tiles.map(([x, y]) => <img key={`${x}-${y}`} src={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} alt="" loading="lazy" draggable="false"
+      {tiles.map(([x, y]) => <img key={`${x}-${y}`} src={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} alt="" width="256" height="256" loading="lazy" draggable="false"
         className="osm-tile absolute max-w-none" style={{ width: 256, height: 256, left: `calc(50% + ${Math.round((x - fx) * 256)}px)`, top: `calc(50% + ${Math.round((y - fy) * 256)}px)` }} />)}
       <span className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600 ring-4 ring-white" />
       <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-[12px] font-bold">위치 · 지도 <Ico n="external" /></span>
@@ -67,7 +67,7 @@ export function PlanViewer({ c, onClose, onInfo, infoLabel = '출처·정보' })
       <div className="flex items-center gap-2 border-t border-slate-200 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <button className={btn} onClick={() => zoomTo(z / 1.5)} disabled={z <= 1} aria-label="축소">−</button>
         <button className={btn} onClick={() => zoomTo(z * 1.5)} disabled={z >= 4} aria-label="확대">+</button>
-        <span className="min-w-0 flex-1 text-[12.5px] leading-tight text-slate-600">{z > 1 ? `${Math.round(z * 100)}% · 끌어서 이동` : '두 번 탭하거나 두 손가락으로 확대'}</span>
+        <span className="min-w-0 flex-1 text-[13px] leading-tight text-slate-600">{z > 1 ? `${Math.round(z * 100)}% · 끌어서 이동` : '두 번 탭하거나 두 손가락으로 확대'}</span>
         {onInfo && <button onClick={onInfo} className="rounded-xl bg-white px-3 py-2 text-[14px] font-bold ring-1 ring-slate-200">{infoLabel}</button>}
       </div>
     </div>, document.body);
@@ -91,7 +91,7 @@ export function PhotoRow({ c }) {
           ? <button onClick={() => { setOpen(false); setBig(true); }} className="block w-full rounded-2xl bg-white p-2 ring-1 ring-slate-200" aria-label="평면도 화면 가득 보기"><img src={c.planImg} alt={`${c.name} ${c.size}㎡ 평면도`} referrerPolicy="no-referrer" className="plan-img mx-auto max-h-[60vh] w-full object-contain" /></button>
           : <div className="rounded-2xl bg-slate-50 p-4 text-[14px] leading-relaxed text-slate-600">이 주택형의 실제 평면도 이미지를 아직 못 찾았어요. 아래 출처에서 확인할 수 있어요. 예상으로 그린 그림은 넣지 않았어요.</div>}
         <p className="mt-3 text-[15px] font-bold">{rm.text}</p>
-        {has && <p className="mt-1 text-[13.5px] text-slate-600">공급 {ar.sup}㎡ (전용 + 주거공용). 그림을 누르면 화면 가득 크게 볼 수 있어요. 동·호에 따라 좌우 반전될 수 있어요.</p>}
+        {has && <p className="mt-1 text-[14px] text-slate-600">공급 {ar.sup}㎡ (전용 + 주거공용). 그림을 누르면 화면 가득 크게 볼 수 있어요. 동·호에 따라 좌우 반전될 수 있어요.</p>}
         {c.plans?.length > 0 && <div className="mt-3 space-y-1.5">
           {c.plans.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[14px] font-bold ring-1 ring-slate-200"><span className="min-w-0 flex-1 truncate">{p.label}</span><Ico n="external" /></a>)}
         </div>}

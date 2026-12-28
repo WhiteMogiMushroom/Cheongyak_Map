@@ -12,9 +12,9 @@ export function NowHomeCard() {
   const F = ({ k, label, hint }) => (
     <label className="block"><span className="text-[13px] font-semibold text-slate-600">{label}</span>
       <div className="mt-1 flex items-center rounded-xl bg-slate-50 px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-brand-500">
-        <input type="number" inputMode="decimal" min={0} step={0.5} defaultValue={cur[k] || ''} key={cur[k] || 0} placeholder="0" onBlur={e => set(k, e.target.value)} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] font-semibold focus:outline-none" />
+        <input autoComplete="off" type="number" inputMode="decimal" min={0} step={0.5} defaultValue={cur[k] || ''} key={cur[k] || 0} placeholder="0" onBlur={e => set(k, e.target.value)} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] font-semibold focus:outline-none" />
         <span className="text-[13px] text-slate-500">만</span></div>
-      {hint && <span className="mt-0.5 block text-[11.5px] text-slate-500">{hint}</span>}</label>);
+      {hint && <span className="mt-0.5 block text-[12px] text-slate-500">{hint}</span>}</label>);
   return (
     <Card className="mt-3">
       <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-bold">지금 사는 집</h2>{tot != null && <span className="text-[14px]">매달 <b className="text-brand-700">{fmt1(tot)}만</b></span>}</div>

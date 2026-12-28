@@ -6,12 +6,15 @@ export const QUICK_FILTERS = [
   { id: 'commute', v: 45, on: true, unit: '분', step: 5, label: v => `직장 ${v}분 이내`, hint: '★ 기준 직장까지 대중교통' },
   { id: 'movein', v: '2027-12', on: true, unit: '', step: null, label: v => `입주 ${v.replace('-', '.')} 이전`, hint: '입주 예정 연월 (YYYY-MM)' },
   { id: 'live', v: null, on: true, label: () => '공고 확정만', hint: '실제 공고 값이 반영된 단지만' },
+  { id: 'noest', v: null, on: false, label: () => '추정 없는 단지만', hint: '임대조건·면적·관리비·접수일·출퇴근이 모두 확인값인 단지' },
   { id: 'area', v: 40, on: false, unit: '㎡', step: 1, label: v => `전용 ${v}㎡ 이상`, hint: '전용면적' },
   { id: 'comp', v: 50, on: false, unit: ':1', step: 10, label: v => `경쟁률 ${v}:1 이하`, hint: '최근 신혼 경쟁률 (자료 있는 단지만)' },
   { id: 'park', v: 1, on: false, unit: '대', step: 0.1, label: v => `주차 세대당 ${v}대 이상`, hint: 'K-apt 주차대수 ÷ 세대수' },
 ];
-// 금리 빠른 선택 (연 %): 버팀목 신혼 구간 ~ 시중은행 전세대출
-export const RATE_PRESETS = [[1.5, '버팀목 낮은 구간'], [2.5, '버팀목 보통'], [3.3, '버팀목 상단'], [4.5, '시중은행']];
+// 금리 빠른 선택 (연 %): 신혼부부전용 버팀목 기본금리 구간(소득·보증금별) ~ 시중은행 전세대출
+// 기본금리 1.9~3.3% (자녀 우대 0.3~0.7%p 별도). 기금 포털(nhuf.molit.go.kr) 원문은 이 환경에서 열 수 없어 2차 정리 자료 기준 → 신청 전 포털에서 확인
+export const RATE_PRESETS = [[1.9, '신혼 버팀목 최저 구간'], [2.6, '신혼 버팀목 중간'], [3.3, '신혼 버팀목 상단'], [4.5, '시중은행']];
+export const RATE_SRC = ['신혼부부전용 버팀목 기본금리 연 1.9~3.3% (2026.10.5 확인, 집토스 정리) · 신청 전 주택도시기금 포털에서 확인', 'https://report.ziptoss.com/guide/129', '2026-10-05'];
 // 접수 모드: 접수일 기준 며칠 전부터 홈에 띄울지
 export const APPLY_MODE_DAYS = 7;
 // 청약 사이트

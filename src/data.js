@@ -35,6 +35,12 @@ const STATIONS = {
   '대림': [37.4930, 126.8949], '창릉(예정)': [37.6345, 126.8890],
   '문래': [37.5179, 126.8947], '수색': [37.5807, 126.8955], '신정': [37.5249, 126.8561], '왕십리': [37.5612, 127.0371], '대방': [37.5133, 126.9264], '서울대입구': [37.4812, 126.9527], '영등포': [37.5156, 126.9073],
   '개봉': [37.4946, 126.8580], '지축': [37.6480, 126.9139], 'DMC': [37.5772, 126.8997], '서대문': [37.5658, 126.9666], '신풍': [37.5000, 126.9090], '흑석': [37.5088, 126.9637],
+  // SH 2026 3차 신혼부부 공급 단지 근처 역 (OpenStreetMap)
+  '상일동': [37.5566, 127.1655], '미아': [37.6262, 127.0262], '답십리': [37.5672, 127.0525], '신설동': [37.5745, 127.0254], '방배': [37.4817, 126.9971],
+  '교대': [37.4934, 127.0141], '금호': [37.5482, 127.0157], '길음': [37.6034, 127.0251], '양천구청': [37.5125, 126.8659], '신정네거리': [37.5205, 126.8527], '사가정': [37.5807, 127.0881],
+  // 환승역 (경로 그림용)
+  '서울': [37.5547, 126.9707], '종로3가': [37.5714, 126.9915], '군자': [37.5571, 127.0794], '약수': [37.5543, 127.0107], '충무로': [37.5612, 126.9942], '사당': [37.4766, 126.9816],
+  '공릉': [37.6256, 127.0731], '태릉입구': [37.6177, 127.0756], '양원': [37.6066, 127.1079],
 };
 
 // 목적지 3곳
@@ -56,6 +62,11 @@ const SCHED = {
     basis: '1차 공고일: 2025.4.25 → 2026.5.28 (해마다 늦어지는 추세라 2027도 5월 말로 봄). 2026 1차 실제 간격: 공고 → 접수 18일, 접수 → 당첨 약 4.5개월(10.30), 당첨 → 계약 약 2주, 입주는 12월부터. 이 간격을 2027에 그대로 적용.',
     refs: [['2025 1차 공고 4.25 (SH)', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=287466'], ['2025 1차 당첨 8.29·계약 9.15 (고방)', 'https://gobang.kr/contents/6723'], ['2026 1차 공고 5.28 (주거나침반)', 'https://jugeo.co.kr/blog/2026-seoul-happy-housing-1st-application'], ['2026 1차 당첨 10.30·입주 12월 (정리글)', 'https://jab-guyver.co.kr/m/7193']],
   },
+  SH3: {
+    label: 'SH 2026년 3차 행복주택 (공고 확정)',
+    basis: '2026.12.23 공고문 일정: 인터넷 접수 2027.1.11~13 → 서류심사 대상자 발표 1.26 → 서류 제출 2.1~3 (등기우편) → 당첨 발표 5.28 → 계약 6.9~15 → 입주 2027년 7월 이후 예정 (재공급 단지, 하자점검 등으로 바뀔 수 있음)',
+    refs: [['SH 2026년 3차 행복주택 입주자 모집공고 (2026.12.23)', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316']],
+  },
   SH2: {
     label: 'SH 행복주택 정기모집 2차 주기',
     basis: '2차 공고일: 2024.12.27 → 2025.6.27 → 2026.8.28. 2026 2차 실제 간격: 접수 9.9~11 → 당첨 2027.1.29 → 계약 2.10~16 → 입주 3~4월. 2027 2차도 8월 말 공고로 보고 같은 간격 적용.',
@@ -70,6 +81,11 @@ const SCHED = {
     label: 'A-4 입주 후 예비자 순번',
     basis: 'A-4 입주 2028.1. 예비자는 계약 포기·퇴거로 빈 집이 생겨야 연락이 와서, 입주 후 2~5개월 뒤로 봄.',
     refs: [['A-4 공고·계약 일정 (주거나침반)', 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86']],
+  },
+  LH_SE: {
+    label: 'LH 서울 동부 행복주택 예비입주자 모집 (2026.12.22 공고)',
+    basis: '공고문 일정: 인터넷 접수 2027.1.4~6 → 서류제출 대상자 발표 1.12 → 서류 접수 1.18~22 → 당첨(예비 순번) 발표 2027.5.27 → 계약은 순번이 오면 개별 안내. 그래서 계약·입주 날짜는 발표 뒤 한두 달로 잡은 추정이에요',
+    refs: [['서울공릉·서울양원S1BL 행복주택 예비입주자 모집공고 (LH청약플러스)', 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021142&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026'], ['서울양원S2BL 신혼희망타운 행복주택 예비입주자 모집공고 (LH청약플러스)', 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021143&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026']],
   },
   LH_GY: {
     label: '고양시 행복주택 예비입주자 통합모집',
@@ -89,6 +105,11 @@ const SH1 = { notice: '2027-05-28', apply: '2027-06-15', contract: '2027-11-16',
 // 고양시 행복주택 예비자 통합모집: 2026.4.6 공고 → 4.21 접수 → 8.21 발표. 2027도 4월 초 공고로 봄
 const LHGY_URL = 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300019669&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026';
 const LHGY = { notice: '2027-04-06', apply: '2027-04-20', contract: '2027-11-15', movein: '2027-12-01', next: '고양시 행복주택 예비입주자 통합모집 (2027.4 공고 추정)', sched: 'LH_GY', priceUrl: LHGY_URL, kw: [['고양', '행복주택', '예비']] };
+// 2026 3차 (공고문 확정 일정). 입주는 "2027년 7월 이후 예정"이라 7월 1일로 둔다
+const SH3 = { notice: '2026-12-23', apply: '2027-01-11', applyEnd: '2027-01-13', applyHours: '인터넷 10:00 ~ 마감일 17:00',  winner: '2027-05-28', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], contract: '2027-06-09', movein: '2027-07-01', next: 'SH 2026년 3차 (2026.12.23 공고 · 접수 1.11~13)', sched: 'SH3', fixed: true, checked: '2026-12-28', nextRound: { ...SH1 } };
+// LH 서울 동부 행복주택 예비자 (2026.12.22 공고). 계약은 예비 순번이 오면 개별 안내라 계약·입주는 추정
+const LHSE = { notice: '2026-12-22', apply: '2027-01-04', applyEnd: '2027-01-06', applyHours: '인터넷 · 마감일 17:00까지 (공고문 확인)', winner: '2027-05-27', docsAnn: '2027-01-12', docsDue: ['2027-01-18', '2027-01-22'], contract: '2027-07-01', movein: '2027-08-01', next: 'LH 서울 동부 행복주택 예비자 (2026.12.22 공고 · 접수 1.4~6)', sched: 'LH_SE', fixed: true, checked: '2026-12-28',
+  nextRound: { notice: '2027-12-22', apply: '2028-01-04', contract: '2028-07-01', movein: '2028-08-01', next: 'LH 서울 동부 행복주택 예비자 다음 모집 (작년 같은 시기로 추정)', sched: 'ANY' } };
 const SH2 = { notice: '2027-08-27', apply: '2027-09-08', contract: '2028-02-10', movein: '2028-03-01', next: 'SH 2027년 2차 (8월 말 공고 추정)', sched: 'SH2' };
 
 const COMPLEXES = [
@@ -181,8 +202,8 @@ const COMPLEXES = [
       sindorim: [_B('지선', '지선버스(노선 확인)', '@', '가좌', 9), _S('K', '가좌', '홍대입구', 3, 1), _S('2', '홍대입구', '신도림', 11, 5)],
     } },
   { id: 'yeonhui', pan: '○', area: '서울 서대문', name: '연희파크푸르지오 (연희1)', sub: '연희동 747', type: 'SH 행복주택', sup: 'SH', size: 59,
-    st: '신촌', walk: 14, walkMode: '버스', lat: 37.5690, lng: 126.9300, dep: 17300, rent: 66, ...SH1, priceSrc: '가정',
-    assumed: { walk: true }, dev: '신촌 생활권', memo: 'SH 2024년 2차 공고: 신혼부부 59형 (전용 59.98㎡). 행복주택 35세대. 역까지 걸으면 20분 넘어 버스로 신촌역 (버스 시간 추정)',
+    st: '신촌', walk: 14, walkMode: '버스', lat: 37.5690, lng: 126.9300, dep: 17300, rent: 66, ...SH3, priceSrc: '가정',
+    assumed: { walk: true }, dev: '신촌 생활권', memo: 'SH 2026년 3차 공고: 신혼부부 59형 5호 (입주자 1 · 예비 4). 행복주택 35세대. 역까지 걸으면 20분 넘어 버스로 신촌역 (버스 시간 추정)',
     routes: {
       gongdeok: [_B('간선', '간선버스(노선 확인)', '@', '신촌', 10), _S('2', '신촌', '충정로', 4, 2), _S('5', '충정로', '공덕', 4, 2)],
       mapo: [_B('간선', '간선버스(노선 확인)', '@', '신촌', 10), _S('2', '신촌', '충정로', 4, 2), _S('5', '충정로', '마포', 6, 3)],
@@ -204,9 +225,9 @@ const COMPLEXES = [
       mapo: [_W(6, '홍제'), _B('간선', '간선버스(노선 확인)', '홍제', '공덕', 24), _S('5', '공덕', '마포', 2, 1)],
       sindorim: [_W(6, '홍제'), _B('간선', '간선버스(노선 확인)', '홍제', '신촌', 15), _S('2', '신촌', '신도림', 14, 7)],
     } },
-  { id: 'nokbeon', pan: '○', area: '서울 은평', name: '녹번역e편한세상캐슬', sub: '녹번동 · 은평로 220', type: 'SH 행복주택', sup: 'SH', size: 49,
-    st: '녹번', walk: 6, lat: 37.6030, lng: 126.9330, dep: 14086, rent: 50, ...SH1, priceSrc: '단지 범위',
-    assumed: { size: true }, dev: '은평 물량 많음 (2026 2차 229호)', memo: '단지 범위 보증금 2,828만~1억 4,086만 / 월 16~50만 → 가장 큰 평형 값',
+  { id: 'nokbeon', alias: ['녹번역이편한세상캐슬'], pan: '○', area: '서울 은평', name: '녹번역e편한세상캐슬', sub: '녹번동 · 은평로 220', type: 'SH 행복주택', sup: 'SH', size: 49,
+    st: '녹번', walk: 6, lat: 37.6030, lng: 126.9330, dep: 14086, rent: 50, ...SH3, priceSrc: '단지 범위',
+    assumed: { size: true }, dev: '은평 물량 많음 (2026 2차 229호)', memo: 'SH 2026년 3차 공고: 신혼부부 39형 9호, 모두 예비입주자 (지금 비어 있는 집은 없고 순번 대기)',
     routes: {
       gongdeok: [_W(6, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '공덕', 28, 14)],
       mapo: [_W(6, '녹번'), _S('3', '녹번', '불광', 2, 1), _S('6', '불광', '공덕', 28, 14), _S('5', '공덕', '마포', 2, 1)],
@@ -373,6 +394,130 @@ const COMPLEXES = [
       mapo: [_W(8, '왕십리'), _S('5', '왕십리', '마포', 22, 11)],
       sindorim: [_W(8, '왕십리'), _S('5', '왕십리', '영등포구청', 34, 16), _S('2', '영등포구청', '신도림', 4, 2)],
     } },
+  // SH 2026년 3차 행복주택 (2026.12.23 공고)에 신혼부부 물량이 있는 단지. 임대조건·주소·면적은 공고문 표 실제값
+  { id: 'mapoclassy', pan: '○', area: '서울 마포', name: '마포더클래시', sub: '아현동 · 신촌로28길 50', type: 'SH 행복주택', sup: 'SH', size: 43,
+    st: '아현', walk: 9, lat: 37.55623, lng: 126.95048, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '2호선 아현 · 공덕까지 환승 1번', memo: 'SH 2026년 3차 공고: 신혼부부 43형 22호 (입주자 6 · 예비 16). 3차 신혼부부 물량이 가장 많은 단지 중 하나. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(9, '아현'), _S('2', '아현', '충정로', 2, 1), _S('5', '충정로', '공덕', 4, 2)],
+      mapo: [_W(9, '아현'), _S('2', '아현', '충정로', 2, 1), _S('5', '충정로', '마포', 6, 3)],
+      sindorim: [_W(9, '아현'), _S('2', '아현', '신도림', 17, 8)],
+    } },
+  { id: 'hobanmokdong', pan: '○', area: '서울 양천', name: '호반써밋목동 (신정2-2)', sub: '신정동 · 중앙로29길 11', type: 'SH 행복주택', sup: 'SH', size: 39,
+    st: '신정네거리', walk: 7, lat: 37.51658, lng: 126.85292, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '2호선 신정지선', memo: 'SH 2026년 3차 공고: 신혼부부 39형 6호 (입주자 1 · 예비 5). 서울리츠2호 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(7, '신정네거리'), _S('2', '신정네거리', '신도림', 7, 3), _S('2', '신도림', '영등포구청', 4, 2), _S('5', '영등포구청', '공덕', 12, 6)],
+      mapo: [_W(7, '신정네거리'), _S('2', '신정네거리', '신도림', 7, 3), _S('2', '신도림', '영등포구청', 4, 2), _S('5', '영등포구청', '마포', 10, 5)],
+      sindorim: [_W(7, '신정네거리'), _S('2', '신정네거리', '신도림', 7, 3)],
+    } },
+  { id: 'parkshine', pan: '○', area: '서울 양천', name: '신정 파크샤인', sub: '신정동 · 목동남로4길 100', type: 'SH 행복주택', sup: 'SH', size: 41,
+    st: '양천구청', walk: 12, lat: 37.51042, lng: 126.86973, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '2호선 신정지선', memo: 'SH 2026년 3차 공고: 신혼부부 41형 13호 (입주자 4 · 예비 9). SH 자체 건설형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(12, '양천구청'), _S('2', '양천구청', '신도림', 5, 2), _S('2', '신도림', '영등포구청', 4, 2), _S('5', '영등포구청', '공덕', 12, 6)],
+      mapo: [_W(12, '양천구청'), _S('2', '양천구청', '신도림', 5, 2), _S('2', '신도림', '영등포구청', 4, 2), _S('5', '영등포구청', '마포', 10, 5)],
+      sindorim: [_W(12, '양천구청'), _S('2', '양천구청', '신도림', 5, 2)],
+    } },
+  { id: 'paragon', pan: '○', area: '서울 양천', name: '신목동 파라곤', sub: '신월동 · 오목로 55', type: 'SH 행복주택', sup: 'SH', size: 59,
+    st: '신정', walk: 13, lat: 37.52263, lng: 126.84325, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '5호선', memo: 'SH 2026년 3차 공고: 신혼부부 59형 3호 (입주자 1 · 예비 2). 재건축 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(13, '신정'), _S('5', '신정', '공덕', 20, 10)],
+      mapo: [_W(13, '신정'), _S('5', '신정', '마포', 18, 9)],
+      sindorim: [_W(13, '신정'), _S('5', '신정', '영등포구청', 8, 4), _S('2', '영등포구청', '신도림', 4, 2)],
+    } },
+  { id: 'polaris', pan: '○', area: '서울 강북', name: '북서울자이폴라리스 (미아3)', sub: '미아동 · 삼양로58길 29', type: 'SH 행복주택', sup: 'SH', size: 38,
+    st: '미아', walk: 10, lat: 37.62682, lng: 127.01879, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '4호선 · 우이신설선 삼양사거리역도 걸어서 10분', memo: 'SH 2026년 3차 공고: 신혼부부 38형 10호 (입주자 1 · 예비 9). 서울리츠2호 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(10, '미아'), _S('4', '미아', '삼각지', 27, 13), _S('6', '삼각지', '공덕', 4, 2)],
+      mapo: [_W(10, '미아'), _S('4', '미아', '삼각지', 27, 13), _S('6', '삼각지', '공덕', 4, 2), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(10, '미아'), _S('4', '미아', '서울', 22, 11), _S('1', '서울', '신도림', 16, 8)],
+    } },
+  { id: 'hscheonggye', pan: '○', area: '서울 동대문', name: '힐스테이트 청계', sub: '답십리동 · 천호대로55길 11', type: 'SH 행복주택', sup: 'SH', size: 48,
+    st: '답십리', walk: 7, lat: 37.57119, lng: 127.04874, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '5호선 한 번에 공덕', memo: 'SH 2026년 3차 공고: 신혼부부 48형 4호 (입주자 1 · 예비 3). 재건축 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(7, '답십리'), _S('5', '답십리', '공덕', 26, 13)],
+      mapo: [_W(7, '답십리'), _S('5', '답십리', '마포', 28, 14)],
+      sindorim: [_W(7, '답십리'), _S('5', '답십리', '영등포구청', 38, 19), _S('2', '영등포구청', '신도림', 4, 2)],
+    } },
+  { id: 'cheonggyecf', pan: '○', area: '서울 동대문', name: 'e편한세상 청계센트럴포레 (용두5)', sub: '용두동 · 무학로 91', type: 'SH 행복주택', sup: 'SH', size: 46,
+    st: '신설동', walk: 12, lat: 37.57241, lng: 127.03088, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '1·2호선', memo: 'SH 2026년 3차 공고: 신혼부부 46형 6호 (입주자 1 · 예비 5). 서울리츠2호 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(12, '신설동'), _S('1', '신설동', '종로3가', 8, 4), _S('5', '종로3가', '공덕', 10, 5)],
+      mapo: [_W(12, '신설동'), _S('1', '신설동', '종로3가', 8, 4), _S('5', '종로3가', '마포', 12, 6)],
+      sindorim: [_W(12, '신설동'), _S('1', '신설동', '신도림', 30, 14)],
+    } },
+  { id: 'goldenhills', pan: '○', area: '서울 성북', name: '롯데캐슬 골든힐스', sub: '길음동 · 서경로 60', type: 'SH 행복주택', sup: 'SH', size: 59,
+    st: '길음', walk: 21, lat: 37.60993, lng: 127.01546, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '4호선 (역까지 걸어서 21분)', memo: 'SH 2026년 3차 공고: 신혼부부 59형 4호, 모두 예비입주자. 길음뉴타운 11단지. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(21, '길음'), _S('4', '길음', '삼각지', 23, 11), _S('6', '삼각지', '공덕', 4, 2)],
+      mapo: [_W(21, '길음'), _S('4', '길음', '삼각지', 23, 11), _S('6', '삼각지', '공덕', 4, 2), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(21, '길음'), _S('4', '길음', '서울', 18, 9), _S('1', '서울', '신도림', 16, 8)],
+    } },
+  { id: 'sagajeong', pan: '○', area: '서울 중랑', name: '한양수자인 사가정파크', sub: '면목동 · 사가정로72길 26', type: 'SH 행복주택', sup: 'SH', size: 59,
+    st: '사가정', walk: 8, lat: 37.57937, lng: 127.09364, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '7호선', memo: 'SH 2026년 3차 공고: 신혼부부 59형 8호 (입주자 3 · 예비 5). 재건축 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(8, '사가정'), _S('7', '사가정', '군자', 6, 3), _S('5', '군자', '공덕', 30, 15)],
+      mapo: [_W(8, '사가정'), _S('7', '사가정', '군자', 6, 3), _S('5', '군자', '마포', 32, 16)],
+      sindorim: [_W(8, '사가정'), _S('7', '사가정', '군자', 6, 3), _S('5', '군자', '영등포구청', 42, 21), _S('2', '영등포구청', '신도림', 4, 2)],
+    } },
+  { id: 'seoulforestriver', pan: '○', area: '서울 성동', name: '힐스테이트 서울숲리버 (금호20)', sub: '금호동4가 · 금호로 40', type: 'SH 행복주택', sup: 'SH', size: 38,
+    st: '금호', walk: 13, lat: 37.54664, lng: 127.02554, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '3호선', memo: 'SH 2026년 3차 공고: 신혼부부 38형 18호 (입주자 3 · 예비 15). 서울리츠2호 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(13, '금호'), _S('3', '금호', '약수', 2, 1), _S('6', '약수', '공덕', 15, 7)],
+      mapo: [_W(13, '금호'), _S('3', '금호', '약수', 2, 1), _S('6', '약수', '공덕', 15, 7), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(13, '금호'), _S('3', '금호', '충무로', 6, 3), _S('4', '충무로', '서울', 6, 3), _S('1', '서울', '신도림', 16, 8)],
+    } },
+  { id: 'godeokxi', pan: '○', area: '서울 강동', name: '고덕자이', sub: '상일동 · 상일로 55', type: 'SH 행복주택', sup: 'SH', size: 48,
+    st: '상일동', walk: 12, lat: 37.55361, lng: 127.17203, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '5호선', memo: 'SH 2026년 3차 공고: 신혼부부 48형 6호 (입주자 2 · 예비 4). 재건축 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(12, '상일동'), _S('5', '상일동', '공덕', 48, 24)],
+      mapo: [_W(12, '상일동'), _S('5', '상일동', '마포', 50, 25)],
+      sindorim: [_W(12, '상일동'), _S('5', '상일동', '영등포구청', 60, 30), _S('2', '영등포구청', '신도림', 4, 2)],
+    } },
+  { id: 'bangbaeart', pan: '○', area: '서울 서초', name: '방배아트자이', sub: '방배동 · 명달로9길 57', type: 'SH 행복주택', sup: 'SH', size: 59,
+    st: '방배', walk: 8, lat: 37.47934, lng: 127.00249, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '2호선', memo: 'SH 2026년 3차 공고: 신혼부부 59형 2호, 모두 예비입주자. 재건축 매입형. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(8, '방배'), _S('2', '방배', '사당', 2, 1), _S('4', '사당', '삼각지', 12, 5), _S('6', '삼각지', '공덕', 4, 2)],
+      mapo: [_W(8, '방배'), _S('2', '방배', '사당', 2, 1), _S('4', '사당', '삼각지', 12, 5), _S('6', '삼각지', '공덕', 4, 2), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(8, '방배'), _S('2', '방배', '신도림', 19, 9)],
+    } },
+  { id: 'lacles', pan: '○', area: '서울 서초', name: '디에이치 반포 라클라스', sub: '반포동 · 서초중앙로 206', type: 'SH 행복주택', sup: 'SH', size: 59,
+    st: '교대', walk: 13, lat: 37.5002, lng: 127.0131, dep: 1, rent: 1, ...SH3, priceSrc: 'SH 2026년 3차 공고',
+    dev: '2·3호선', memo: 'SH 2026년 3차 공고: 신혼부부 59형 24호 (입주자 8 · 예비 16). 재건축 매입형 · 임대료 높음. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(13, '교대'), _S('2', '교대', '사당', 6, 3), _S('4', '사당', '삼각지', 12, 5), _S('6', '삼각지', '공덕', 4, 2)],
+      mapo: [_W(13, '교대'), _S('2', '교대', '사당', 6, 3), _S('4', '사당', '삼각지', 12, 5), _S('6', '삼각지', '공덕', 4, 2), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(13, '교대'), _S('2', '교대', '신도림', 23, 11)],
+    } },
+  // LH 서울 동부 행복주택 예비입주자 (2026.12.22 공고, 1.6 마감). 신혼부부 물량만. 임대조건·면적은 공고문 표 실제값
+  { id: 'gongneung', pan: '○', area: '서울 노원', name: '서울공릉 행복주택', sub: '공릉동 · 공릉로51길 20', type: 'LH 행복주택 예비자', sup: 'LH', size: 36, exArea: 36.48, supply: 57.1, planType: '36A,B',
+    st: '공릉', walk: 8, lat: 37.62876, lng: 127.07597, dep: 8400, rent: 33.6, ...LHSE, priceSrc: 'LH 2026.12.22 공고 · 36A,B형 신혼부부', priceUrl: 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021142&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026', kw: [['서울공릉', '행복주택']],
+    assumed: { sched: true }, offer: { n: 12, now: 0, wait: 12, title: 'LH 2026.12.22 공고' },
+    dev: '7호선 공릉역 · 2020.12 입주 100세대', memo: '2026.12.22 공고: 신혼부부 36A,B형 예비입주자 12명 (40A,B형 5명은 보증금 9,200만 / 월 36.8만). 보증금 8,400만(계약금 5%) / 월 33.6만. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(8, '공릉'), _S('7', '공릉', '태릉입구', 2, 1), _S('6', '태릉입구', '공덕', 42, 21)],
+      mapo: [_W(8, '공릉'), _S('7', '공릉', '태릉입구', 2, 1), _S('6', '태릉입구', '공덕', 42, 21), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(8, '공릉'), _S('7', '공릉', '대림', 56, 28), _S('2', '대림', '신도림', 2, 1)],
+    } },
+  { id: 'yangwon2', pan: '○', area: '서울 중랑', name: '서울양원 S2BL 행복주택 (중랑숲 시티프라디움)', sub: '망우동 · 양원역로10길 47', type: 'LH 행복주택 예비자', sup: 'LH', size: 46, exArea: 46.89, supply: 66.84, planType: '46A',
+    st: '양원', walk: 7, lat: 37.60716, lng: 127.10965, dep: 12409, rent: 46.5, ...LHSE, priceSrc: 'LH 2026.12.22 공고 · 46A형 신혼부부·한부모', priceUrl: 'https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021143&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026', kw: [['서울양원', 'S2BL']],
+    assumed: { sched: true }, offer: { n: 6, now: 0, wait: 6, title: 'LH 2026.12.22 공고' },
+    dev: '경의중앙선 양원역 · 신혼희망타운 2022.1 입주', memo: '2026.12.22 공고: 신혼부부·한부모 46A형 예비입주자 6명 (주거약자형 46AHS·55A는 따로). 보증금 1억 2,409만(계약금 5%) / 월 46.5만. 역까지 걷는 시간은 OpenStreetMap 길찾기 기준. 지하철은 정거장당 약 2분으로 잡은 시간',
+    routes: {
+      gongdeok: [_W(7, '양원'), _S('K', '양원', '공덕', 34, 14)],
+      mapo: [_W(7, '양원'), _S('K', '양원', '공덕', 34, 14), _S('5', '공덕', '마포', 2, 1)],
+      sindorim: [_W(7, '양원'), _S('K', '양원', '용산', 29, 12), _S('1', '용산', '신도림', 12, 5)],
+    } },
   // 공공임대
   { id: 'youthsafe', pan: '◎', area: '서울 (역세권)', name: '청년안심주택 (공공임대분)', sub: '단지 미정 · 역세권', type: 'SH·서울시 공공임대', sup: 'SH', depAsm: true, kind: '공공임대', size: 36,
     st: null, walk: 5, gd: 30, md: 30, sd: 30, dep: 12000, rent: 40, apply: '2027-03-15', contract: '2027-10-01', movein: '2027-12-01',
@@ -488,6 +633,7 @@ const CRITERIA = [
 ];
 
 const SOURCES = [
+  { t: 'SH 2026년 3차 행복주택 입주자 모집공고 (2026.12.23): 신혼부부 15개 단지 임대조건·주소·일정·소득기준', u: 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316' },
   { t: 'SH 2026년 2차 행복주택 평형별 평균 (39㎡ 1억1,800만/45만, 49㎡ 1억3,800만/53만, 59㎡ 1억7,300만/66만)', u: 'https://supple.kr/news/cmtcjqqos000bja68vcqpsu6j' },
   { t: 'SH 2026년 2차 신규: 두산위브더프레스티지 40㎡ 1억960만/42.1만', u: 'https://30miju.com/sh-happy-housing-2026-second-notice/' },
   { t: '고양창릉 A-4 행복주택 공고(2026.6.16): 보증금 1억 5,240만 = 계약금 5% + 잔금, 계약 2026.11', u: 'https://jugeo.co.kr/announcements/a308668b-8550-4f10-9032-357442eddc86' },
@@ -539,10 +685,20 @@ for (const c of COMPLEXES) {
 // K-apt에 없는 단지(미준공·소규모·공고 전)는 있는 단지들의 중간값으로 추정
 const FEE_VALS = Object.values(FEES).map(f => f.common + f.indiv).sort((a, b) => a - b);
 export const FEE_MED = FEE_VALS[Math.floor(FEE_VALS.length / 2)];
+// 추정할 때는 가까운 단지부터: 같은 구(area) 2곳 이상 → 같은 시(서울·고양) → 전체 중간값
+const med = xs => { const v = [...xs].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+const feeOf = id => { const f = FEES[id]; return f ? f.common + f.indiv : null; };
+function feeGuess(c) {
+  const near = k => COMPLEXES.filter(o => o.id !== c.id && FEES[o.id] && k(o)).map(o => feeOf(o.id));
+  const gu = near(o => o.area === c.area), city = near(o => o.area.split(' ')[0] === c.area.split(' ')[0]);
+  if (gu.length >= 2) return { per: med(gu), basis: `같은 ${c.area.replace(/^\S+ /, '')} 단지 ${gu.length}곳 중간값` };
+  if (city.length >= 3) return { per: med(city), basis: `${c.area.split(' ')[0]} 단지 ${city.length}곳 중간값` };
+  return { per: FEE_MED, basis: `후보 단지 전체 ${FEE_VALS.length}곳 중간값` };
+}
 for (const c of COMPLEXES) {
   const f = FEES[c.id], area = c.exArea || c.size;
-  const per = f ? f.common + f.indiv : FEE_MED;
-  c.fee = f ? { ...f, per } : { per, asm: true };
+  const g = f ? null : feeGuess(c), per = f ? f.common + f.indiv : g.per;
+  c.fee = f ? { ...f, per } : { per, asm: true, basis: g.basis };
   c.mgmt = Math.round(per * area / 1000) / 10;   // 만원, 소수 첫째 자리
   c.mgmtAsm = !f || !!c.assumed?.size;
 }
@@ -557,4 +713,26 @@ for (const c of COMPLEXES) {
   if (line === '2') c.routes.mullae = a === '대림' ? [...head, _S('2', a, '문래', m + 2, n + 1)] : [...head, _S('2', a, '문래', Math.max(2, m - 2), n - 1)];
   if (line === '1') c.routes.yeongdeungpo = ['개봉', '구일', '구로'].includes(a) ? [...head, _S('1', a, '영등포', m + 2, n + 1)] : [...head, _S('1', a, '영등포', Math.max(2, m - 2), n - 1)];
 }
+// 접수가 끝난 회차는 다음 예상 회차로 넘긴다 (지난 회차 일정은 pastRound 에 남겨 신청한 사람의 결과 일정에 쓴다)
+// now: 'YYYY-MM-DD'. 넘긴 단지 수를 돌려준다
+const ROUND_KEYS = ['notice', 'apply', 'applyEnd', 'applyHours', 'docsAnn', 'docsDue', 'winner', 'contract', 'movein', 'next', 'sched', 'fixed', 'offer', 'schedFrom'];
+const plusYear = d => d && `${+d.slice(0, 4) + 1}${d.slice(4)}`;
+export function rollOver(c, now) {
+  if ((c.applyEnd || c.apply) >= now) return false;
+  // 원래 추정이던 일정(정기 회차 주기)은 1년 뒤 같은 시기로 미룬다
+  if (!c.nextRound && !c.mine && !c.fixed && !c.liveFrom && !c.schedFrom && ['SH1', 'SH2', 'LH_GY', 'ANY'].includes(c.sched)) {
+    let n = 0;
+    while ((c.applyEnd || c.apply) < now && n++ < 5) for (const k of ['notice', 'apply', 'applyEnd', 'contract', 'movein']) if (c[k]) c[k] = plusYear(c[k]);
+    c.next = `${String(c.next || '').replace(/ \(작년 같은 시기로 추정\)$/, '').replace(/(\d{4})년/, (m, y) => `${+y + n}년`).replace(/ \((\d+)월 말 공고 추정\)/, '')} (작년 같은 시기로 추정)`; c.shifted = (c.shifted || 0) + n; c.assumed = { ...c.assumed, sched: true };
+    return true;
+  }
+  if (!c.nextRound) return false;
+  c.pastRound = Object.fromEntries(ROUND_KEYS.filter(k => c[k] != null).map(k => [k, c[k]]));
+  for (const k of ROUND_KEYS) delete c[k];
+  Object.assign(c, c.nextRound);
+  delete c.nextRound;
+  c.assumed = { ...c.assumed, sched: true };
+  return true;
+}
+export const rollAll = (now, list = COMPLEXES) => list.filter(c => { let n = 0; while (n < 3 && rollOver(c, now)) n++; return n > 0; }).length;
 export { LINES, BUS, STATIONS, DESTS, COMPLEXES, CRITERIA, SOURCES, SCHED };

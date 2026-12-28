@@ -334,3 +334,66 @@ test('단지 직접 추가: 빈칸 검사 · 같은 모양 · 다시 넣어도 �
   syncMine(list, []);
   assert.deepEqual(list, [{ id: 'a' }]);
 });
+
+test('최근 바뀐 값: 전후 비교와 처음 본 날', async () => {
+  const { snap, diffSnap, stampChanges, chgText } = await import('../src/changes.js');
+  const a = snap([{ id: 'x', apply: '2027-06-15', contract: '2027-11-16', dep: 8000, rent: 30, size: 44, assumed: { price: true } }, { id: 'u', mine: true, apply: '2027-01-01' }]);
+  assert.deepEqual(Object.keys(a), ['x']);
+  const b = { x: { ...a.x, apply: '2027-06-10', dep: 8200, asm: false } };
+  const d = diffSnap(a, b);
+  assert.deepEqual(d.map(x => x.k), ['apply', 'dep', 'asm']);
+  assert.equal(chgText(d[1]), '보증금 8,000만 → 8,200만');
+  const s1 = stampChanges(d, {}, '2026-12-20');
+  const s2 = stampChanges(d.slice(0, 1), s1.store, '2026-12-24');
+  assert.equal(s2.list[0].at, '2026-12-20');
+  assert.equal(Object.keys(s2.store).length, 1);
+  assert.equal(chgText(d[2]), '금액이 공고로 확정됐어요');
+});
+
+test('검색 최근 기록: 앞에 넣고 중복 없이 5개', async () => {
+  const { pushRecent } = await import('../src/todof.js');
+  assert.deepEqual(pushRecent([], ' 녹번 '), ['녹번']);
+  assert.deepEqual(pushRecent(['a1', '녹번'], '녹번'), ['녹번', 'a1']);
+  assert.deepEqual(pushRecent(['a1'], 'x'), ['a1']);
+  assert.equal(pushRecent(['1a', '2a', '3a', '4a', '5a'], '6a').length, 5);
+});
+test('추정값 목록: 확인값만 있으면 비고, 공고 확정이면 접수일은 빠짐', async () => {
+  const { estList } = await import('../src/calc.js');
+  const base = { assumed: {}, depAsm: false, mgmtAsm: false };
+  assert.deepEqual(estList({ ...base, schedFrom: {} }, { mainSrc: 'manual' }), []);
+  assert.deepEqual(estList({ ...base, assumed: { price: true }, mgmtAsm: true }, { mainSrc: 'est' }), ['임대조건', '관리비', '접수일', '출퇴근']);
+});
+test('1지망 고르기: 자격·자금 → 바로 입주할 호수 → 위치 기준 순', async () => {
+  const { rankFirst } = await import('../src/firstpick.js');
+  const { PROFILE0 } = await import('../src/elig.js');
+  const mk = (id, offer) => ({ id, name: id, type: 'SH 행복주택', sup: 'SH', area: '서울 마포', size: 40, offer });
+  const r = (o = {}) => ({ feasible: true, hasPrice: true, monthly: 60, critPass: true, crit: {}, mainTime: 30, mainName: '공덕역', ...o });
+  const P = { ...PROFILE0, status: 'married', marry: '2025-05', inc1: 5000, inc2: 3000, homeless: true, seoul: true, assets: 10000, car: 0 };
+  const L = [mk('wait', { n: 9, now: 0, wait: 9 }), mk('poor', { n: 5, now: 2, wait: 3 }), mk('good', { n: 22, now: 6, wait: 16 })];
+  const R = { wait: r(), poor: r({ feasible: false }), good: r() };
+  const rows = rankFirst(L, R, P);
+  assert.deepEqual(rows.map(x => x.c.id), ['good', 'wait', 'poor']);
+  assert.ok(rows[1].warn.some(w => /예비 9명/.test(w))); assert.ok(rows[2].warn.includes('자금 부족'));
+});
+test('신청 뒤 흐름: 대상자 발표 기다림 → 대상자인지 묻기 → 서류 마감 → 당첨 발표 (지난 회차 일정 사용)', async () => {
+  const { afterApply } = await import('../src/todof.js');
+  const pr = { apply: '2027-01-11', applyEnd: '2027-01-13', docsAnn: '2027-01-26', docsDue: ['2027-02-01', '2027-02-03'], winner: '2027-05-28' };
+  const c = { id: 'a', name: '가', apply: '2027-06-15', pastRound: pr };
+  const f = () => c, L = st => [{ id: '1', cid: 'a', at: '2027-01-12', stage: st }];
+  assert.equal(afterApply(L('applied'), f, '2027-01-20')[0].kind, 'docsAnnWait');
+  assert.equal(afterApply(L('applied'), f, '2027-01-26')[0].kind, 'docsAsk');
+  assert.deepEqual(afterApply(L('docs'), f, '2027-02-02').map(x => [x.kind, x.d]), [['docsDue', 1]]);
+  assert.equal(afterApply(L('docs'), f, '2027-02-04')[0].kind, 'winWait');
+  assert.deepEqual(afterApply(L('lose'), f, '2027-02-04'), []);
+});
+test('부부 기록 합치기: 목록은 합집합, 메모는 둘 다, 내 정보는 이 기기 값', async () => {
+  const { mergeKey, mergeAll } = await import('../src/share.js');
+  assert.deepEqual(mergeKey('fav', ['a', 'b'], ['b', 'c']), ['a', 'b', 'c']);
+  assert.deepEqual(mergeKey('log', [{ id: 1, cid: 'a' }], [{ id: 1, cid: 'a' }, { id: 2, cid: 'b' }]).map(x => x.id), [1, 2]);
+  assert.equal(mergeKey('memo', { a: '역 가까움' }, { a: '주차 좁음' }).a, '역 가까움\n— 배우자: 주차 좁음');
+  assert.equal(mergeKey('memo', { a: '같음' }, { a: '같음' }).a, '같음');
+  assert.deepEqual(mergeKey('profile', { inc1: 5000 }, { inc1: 1 }), { inc1: 5000 });
+  const m = new Map([['cy_fav', '["a"]']]), store = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  assert.equal(mergeAll({ fav: ['b'], profile: { inc1: 1 } }, store), 2);   // fav 합침 + 이 기기에 없던 profile 은 받음
+  assert.equal(m.get('cy_fav'), '["a","b"]');
+});

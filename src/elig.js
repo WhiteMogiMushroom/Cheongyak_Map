@@ -7,7 +7,8 @@ import { compFor, COMP_SRC } from './comp.js';
 export const PROFILE0 = { inc1: 0, inc2: 0, status: 'pre', marry: '', kids: 0, newborn: false, assets: 0, car: 0, seoul: true, homeless: true, gu: '', liveYears: 0, payCount: 0 };
 
 const R = {
-  happy939: ['행복주택 맞벌이 신혼 763만 → 939만 (YTN)', 'https://www.ytn.co.kr/_ln/0102_202606091655554007'],
+  sh3u2: ['SH 2026년 3차 행복주택 공고문: 우선공급 신청자 중 2세 미만 자녀(태아·입양 포함)가 있으면 다른 신청자보다 우선 선정 (많으면 추첨)', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316'],
+  sh3: ['SH 2026년 3차 행복주택 공고문 소득기준 표: 2인 맞벌이 신혼 120% 762만 6,151원 · 3인 120% 980만 2,115원 · 4인 120% 1,056만 2,642원', 'https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315316'],
   base: ['2026 도시근로자 월평균소득표·행복주택 2인 110% (주거나침반)', 'https://jugeo.co.kr/blog/guide/gonggong-imdae-sodeuk-jasan-gijun'],
   base3: ['3인 100% 816만 8,429원 (2026 LH 공고 정리)', 'https://incomeflow.co.kr/%ED%96%89%EB%B3%B5%EC%A3%BC%ED%83%9D/'],
   assetDef: ['총자산 = 부동산+자동차+금융+기타 − 부채 (마이홈포털)', 'https://www.myhome.go.kr/hws/portal/cont/selectNationalRentalHouseView.do'],
@@ -31,10 +32,26 @@ export const ELIG_REFS = R;
 
 // 판정 기준 판: 소득·자산 표를 새 연도/새 공고 값으로 바꿀 때 id와 label을 같이 바꾸면
 // 앱이 '기준이 바뀌었어요' 알림과 함께 바뀌기 전후 판정을 보여준다.
-export const CRIT_VER = { id: '2026-2', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 2차 공고', since: '2026-08-28' };
+export const CRIT_VER = { id: '2026-3', year: 2026, label: '2026년 도시근로자 월평균소득 · SH 2026년 3차 공고', since: '2026-12-23' };
 // 2026 도시근로자 가구원수별 월평균소득 100% (만원/월)
-const BASE = { 2: 586.627, 3: 816.8429 };
-const base = hh => hh <= 2 ? BASE[2] : BASE[3]; // 4인 이상은 3인 값으로 보수적으로
+// 4·5인은 SH 2026년 3차 공고문 표 (6인 이상은 5인 값으로 보수적으로)
+const BASE = { 2: 586.627, 3: 816.8429, 4: 880.2202, 5: 932.6985 };
+const base = hh => BASE[Math.min(Math.max(hh, 2), 5)];
+// 최신 SH 행복주택 공고문의 소득기준 표(원, 1~5인)로 2~5인 100% 기준을 맞춘다. 2인 칸은 +10%p 가산된 금액.
+// 바뀐 칸 목록을 돌려준다 (앱에 적힌 값과 1천 원 넘게 다르면)
+export function applyIncomeTable(t, src) {
+  const row = t?.['100']; if (!row) return [];
+  const diffs = [];
+  for (const n of [2, 3, 4, 5]) {
+    const v = row[n - 1]; if (!v) continue;
+    const want = n === 2 ? v / 1.1 / 1e4 : v / 1e4;
+    if (Math.abs(want - BASE[n]) * 1e4 > 1000) diffs.push({ n, app: BASE[n] * (n === 2 ? 1.1 : 1), notice: v / 1e4 });
+    BASE[n] = want;
+  }
+  if (src) INCOME_SRC.v = src;
+  return diffs;
+}
+export const INCOME_SRC = { v: null };
 
 export function progOf(c) {
   const t = c.type || '';
@@ -53,13 +70,29 @@ const filled = P => (P.inc1 || 0) + (P.inc2 || 0) > 0;
 function incomeLimit(prog, P, c) {
   const hh = 2 + (P.kids || 0), dual = P.inc1 > 0 && P.inc2 > 0;
   if (prog === 'happy' || prog === 'youth') {
-    if (hh <= 2) return dual ? { lim: 939, why: '2인 맞벌이 신혼 939만', refs: [R.happy939], est: prog === 'youth' } : { lim: BASE[2] * 1.1, why: '2인 가구 110%', refs: [R.base], est: prog === 'youth' };
-    return dual ? { lim: Math.max(939, BASE[3] * 1.2), why: '3인 이상 맞벌이 (완화 후 금액 미확인 → 종전 120%로 보수 계산)', refs: [R.happy939, R.base3], est: true } : { lim: BASE[3], why: '3인 100%', refs: [R.base3] };
+    // SH 2026년 3차 공고문 소득기준 표 (신혼부부 계층). 2인 가구는 표 금액에 +10%p 가 이미 들어 있다
+    //  외벌이 100% · 2023.3.28 이후 출생 자녀(태아 포함) 1명 110% · 그 자녀 2명 이상 또는 1명 + 그 전 자녀 120%
+    //  맞벌이 120% · 맞벌이 + 그 자녀 1명 130% · 맞벌이 + (그 자녀 2명 이상 또는 1명 + 그 전 자녀) 140%
+    const { nb, older } = kidsOf(P);
+    const many = nb >= 2 || (nb === 1 && older >= 1);
+    const pct = dual ? (many ? 140 : nb === 1 ? 130 : 120) : (many ? 120 : nb === 1 ? 110 : 100);
+    const add = hh <= 2 ? 10 : 0, kid = nb ? ` · 2023.3.28 이후 출생 ${nb}명${older ? `+그 전 ${older}명` : ''}` : '';
+    const lim = base(hh) * (pct + add) / 100;
+    return { lim, why: `${Math.min(hh, 5)}인 ${dual ? '맞벌이 ' : ''}신혼 ${pct}%${add ? ' (2인 +10%p 가산)' : ''}${kid}`, refs: [R.sh3], est: prog === 'youth' || hh > 5 };
   }
   if (prog === 'maeip') return { lim: base(hh) * (dual ? 2 : 1.3), why: dual ? '맞벌이 200%' : '130%', refs: [R.maeip, R.base], est: hh > 3 };
   if (prog === 'jeonse') { const big = (c.size || 0) > 60; return { lim: base(hh) * (big ? (dual ? 2 : 1.5) : (dual ? 1.8 : 1.2)), why: `${big ? '60㎡ 초과' : '60㎡ 이하'} ${dual ? (big ? '맞벌이 200%' : '맞벌이 180%') : (big ? '150%' : '120%')}`, refs: [R.jeonse, R.base], est: hh > 3 }; }
   if (prog === 'tonghap') return dual && hh <= 2 ? { lim: 924, why: '2인 맞벌이 일반공급 924만', refs: [R.tonghap] } : { lim: null, why: '외벌이·3인 이상 금액은 공고 확인', refs: [R.tonghap] };
   return null;
+}
+// 자녀: kids = 전체(태아 포함), nb = 그중 2023.3.28 이후 출생(태아 포함). 예전 기록의 newborn: true 는 1명으로
+export const kidsOf = P => { const kids = P.kids || 0, nb = Math.min(kids, P.nb ?? (P.newborn ? 1 : 0)); return { kids, nb, older: kids - nb }; };
+// 행복주택 자산·자동차 상한: 2023.3.28 이후 출생 자녀가 있으면 올라간다 (SH 2026년 3차 공고문)
+export function happyAsset(P) {
+  const { nb, older } = kidsOf(P);
+  if (nb >= 2 || (nb === 1 && older >= 1)) return [41300, 5451];
+  if (nb === 1) return [37900, 4996];
+  return [34500, 4542];
 }
 const ASSET = { happy: [34500, 4542, R.asset], youth: [34500, 4542, R.asset], tonghap: [34500, 4542, R.asset], maeip: [36200, null, R.maeip], jeonse: [66200, null, R.jeonse] };
 
@@ -83,7 +116,7 @@ export function checkElig(c, P) {
   else if (L?.lim == null) checks.push({ k: '소득', ok: null, text: `월 ${won(mon)} · 기준: ${L?.why}`, refs: L?.refs });
   else { const ok = mon <= L.lim; checks.push({ k: '소득', ok, text: `월 ${won(mon)} / 상한 ${won(L.lim)} (${L.why})${ok ? ` · 여유 ${won(L.lim - mon)}` : ` · ${won(mon - L.lim)} 초과`}`, refs: L.refs, est: L.est }); }
   // 자산·차량
-  const A = ASSET[prog];
+  const A0 = ASSET[prog], A = A0 && (prog === 'happy' ? [...happyAsset(P), A0[2]] : A0);
   if (A) {
     // 총자산 = 부동산 + 자동차 + 금융자산 + 기타자산 − 부채 → 자동차도 총자산에 들어감 (자동차 상한은 따로 한 번 더)
     const tot = (P.assets || 0) + (P.car || 0);
@@ -148,12 +181,14 @@ export function score(c, P) {
   if (!P.seoul) return { rank: 3, live: 0, pay, total: pay, max: 6, why: '서울 거주자가 아니면 우선공급 순위 밖(일반공급 추첨)', refs: [R.score], est: true };
   const rank = P.gu && gu && P.gu === gu ? 1 : 2;
   const live = y >= 3 ? 3 : 1;
-  return { rank, live, pay, total: live + pay, max: 6, why: `${rank === 1 ? `${gu} 거주 → 1순위` : `${gu || '다른 구'} 단지 → 그 외 서울 2순위`}`, refs: [R.score, R.scoreLH, R.scoreNews], est: true };
+  // SH 2026년 3차 공고문: 우선공급 1·2순위 요건을 갖추고 공고일 기준 2세 미만 자녀(태아 포함)가 있으면 우선공급 안에서 먼저 선정
+  const u2 = !!P.under2 && (P.kids || 0) > 0;
+  return { rank, live, pay, total: live + pay, max: 6, under2: u2, why: `${rank === 1 ? `${gu} 거주 → 1순위` : `${gu || '다른 구'} 단지 → 그 외 서울 2순위`}${u2 ? ' · 2세 미만 자녀 우선 선정' : ''}`, refs: [R.score, R.scoreLH, R.scoreNews, ...(u2 ? [R.sh3u2] : [])], est: true };
 }
 
 // ---------- 아이가 생기면 ----------
 // 가구원 +1, 신생아. 소득 기준은 3인 가구 값(맞벌이 완화 미확인분은 보수 계산), 버팀목은 신생아 특례 한도로 본다.
-export function withKid(P) { return { ...P, kids: (P.kids || 0) + 1, newborn: true }; }
+export function withKid(P) { const { nb } = kidsOf(P); return { ...P, kids: (P.kids || 0) + 1, newborn: true, nb: nb + 1 }; }
 export function checkLoanNewborn(P) {
   if (!filled(P)) return { ok: null, text: '연봉을 넣으면 봐요' };
   const sum = (P.inc1 || 0) + (P.inc2 || 0), dual = P.inc1 > 0 && P.inc2 > 0, lim = dual ? 20000 : 13000;
@@ -186,11 +221,12 @@ export function oneLine(c, r, P, extra) {
   if (v.key === 'na') return null;
   const bad = v.e.checks.find(x => x.ok === false);
   parts.push(bad ? { t: `${bad.k} 미달`, tone: 'bad' } : v.e.ok === null ? { t: '자격 확인 필요', tone: 'warn' } : { t: '자격 충족', tone: 'ok' });
-  if (s) parts.push({ t: `${s.rank === 1 ? '우선 1순위 · ' : s.rank === 2 ? '우선 2순위 · ' : s.rank === 3 ? '일반공급 · ' : ''}배점 ${s.total}/${s.max}`, tone: s.rank === 1 ? 'ok' : 'info', est: s.est });
+  if (s) parts.push({ t: `${s.rank === 1 ? '우선 1순위 · ' : s.rank === 2 ? '우선 2순위 · ' : s.rank === 3 ? '일반공급 · ' : ''}배점 ${s.total}/${s.max}${s.under2 && s.rank <= 2 ? ' · 2세 미만 자녀 우선' : ''}`, tone: s.rank === 1 || (s.under2 && s.rank <= 2) ? 'ok' : 'info', est: s.est });
   // 숫자는 상세 맨 위 "최근 경쟁률"과 같은 값 (기록이 없으면 판정에 쓴 대신값)
   const l = latestComp(c);
   if (l) parts.push({ t: `최근 경쟁률 ${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1${l.mine ? '' : ` (${l.tier})`}`, tone: 'info' });
-  else if (v.ch?.ratio) parts.push({ t: `경쟁률 ${Math.round(v.ch.ratio * 10) / 10}:1 참고`, tone: 'info', est: v.ch.est });
+  // 이 단지 기록이 없으면 판정에 쓴 대신값(근처 단지·SH 평균)임을 밝힌다. 위 "최근 경쟁률" 칸은 '자료 없음'
+  else if (v.ch?.ratio) parts.push({ t: v.ch.mine ? `직접 넣은 경쟁률 ${v.ch.ratio}:1` : `기록 없음 · 비슷한 단지 ${Math.round(v.ch.ratio * 10) / 10}:1로 계산`, tone: 'info', est: !v.ch.mine });
   const tone = v.key === 'no' || v.key === 'money' ? 'bad' : v.key === '높음' ? 'ok' : v.key === '보통' ? 'info' : 'warn';
   return { parts, result: { t: v.t + (v.pending ? '?' : ''), tone }, est: parts.some(p => p.est) };
 }
@@ -201,7 +237,7 @@ export function margins(P) {
   if (!filled(P)) return null;
   const mon = ((P.inc1 || 0) + (P.inc2 || 0)) / 12, tot = (P.assets || 0) + (P.car || 0);
   return ['happy', 'jeonse', 'maeip', 'tonghap'].map(prog => {
-    const L = incomeLimit(prog, P, { size: 59 }), A = ASSET[prog];
+    const L = incomeLimit(prog, P, { size: 59 }), A0 = ASSET[prog], A = A0 && (prog === 'happy' ? [...happyAsset(P), A0[2]] : A0);
     return {
       prog, name: PROG_NAME[prog],
       inc: L?.lim != null ? { now: mon, lim: L.lim, left: L.lim - mon, why: L.why, est: L.est } : null,
