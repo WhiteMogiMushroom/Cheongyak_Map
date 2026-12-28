@@ -22,8 +22,8 @@ export function KeyNumbers({ c, r, onTab }) {
   return <div className="mt-3 grid grid-cols-3 gap-1.5">{cells.map(([k, v, asm, tab, sub, dv]) =>
     <button key={k} type="button" onClick={() => tab && onTab(tab)} className={cx('rounded-xl bg-slate-50 px-2 py-2.5 text-center', tab && 'hover:bg-slate-100')}>
       <div className="truncate text-[12px] text-slate-600">{k}</div>
-      <div className="mt-0.5 flex items-center justify-center gap-1 text-[19px] font-extrabold tracking-tight">{v}{asm && <Est />}</div>
-      {sub && <div className={cx('truncate text-[11.5px]', dv == null ? 'text-slate-500' : dv <= 0 ? 'font-semibold text-emerald-700' : 'font-semibold text-red-600')}>{sub}</div>}
+      <div className="mt-0.5 flex items-center justify-center gap-1 text-[19px] font-bold tracking-tight">{v}{asm && <Est />}</div>
+      {sub && <div className={cx('truncate text-[12px]', dv == null ? 'text-slate-500' : dv <= 0 ? 'font-semibold text-emerald-700' : 'font-semibold text-red-600')}>{sub}</div>}
     </button>)}</div>;
 }
 
@@ -50,13 +50,13 @@ export function RateBox({ c, r }) {
   const set = v => setS({ ...S, rate: Math.round(v * 10) / 10 });
   return (
     <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
-      <div className="flex items-baseline justify-between"><b className="text-[14.5px]">금리 바꿔보기</b><span className="text-[13px] text-slate-500">대출 {fmt1(r.loanAmt / 1e4)}억 기준</span></div>
+      <div className="flex items-baseline justify-between"><b className="text-[15px]">금리 바꿔보기</b><span className="text-[13px] text-slate-500">대출 {fmt1(r.loanAmt / 1e4)}억 기준</span></div>
       <div className="mt-2 flex flex-wrap gap-1.5">{RATE_PRESETS.map(([v, t]) =>
         <button key={v} onClick={() => set(v)} className={cx('rounded-full px-2.5 py-1 text-[13px] font-semibold ring-1', S.rate === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{v}% <span className="font-normal opacity-80">{t}</span></button>)}</div>
       <div className="mt-2 flex items-center gap-2"><input type="range" min={1} max={6} step={0.1} value={S.rate} onChange={e => set(+e.target.value)} className="flex-1 accent-brand-600" aria-label="대출 금리" /><b className="w-12 text-right text-brand-600">{S.rate}%</b></div>
-      <table className="mt-2 w-full text-[13.5px]"><tbody>{rows.map(x =>
+      <table className="mt-2 w-full text-[14px]"><tbody>{rows.map(x =>
         <tr key={x} className={cx('border-t border-slate-200', x === S.rate && 'font-bold text-brand-700')}><td className="py-1">금리 {x}%</td><td className="text-right">이자 {fmt1(r.loanAmt * x / 1200)}만</td><td className="text-right">월 {fmt1(at(x))}만</td><td className="w-16 text-right text-slate-500">{x === S.rate ? '지금' : `${at(x) > at(S.rate) ? '+' : ''}${fmt1(at(x) - at(S.rate))}`}</td></tr>)}</tbody></table>
-      <p className="mt-1.5 text-[12.5px] text-slate-500">여기서 바꾼 금리는 자금 탭과 같은 값이라 모든 단지의 순위·월 주거비가 같이 바뀌어요.</p>
+      <p className="mt-1.5 text-[13px] text-slate-500">여기서 바꾼 금리는 자금 탭과 같은 값이라 모든 단지의 순위·월 주거비가 같이 바뀌어요.</p>
     </div>);
 }
 
@@ -73,7 +73,7 @@ export function ReviewLinks({ c }) {
   ];
   return (
     <div className="mt-4 rounded-2xl bg-slate-50 p-3.5">
-      <b className="text-[14.5px]">실거주 후기</b><span className="ml-1.5 text-[12.5px] text-slate-500">숫자로 안 나오는 소음·관리 상태는 후기가 정확해요</span>
+      <b className="text-[15px]">실거주 후기</b><span className="ml-1.5 text-[13px] text-slate-500">숫자로 안 나오는 소음·관리 상태는 후기가 정확해요</span>
       <div className="mt-2 grid grid-cols-2 gap-1.5">{L.map(([t, u, sub]) =>
         <a key={t} href={u} target="_blank" rel="noopener" className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200 hover:bg-slate-50"><b className="flex items-center gap-1 text-[14px]">{t} <Ico n="external" className="text-slate-400" /></b><span className="block truncate text-[12px] text-slate-500">{sub}</span></a>)}</div>
     </div>);

@@ -45,14 +45,14 @@ export function AlertsButton({ R, fav, open, go, className }) {
   return <>
     <button ref={btn} type="button" onClick={show} className={cx('relative grid size-11 place-items-center rounded-full text-slate-600 hover:bg-slate-100', className)}>
       <Icon.bell className="size-6" /><span className="sr-only">{unread ? `알림, 새 알림 ${unread}개` : '알림'}</span>
-      {unread > 0 && <span aria-hidden="true" className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-[18px] text-white">{unread > 9 ? '9+' : unread}</span>}
+      {unread > 0 && <span aria-hidden="true" className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[12px] font-bold leading-[18px] text-white">{unread > 9 ? '9+' : unread}</span>}
     </button>
     <Sheet open={on} onClose={close} title="알림">
       {items.length ? <ul className="divide-y divide-slate-100">{items.map(x =>
         <li key={x.key}><button type="button" onClick={() => act(x)} className="flex w-full items-start gap-3 py-3 text-left">
           <span className={cx('grid size-9 shrink-0 place-items-center rounded-xl', TONE[x.kind])}><Ico n={x.icon} className="size-5" /></span>
-          <span className="min-w-0 flex-1"><b className="block text-[14.5px] leading-snug">{x.title}{!seen.has(x.key) && <span className="ml-1 rounded bg-red-500 px-1 align-[2px] text-[10px] font-bold text-white">N</span>}</b>
-            <span className="block text-[12.5px] text-slate-500">{x.sub}</span></span>
+          <span className="min-w-0 flex-1"><b className="block text-[15px] leading-snug">{x.title}{!seen.has(x.key) && <span className="ml-1 rounded bg-red-500 px-1 align-[2px] text-[10px] font-bold text-white">N</span>}</b>
+            <span className="block text-[13px] text-slate-500">{x.sub}</span></span>
           <Ico n={x.url && x.kind !== 'wait' ? 'external' : x.kind === 'pay' ? 'check' : 'chev'} className="mt-1 text-slate-300" />
         </button></li>)}</ul>
         : <EmptyState icon="bell" title="새 알림이 없어요">관심 단지 공고, 관심 단지 값 변경, 정정공고, 마감 3일 전, 예비번호 게시, 이번 달 납입 체크, 백업 알림이 여기 모여요.</EmptyState>}

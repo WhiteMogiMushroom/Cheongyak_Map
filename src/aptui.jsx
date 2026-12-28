@@ -15,7 +15,7 @@ export function AptCard({ c }) {
   const Item = ({ k, v }) => v == null || v === '' ? null : <div className="flex items-baseline justify-between gap-2 border-t border-slate-200 py-1.5 first:border-t-0"><span className="text-slate-600">{k}</span><b className="text-right text-slate-900">{v}</b></div>;
   return (
     <div className="mt-4 rounded-2xl bg-slate-50 p-3.5 text-[14px]">
-      <div className="flex items-baseline justify-between"><b className="text-[14.5px] text-slate-900">단지 정보</b>{a && <a href={APT_SRC.url} target="_blank" rel="noopener" className="text-[13px] text-brand-600 underline-offset-2 hover:underline">K-apt {a.kname} <Ico n="external" /></a>}</div>
+      <div className="flex items-baseline justify-between"><b className="text-[15px] text-slate-900">단지 정보</b>{a && <a href={APT_SRC.url} target="_blank" rel="noopener" className="text-[13px] text-brand-600 underline-offset-2 hover:underline">K-apt {a.kname} <Ico n="external" /></a>}</div>
       {a && <div className="mt-1.5">
         <Item k="사용승인" v={builtText(c)} />
         <Item k="규모" v={[a.dong && `${a.dong}개 동`, a.hh && `${a.hh.toLocaleString()}세대`].filter(Boolean).join(' · ')} />

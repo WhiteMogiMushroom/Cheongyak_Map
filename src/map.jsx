@@ -112,7 +112,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
   return (
     <div className="-mx-4 -mt-4 flex h-[calc(100dvh-57px-68px)] lg:-mx-8 lg:-mt-6 lg:-mb-12 lg:h-[100dvh]">
       {side && <aside aria-label="지도 단지 목록" className="hidden w-[320px] shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4"><h2 className="text-[15px] font-bold">단지 {rows.length}곳 <span className="text-[12.5px] font-normal text-slate-500">순위순</span></h2>
+        <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4"><h2 className="text-[15px] font-bold">단지 {rows.length}곳 <span className="text-[13px] font-normal text-slate-500">순위순</span></h2>
           <button type="button" onClick={() => setSide(false)} className="min-h-[36px] rounded-lg px-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-100">목록 접기</button></div>
         <ul ref={listRef} className="flex-1 divide-y divide-slate-100 overflow-y-auto">{rows.map(c => <li key={c.id} data-id={c.id} className={cx(selId === c.id && 'ring-2 ring-inset ring-brand-500')}>
           <ComplexRow c={c} r={R[c.id]} fav={detailProps(c).fav} onFav={detailProps(c).onFav} onOpen={() => setSelId(c.id)} /></li>)}</ul>
@@ -131,7 +131,7 @@ export function MapView({ R, selId, setSelId, detailProps, active }) {
         <div className="mb-1 font-bold">판정</div>
         <div className="flex flex-wrap gap-1">{['◎', '○', '△', '후순위'].map(p => <PanBadge key={p} pan={p} size="sm" />)}</div>
         <div className="flex items-center gap-2 py-0.5 text-slate-600"><span className="size-3 rounded-full bg-slate-300 opacity-50" />흐림 = 패스</div>
-        <div className="flex items-center gap-2 py-0.5 text-slate-600"><b className="rounded bg-white px-1 text-[11px] ring-1 ring-slate-300">72만</b>핀 아래 = 월 주거비 (확대할수록 더 많이 보여요)</div>
+        <div className="flex items-center gap-2 py-0.5 text-slate-600"><b className="rounded bg-white px-1 text-[12px] ring-1 ring-slate-300">72만</b>핀 아래 = 월 주거비 (확대할수록 더 많이 보여요)</div>
         <div className="mb-1 mt-2 font-bold">경로</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dotted border-slate-500" />도보</div>
         <div className="flex items-center gap-2 py-0.5"><span className="w-7 border-t-[3px] border-dashed" style={{ borderColor: '#3D5BAB' }} />버스 (간선·지선·광역 색)</div>

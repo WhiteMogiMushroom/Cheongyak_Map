@@ -13,14 +13,14 @@ export async function viewLink(ids, memo = {}, from = '') {
 export function ShareButton({ ids, memo, label = '공유', className, title }) {
   const [msg, setMsg] = useState('');
   const go = async () => sendLink(`청약맵 단지 ${ids.length}곳`, await viewLink(ids, memo), t => { setMsg(t); setTimeout(() => setMsg(''), 2500); });
-  return <button type="button" onClick={go} aria-label={title || label} title={title} className={cx('inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-700 ring-1 ring-slate-200', className)}><Ico n="share" />{msg || label || null}</button>;
+  return <button type="button" onClick={go} aria-label={title || label} title={title} className={cx('inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold text-slate-700 ring-1 ring-slate-200', className)}><Ico n="share" />{msg || label || null}</button>;
 }
 
 // 옆에 있는 사람에게: QR을 띄워 그 사람 폰 카메라로 찍게 한다
 export function QrButton({ ids, memo, className }) {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" onClick={() => setOpen(true)} aria-label="QR 코드로 보내기" title="QR 코드로 보내기" className={cx('inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-700 ring-1 ring-slate-200', className)}><Ico n="qr" /></button>
+    <button type="button" onClick={() => setOpen(true)} aria-label="QR 코드로 보내기" title="QR 코드로 보내기" className={cx('inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold text-slate-700 ring-1 ring-slate-200', className)}><Ico n="qr" /></button>
     <QrSheet open={open} onClose={() => setOpen(false)} make={() => viewLink(ids, memo)} title={`QR로 보내기 · ${ids.length}곳`} note="옆 사람 폰 카메라로 찍으면 이 단지들이 열려요. 받은 사람 값은 바뀌지 않아요." />
   </>;
 }
@@ -31,9 +31,9 @@ export function SharedSheet({ shared, onClose, fav, addFav, compare, open }) {
   const added = list.every(c => fav.has(c.id));
   return (
     <Sheet open={!!shared} onClose={onClose} title={`공유받은 단지 ${list.length}곳`}>
-      <p className="text-[13.5px] text-slate-600">내 값은 바뀌지 않아요. 마음에 들면 ★에 추가하세요.</p>
+      <p className="text-[14px] text-slate-600">내 값은 바뀌지 않아요. 마음에 들면 ★에 추가하세요.</p>
       <ul className="mt-2 space-y-1.5">{list.map(c => <li key={c.id} className="rounded-xl bg-slate-50 px-3 py-2.5">
-        <button onClick={() => open(c.id)} className="flex w-full items-center gap-2 text-left"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 flex-1 truncate text-[14.5px]">{c.name}</b>{fav.has(c.id) && <Ico n="star" className="text-amber-400" />}</button>
+        <button onClick={() => open(c.id)} className="flex w-full items-center gap-2 text-left"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 flex-1 truncate text-[15px]">{c.name}</b>{fav.has(c.id) && <Ico n="star" className="text-amber-400" />}</button>
         {shared.m?.[c.id] && <p className="mt-1 whitespace-pre-wrap text-[13px] text-slate-600">“{shared.m[c.id]}”</p>}
       </li>)}</ul>
       <div className="mt-3 grid grid-cols-2 gap-1.5">

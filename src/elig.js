@@ -192,7 +192,8 @@ export function oneLine(c, r, P, extra) {
   // 숫자는 상세 맨 위 "최근 경쟁률"과 같은 값 (기록이 없으면 판정에 쓴 대신값)
   const l = latestComp(c);
   if (l) parts.push({ t: `최근 경쟁률 ${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1${l.mine ? '' : ` (${l.tier})`}`, tone: 'info' });
-  else if (v.ch?.ratio) parts.push({ t: `경쟁률 ${Math.round(v.ch.ratio * 10) / 10}:1 참고`, tone: 'info', est: v.ch.est });
+  // 이 단지 기록이 없으면 판정에 쓴 대신값(근처 단지·SH 평균)임을 밝힌다. 위 "최근 경쟁률" 칸은 '자료 없음'
+  else if (v.ch?.ratio) parts.push({ t: v.ch.mine ? `직접 넣은 경쟁률 ${v.ch.ratio}:1` : `기록 없음 · 비슷한 단지 ${Math.round(v.ch.ratio * 10) / 10}:1로 계산`, tone: 'info', est: !v.ch.mine });
   const tone = v.key === 'no' || v.key === 'money' ? 'bad' : v.key === '높음' ? 'ok' : v.key === '보통' ? 'info' : 'warn';
   return { parts, result: { t: v.t + (v.pending ? '?' : ''), tone }, est: parts.some(p => p.est) };
 }

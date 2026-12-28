@@ -44,8 +44,8 @@ export function VisitCard({ c }) {
   return (
     <div>
       <div className="flex items-center gap-2">
-        <label className="flex items-center gap-1.5 whitespace-nowrap text-[13.5px] text-slate-600">가 본 날 <input type="date" value={v.date || ''} onChange={e => setV(c.id, { date: e.target.value })} className="rounded-lg bg-white px-2 py-1.5 text-[14px] ring-1 ring-slate-200" /></label>
-        {p.avg != null && <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-[13.5px] font-bold text-amber-700">{p.me != null && p.sp != null ? '둘 평균' : '평균'} {p.avg}점</span>}
+        <label className="flex items-center gap-1.5 whitespace-nowrap text-[14px] text-slate-600">가 본 날 <input autoComplete="off" type="date" value={v.date || ''} onChange={e => setV(c.id, { date: e.target.value })} className="rounded-lg bg-white px-2 py-1.5 text-[14px] ring-1 ring-slate-200" /></label>
+        {p.avg != null && <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-[14px] font-bold text-amber-700">{p.me != null && p.sp != null ? '둘 평균' : '평균'} {p.avg}점</span>}
       </div>
       <div role="tablist" aria-label="누가 매기나요" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
         {[['s', '나', p.me], ['s2', '배우자', p.sp]].map(([k, t, a]) =>
@@ -53,7 +53,7 @@ export function VisitCard({ c }) {
       </div>
       <div className="mt-2 divide-y divide-slate-100 rounded-xl bg-white px-3 ring-1 ring-slate-200">{VISIT_ITEMS.map(([k, t]) =>
         <Stars key={k} label={t} value={sc[k] || 0} onChange={n => setV(c.id, { [who]: { ...sc, [k]: n } })} />)}</div>
-      {who === 's2' && v.note2 && <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[13.5px] text-slate-700"><b className="text-slate-500">배우자 메모</b> {v.note2}</p>}
+      {who === 's2' && v.note2 && <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[14px] text-slate-700"><b className="text-slate-500">배우자 메모</b> {v.note2}</p>}
       <textarea value={v.note || ''} onChange={e => setV(c.id, { note: e.target.value })} rows={3} placeholder="느낀 점 (경사·소음·주변 가게·밤 분위기 등)" className="mt-2 w-full rounded-xl bg-white px-3 py-2.5 text-[14px] ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
       <PhotoGrid prefix={c.id} alt="임장 사진" />
       <button type="button" onClick={async () => { const p = visitPayload(ls.get('visit', {})); if (!Object.keys(p).length) return alert("'나' 칸에 매긴 점수가 아직 없어요"); sendLink('청약맵 내 임장 점수', `${location.origin}${location.pathname}#visit=${await encZ(p)}`); }}

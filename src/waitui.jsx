@@ -29,7 +29,7 @@ export function WaitCard({ c }) {
         {no ? <div className="mt-0.5">내 예비 {no}번이면 <b className="text-brand-600">약 {m}개월</b> 뒤 차례 (지난 속도 기준)</div>
           : <div className="mt-0.5 text-[13px] text-slate-500">예비 결과를 '내 청약 기록'에 넣으면 내 번호 차례가 언제쯤인지 계산해요.</div>}
       </div>
-      <p className="mt-1.5 text-[12.5px] leading-snug text-slate-500">SH '행복주택 예비당첨자 게시'의 공급순번(계층 구분 없이 주택형별). 예비자 발표는 2개월 단위이고, 빈집이 없으면 그 차수는 건너뛰어요.</p>
+      <p className="mt-1.5 text-[13px] leading-snug text-slate-500">SH '행복주택 예비당첨자 게시'의 공급순번(계층 구분 없이 주택형별). 예비자 발표는 2개월 단위이고, 빈집이 없으면 그 차수는 건너뛰어요.</p>
     </div>);
 }
 
@@ -49,9 +49,9 @@ export function WaitNews({ open }) {
           <Ico n="notice" className="mt-0.5 size-5 shrink-0 text-violet-600" />
           <div className="min-w-0 flex-1 text-[14px] leading-relaxed">
             <b className="block text-[15px]">{c?.name ?? x.id} 예비 {x.rows.map(r => `${r[3]}번`).join('·')}까지 불렀어요</b>
-            {x.rows.map(([round, wave, type, n]) => <span key={round + wave + type} className="block text-[13.5px]">{roundLabel(round)} 공고 · {type}㎡ · 예비 {wave}차 → <b>{n}번까지</b></span>)}
+            {x.rows.map(([round, wave, type, n]) => <span key={round + wave + type} className="block text-[14px]">{roundLabel(round)} 공고 · {type}㎡ · 예비 {wave}차 → <b>{n}번까지</b></span>)}
             <span className="block font-semibold">{x.no <= top ? `내 예비 ${x.no}번 — 차례가 왔을 수 있어요. SH에서 확인하세요.` : `내 예비 ${x.no}번까지 ${x.no - top}번 남았어요.`}</span>
-            <span className="block text-[12.5px] text-violet-800/80">{x.date && `${x.date} 게시 · `}내 번호가 어느 공고 회차인지 맞는지 확인하세요.</span>
+            <span className="block text-[13px] text-violet-800/80">{x.date && `${x.date} 게시 · `}내 번호가 어느 공고 회차인지 맞는지 확인하세요.</span>
             <div className="mt-1.5 flex flex-wrap gap-2">
               <a href={shNoticeUrl(x.seq)} target="_blank" rel="noopener" className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-white px-3 text-[14px] font-semibold ring-1 ring-violet-200">SH 게시글 <Ico n="external" /></a>
               {c && <button onClick={() => open?.(c.id)} className="min-h-[44px] rounded-xl bg-white px-3 text-[14px] font-semibold ring-1 ring-violet-200">단지 보기</button>}
@@ -72,6 +72,6 @@ function LhWait({ c }) {
         <ul className="space-y-1">{x.list.slice(-5).reverse().map(([d, t]) => <li key={d} className="flex justify-between gap-2"><span className="min-w-0 truncate text-slate-700">{t}</span><b className="shrink-0">{d.slice(0, 7).replace('-', '.')}</b></li>)}</ul>
         <div className="mt-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">{x.every ? <>예비입주자 모집이 약 <b>{x.every}개월</b>마다 나왔어요 <Est /></> : <>지금까지 기록된 예비 모집 공고는 {x.list.length}번이에요. 2번 이상 쌓이면 간격을 계산해요.</>}</div>
       </> : <p className="text-slate-600">아직 이 단지와 연결된 LH 예비입주자 모집 공고 기록이 없어요. 매일 갱신 때 새 공고가 나오면 날짜를 쌓아 간격을 계산해요{c.next ? ` · 다음 예상: ${c.next}` : ''}.</p>}
-      <p className="mt-1.5 text-[12.5px] leading-snug text-slate-500">LH는 단지별 예비 순번(몇 번까지 불렀는지)을 공개하지 않아요. 예비입주자 모집 공고가 나오는 간격으로 대신 보여 드려요.</p>
+      <p className="mt-1.5 text-[13px] leading-snug text-slate-500">LH는 단지별 예비 순번(몇 번까지 불렀는지)을 공개하지 않아요. 예비입주자 모집 공고가 나오는 간격으로 대신 보여 드려요.</p>
     </div>);
 }

@@ -16,7 +16,7 @@ export function CritChange() {
   const diff = changed ? Object.keys(now).filter(k => seen.res?.[k] !== undefined && seen.res[k] !== now[k]) : [];
   if (!changed && !yearStale()) return null;
   return (
-    <div className={cx('mt-1 rounded-xl px-3 py-2.5 text-[13.5px] leading-relaxed ring-1', changed ? 'bg-brand-50 text-brand-900 ring-brand-200' : 'bg-amber-50 text-amber-900 ring-amber-200')}>
+    <div className={cx('mt-1 rounded-xl px-3 py-2.5 text-[14px] leading-relaxed ring-1', changed ? 'bg-brand-50 text-brand-900 ring-brand-200' : 'bg-amber-50 text-amber-900 ring-amber-200')}>
       {changed ? <>
         <b><Ico n="notice" /> 자격 기준이 바뀌었어요</b> · {CRIT_VER.label}
         {diff.length ? <ul className="mt-1">{diff.map(k => <li key={k}>{PROG_NAME[k]}: {word(seen.res[k])} → <b>{word(now[k])}</b></li>)}</ul> : <div className="mt-0.5">내 판정 결과는 그대로예요.</div>}

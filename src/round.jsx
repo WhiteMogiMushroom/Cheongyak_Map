@@ -14,7 +14,7 @@ export function RoundButton({ c, R, className, label }) {
   if (L.length < 2) return null;
   return <>
     <button type="button" onClick={() => setOn(true)} className={className || 'mt-2 flex min-h-[44px] w-full items-center justify-between rounded-xl bg-white px-3 text-[14px] font-semibold text-slate-700 ring-1 ring-slate-200'}>
-      {label || <><span>같은 공고 단지 {L.length}곳 함께 보기</span><span className="text-[12.5px] font-normal text-slate-500">{c.apply}{applyFixed(c) ? '' : ' (추정)'}</span></>}
+      {label || <><span>같은 공고 단지 {L.length}곳 함께 보기</span><span className="text-[13px] font-normal text-slate-500">{c.apply}{applyFixed(c) ? '' : ' (추정)'}</span></>}
     </button>
     {on && <RoundSheet c={c} L={L} R={R} onClose={() => setOn(false)} />}
   </>;
@@ -31,10 +31,10 @@ function RoundSheet({ c, L, R, onClose }) {
       <ul className="mt-2 divide-y divide-slate-100">{list.map(x => { const r = R[x.id], on = pick.has(x.id);
         return <li key={x.id}><label className="flex min-h-[56px] cursor-pointer items-center gap-2.5 py-1.5">
           <input type="checkbox" checked={on} onChange={() => tog(x.id)} className="size-5 shrink-0 accent-brand-600" />
-          <span className={cx('w-6 shrink-0 text-center font-extrabold', r.rank ? 'text-[15px] text-brand-600' : 'text-[11.5px] text-slate-500')}>{r.rank || '패스'}</span>
-          <span className="min-w-0 flex-1"><b className={cx('block truncate text-[14.5px]', x.id === c.id && 'text-brand-600')}>{x.name}{x.id === c.id ? ' (지금 단지)' : ''}</b>
-            <span className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-slate-600"><VerdictChip c={x} r={r} />{r.mainName && <span className="truncate">{r.mainName.replace(/역$/, '')} {r.mainTime ?? '-'}분</span>}</span></span>
-          <span className="shrink-0 text-right"><b className={cx('block text-[15px] font-extrabold', (x.assumed?.price || x.depAsm) && 'asm rounded px-1')}>{r.hasPrice ? `${fmt1(r.monthly)}만` : '-'}</b><span className="block text-[11.5px] text-slate-500">월 주거비</span></span>
+          <span className={cx('w-6 shrink-0 text-center font-bold', r.rank ? 'text-[15px] text-brand-600' : 'text-[12px] text-slate-500')}>{r.rank || '패스'}</span>
+          <span className="min-w-0 flex-1"><b className={cx('block truncate text-[15px]', x.id === c.id && 'text-brand-600')}>{x.name}{x.id === c.id ? ' (지금 단지)' : ''}</b>
+            <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-slate-600"><VerdictChip c={x} r={r} />{r.mainName && <span className="truncate">{r.mainName.replace(/역$/, '')} {r.mainTime ?? '-'}분</span>}</span></span>
+          <span className="shrink-0 text-right"><b className={cx('block text-[15px] font-bold', (x.assumed?.price || x.depAsm) && 'asm rounded px-1')}>{r.hasPrice ? `${fmt1(r.monthly)}만` : '-'}</b><span className="block text-[12px] text-slate-500">월 주거비</span></span>
         </label></li>; })}</ul>
       <button type="button" disabled={pick.size < 2} onClick={go} className="sticky bottom-0 mt-3 min-h-[48px] w-full rounded-xl bg-brand-600 text-[15px] font-bold text-white disabled:bg-slate-300 disabled:text-slate-600">{pick.size < 2 ? '2곳 이상 고르세요' : `고른 ${pick.size}곳 나란히 비교`}</button>
     </Sheet>);

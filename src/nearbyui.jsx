@@ -15,7 +15,7 @@ export function NearbyCard({ c }) {
     <div className="mt-4 space-y-3">
       {NEAR_GROUPS.map(([k, title]) => (
         <div key={k} className="rounded-2xl bg-slate-50 p-3.5">
-          <b className={cx('text-[14.5px]', TONE[k])}>{title}</b>
+          <b className={cx('text-[15px]', TONE[k])}>{title}</b>
           <ul className="mt-1.5 divide-y divide-slate-200">
             {N[k].map(([label, n, name, d]) => (
               <li key={label} className="flex items-baseline gap-2 py-1.5 text-[14px]">
@@ -25,7 +25,7 @@ export function NearbyCard({ c }) {
               </li>))}
           </ul>
         </div>))}
-      <p className="text-[12.5px] leading-relaxed text-slate-600">
+      <p className="text-[13px] leading-relaxed text-slate-600">
         단지 중심에서 반경 {NEAR_R}m(걸어서 약 10분) 안, 거리는 직선거리예요. <a href={NEAR_SRC[1]} target="_blank" rel="noopener" className="text-brand-600 underline-offset-2 hover:underline">{NEAR_SRC[0]}</a> 기준이라 실제보다 적게 잡힐 수 있어요(특히 약국·병원·학원). 0은 지도에 등록된 곳이 없다는 뜻이지 실제로 없다는 뜻은 아니에요.
         {' '}<a href={mapUrl(c.name)} target="_blank" rel="noopener" className="text-brand-600 underline-offset-2 hover:underline">카카오맵에서 주변 보기 <Ico n="external" /></a>
       </p>

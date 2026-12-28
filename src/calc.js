@@ -60,7 +60,7 @@ export function calcOne(c, S, ctx) {
   r.mainName = main ? (r.via[main.id]?.name || main.name) : null; r.mainTime = main ? r.times[main.id] : null; r.mainSrc = main ? r.timeSrc[main.id] : 'none';
   r.crit = crit(c.size);
   r.critPass = !!r.crit && c.walk <= r.crit.walk && (r.mainTime == null || r.mainTime <= r.crit.gongdeok);
-  r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '기준 충족' : '기준 미달';
+  r.critText = !r.crit ? '36㎡ 미만' : r.critPass ? '위치 기준 충족' : '위치 기준 미달';   // 면적별 역 도보·출퇴근 기준
   r.hasPrice = c.dep != null;
   if (r.hasPrice) {
     Object.assign(r, moneyAt(c, S, S.loan));
