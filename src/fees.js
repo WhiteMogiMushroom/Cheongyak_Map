@@ -5,6 +5,13 @@
 // 래미안베라힐즈(verahills)는 K-apt 값이 해마다 다른 단지의 절반 수준(약 1,500원/㎡)이라 입력 오류로 보고 넣지 않음 → 추정값 사용
 export const FEE_SRC = ['공동주택관리정보시스템(K-apt) · 연도별 월평균 관리비', 'https://www.k-apt.go.kr/apiinfo/goApiSearchCompare.do'];
 export const FEES = {
+  mapoclassy: {"code":"A10023508","kname":"마포더클래시","year":2025,"common":1873,"indiv":1739,"ltr":200,"hh":1419},
+  seoulforestriver: {"code":"A10026470","kname":"힐스테이트서울숲리버","year":2025,"common":1984,"indiv":1613,"ltr":235,"hh":606},
+  lacles: {"code":"A10024254","kname":"디에이치반포라클라스","year":2025,"common":2330,"indiv":2632,"ltr":134,"hh":848},
+  hobanmokdong: {"code":"A10023886","kname":"호반써밋목동아파트","year":2025,"common":1775,"indiv":1682,"ltr":165,"hh":407},
+  polaris: {"code":"A10022391","kname":"북서울자이 폴라리스 아파트","year":2025,"common":1414,"indiv":1684,"ltr":104,"hh":589},
+  godeokxi: {"code":"A10024473","kname":"고덕자이 아파트","year":2025,"common":1594,"indiv":2286,"ltr":154,"hh":1824},
+  bangbaeart: {"code":"A10025927","kname":"방배아트자이","year":2025,"common":2337,"indiv":2544,"ltr":117,"hh":353},
   hyochang: {"code":"A10025533","kname":"용산롯데캐슬센터포레","year":2025,"common":1904,"indiv":1549,"ltr":134,"hh":478},
   changjeon: {"code":"A10025633","kname":"마포 웨스트리버 태영데시앙","year":2025,"common":1493,"indiv":1462,"ltr":299,"hh":276},
   sinchonsup: {"code":"A10024974","kname":"마포 아이파크 포레","year":2025,"common":1829,"indiv":2357,"ltr":213,"hh":1015},
