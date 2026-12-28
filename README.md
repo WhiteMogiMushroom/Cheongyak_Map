@@ -135,7 +135,7 @@
 | SH 예비자 공급순번 · LH 예비 모집 날짜 (`data/wait.json`) | SH 게시판 "행복주택 예비당첨자 게시" 첨부 PDF · LH 공고 목록 | 없음 |
 | 새 후보 단지 (`data/candidates.json`) | 위 공고 + OpenStreetMap 좌표 | 없음 |
 | 구독 캘린더 (`data/calendar.ics`) | 관련 공고의 접수·발표·계약일, 3일 전·당일 아침 알림 | 없음 |
-| 주변 전월세 시세 (`data/market.json`, 월요일) | 국토부 아파트 전월세 실거래가 API | `MOLIT_API_KEY` |
+| 주변 전월세 시세 (`data/market.json`, 월요일 · 실패하면 다음 날 다시) | 국토부 아파트 전월세 실거래가 API | `MOLIT_API_KEY` |
 | 디스코드 알림: 새 공고 · 마감 3일 전 · 경쟁률 게시 | 디스코드 웹후크 | `DISCORD_WEBHOOK_URL` |
 
 설정 순서

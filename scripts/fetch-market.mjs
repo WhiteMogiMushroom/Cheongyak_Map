@@ -2,6 +2,8 @@
 //   공공데이터포털 "국토교통부_아파트 전월세 실거래가 자료" (무료, 키: MOLIT_API_KEY)
 //   단지마다 같은 법정동(없으면 같은 구) · 전용면적 ±8㎡ 아파트의 최근 6개월 계약을 모아
 //   보증금을 월 비용으로 바꾼 "월 환산 비용"의 중간값을 구한다.
+//   한 번이라도 못 받으면 바로 멈추고 지난 시세를 그대로 둔다 (서버가 죽었을 때 요청마다 40초씩 기다리지 않게).
+//   --if-due: 월요일이거나 지난 시세가 7일 넘었을 때만 받는다 → 월요일에 실패하면 성공할 때까지 매일 다시 시도
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-market.mjs --dry
 import fs from 'fs'; import path from 'path';
 import { dataDir, readJSON, writeJSON, today, loadComplexes, get, LAWD, umdOf } from './lib.mjs';
@@ -58,6 +60,9 @@ export function summarize(c, deals) {
   };
 }
 
+// 시세를 받을 날인가: 월요일이거나, 받은 적이 없거나, 받은 지 7일이 지났거나
+export const marketDue = (prev, now) => !prev?.updated || new Date(now).getUTCDay() === 1 || Date.parse(now) - Date.parse(prev.updated) >= 7 * 864e5;
+
 function months(n) {
   const out = [], d = new Date(); d.setDate(1);
   for (let i = 1; i <= n; i++) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(`${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}`); }
@@ -77,6 +82,7 @@ async function fetchGu(lawd, ym, key) {
 async function main() {
   const key = process.env.MOLIT_API_KEY;
   if (!key && !FIX) { console.log('MOLIT_API_KEY 없음 → 시세 수집 건너뜀'); return; }
+  if (process.argv.includes('--if-due') && !marketDue(readJSON(OUT), today())) { console.log('시세는 월요일에만 받아요 (받은 지 7일이 안 됨)'); return; }
   const complexes = (await loadComplexes()).filter(c => c.dep != null && LAWD[c.area]);
   const gus = [...new Set(complexes.map(c => LAWD[c.area]))];
   const yms = FIX ? ['fixture'] : months(MONTHS);
@@ -84,7 +90,7 @@ async function main() {
   for (const g of gus) {
     deals[g] = [];
     for (const ym of yms) {
-      try { deals[g].push(...await fetchGu(g, ym, key)); } catch (e) { console.warn(g, ym, e.message); }
+      try { deals[g].push(...await fetchGu(g, ym, key)); } catch (e) { throw new Error(`${g} ${ym} 시세를 못 받아 지난 시세를 유지해요: ${e.message}`); }
       if (!FIX) await new Promise(r => setTimeout(r, 150));
     }
     console.log(g, deals[g].length, '건');

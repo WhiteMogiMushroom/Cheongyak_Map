@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'fs';
 import { COMPLEXES } from '../src/data.js';
 import { parseLH, parseSH, matchComplexes, merge, alertsFor, lhUrl, relevant, isCall } from '../scripts/fetch-notices.mjs';
-import { parseRent, summarize, monthlyOf, CONV } from '../scripts/fetch-market.mjs';
+import { parseRent, summarize, monthlyOf, CONV, marketDue } from '../scripts/fetch-market.mjs';
 import { umdOf, ymd } from '../scripts/lib.mjs';
 const fx = f => fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
 
@@ -92,6 +92,22 @@ test('시세: 같은 이름 단지·지나치게 낮은 계약 제외', () => {
   const xml = '<response><body><items>' + [...Array(6)].map(() => item('아크로리버하임', '흑석동', 3000, 10)).join('') + [...Array(6)].map(() => item('흑석한강센트레빌', '흑석동', 40000, 0)).join('') + [...Array(2)].map(() => item('기타', '흑석동', 2000, 5)).join('') + '</items></body></response>';
   const s = summarize(COMPLEXES.find(c => c.id === 'acroriver'), parseRent(xml));
   assert.equal(s.n, 6); assert.deepEqual(s.apts, ['흑석한강센트레빌']);
+});
+test('시세 받는 날: 월요일, 또는 월요일에 실패해 7일이 지났으면 다른 요일에도', () => {
+  const prev = { updated: '2026-12-21' };                 // 월요일에 받음
+  assert.equal(marketDue(prev, '2026-12-22'), false);
+  assert.equal(marketDue(prev, '2026-12-27'), false);
+  assert.equal(marketDue(prev, '2026-12-28'), true);      // 다음 월요일
+  assert.equal(marketDue(prev, '2026-12-29'), true);      // 월요일에 실패했으면 화요일에 다시
+  assert.equal(marketDue({ updated: '2026-12-29' }, '2026-12-30'), false);
+  assert.equal(marketDue({ updated: '2026-12-29' }, '2027-01-04'), true);   // 화요일에 받았어도 월요일로 돌아옴
+  assert.equal(marketDue(null, '2026-12-30'), true);
+});
+test('데이터 점검: 시세를 3주 넘게 못 받으면 알림', async () => {
+  const { checkData } = await import('../scripts/check-data.mjs');
+  const has = async now => (await checkData([], { items: [] }, now, { updated: '2026-12-21' })).some(([t]) => /주변 시세/.test(t));
+  assert.equal(await has('2027-01-11'), false);
+  assert.equal(await has('2027-01-12'), true);
 });
 test('법정동·날짜 정규화', () => {
   assert.equal(umdOf('당산동5가 · 영신로 247'), '당산동5가');
