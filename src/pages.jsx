@@ -230,7 +230,9 @@ export function Home({ R, S, fav, cardProps, go, open }) {
   const endOf = c => c.applyEnd || c.apply;
   const upcoming = live.filter(c => daysUntil(endOf(c)) >= 0 && c.pan !== '후순위').sort((a, b) => a.apply.localeCompare(b.apply));
   const next = upcoming[0], openNow = next && daysUntil(next.apply) <= 0;
-  const site = next && (APPLY_SITES[next.sup] || APPLY_SITES.SH);
+  const siteOf = c => APPLY_SITES[c.sup] || APPLY_SITES.SH, site = next && siteOf(next);
+  // 같은 날 접수가 시작되는 다른 공고 (예: LH 행복주택과 SH 미리내집이 겹칠 때). 공고마다 한 줄씩
+  const also = next ? [...new Map(upcoming.filter(c => c.apply === next.apply && c.next !== next.next).map(c => [c.next, c])).values()] : [];
   const top = live.filter(c => R[c.id].rank).sort((a, b) => R[a.id].rank - R[b.id].rank).slice(0, 3);
   const near = live.filter(c => c.pan !== '후순위' && R[c.id].hasPrice && !R[c.id].feasible && R[c.id].critPass)
     .sort((a, b) => (PAN_ORDER[a.pan] - PAN_ORDER[b.pan]) || (R[a.id].savedNeeded - R[b.id].savedNeeded)).slice(0, 3);
@@ -251,12 +253,19 @@ export function Home({ R, S, fav, cardProps, go, open }) {
             ? <div className="mt-1 flex items-end gap-2"><span className="text-[44px] font-bold leading-none tracking-tight">{daysUntil(endOf(next)) === 0 ? '오늘 마감' : `마감 D-${daysUntil(endOf(next))}`}</span><span className="pb-1 text-sm text-white/80">{next.apply.slice(5).replace('-', '.')} ~ {endOf(next).slice(5).replace('-', '.')}</span></div>
             : <div className="mt-1 flex items-end gap-2"><span className="text-[44px] font-bold leading-none tracking-tight">D-{daysUntil(next.apply)}</span><span className="pb-1 text-sm text-white/80">{next.apply}{next.applyEnd ? ` ~ ${next.applyEnd.slice(5)}` : ''}</span></div>}
           <div className="mt-2 text-[15px] font-semibold">{next.next}</div>
-          <div className="mt-0.5 text-[14px] text-white/75">{upcoming.filter(c => c.apply === next.apply).length}곳 해당 · {applyFixed(next) ? '날짜는 공고 본문 기준' : '날짜는 예년 일정 기준 추정'}</div>
+          <div className="mt-0.5 text-[14px] text-white/75">{upcoming.filter(c => c.apply === next.apply && c.next === next.next).length}곳 해당 · {applyFixed(next) ? '날짜는 공고 본문 기준' : '날짜는 예년 일정 기준 추정'}</div>
           {next.applyHours && <div className="mt-0.5 text-[14px] text-white/75">접수 시간 {next.applyHours}</div>}
           <div className="mt-2 flex flex-wrap gap-2">
             {openNow && <a href={site[1]} target="_blank" rel="noopener" className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-white px-3.5 text-[14px] font-bold text-brand-700">{site[0]} <Ico n="external" /></a>}
             <RoundButton c={next} R={R} className="min-h-[40px] rounded-full bg-white/15 px-3.5 text-[14px] font-semibold text-white hover:bg-white/25" label="같은 공고 단지 비교하기" />
           </div>
+          {also.length > 0 && <div className="mt-3 border-t border-white/20 pt-2.5">
+            <div className="text-[13px] text-white/75">{openNow ? '함께 접수 중인 다른 공고' : '같은 날 시작하는 다른 공고'}</div>
+            {also.map(c => <div key={c.next} className="mt-1 flex items-center justify-between gap-2">
+              <button type="button" onClick={() => open(c.id)} className="min-h-[44px] min-w-0 flex-1 text-left text-[15px] font-semibold">{c.next}{applyFixed(c) ? '' : ' · 추정'}</button>
+              {openNow && <a href={siteOf(c)[1]} target="_blank" rel="noopener" className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full bg-white px-3.5 text-[14px] font-bold text-brand-700">{siteOf(c)[0]} <Ico n="external" /></a>}
+            </div>)}
+          </div>}
           {openNow && <p className="mt-2 text-[13px] text-white/80">같은 공고 안에서는 한 곳만 신청하세요. 두 곳 이상 내면 모두 무효예요.</p>}
         </> : <div className="text-xl font-bold">예정된 청약이 없어요</div>}
         <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/20 pt-3">

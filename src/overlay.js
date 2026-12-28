@@ -85,13 +85,44 @@ export function hasNewlywed(c, sec) {
   return false;
 }
 
+// 단지마다 따로가 아니라 차수별로 한 번에 모집하는 SH 신혼부부 공고: 어느 유형 카드의 일정인지 제목으로 가린다
+//  '제9차 장기전세주택2(미리내집)' → 장기전세Ⅱ · '제2차 일반주택형 미리내집'·'신혼·신생아 매입임대' → 매입임대Ⅱ
+//  일반 장기전세('제52차 장기전세주택')·청년 매입임대·잔여세대·공공한옥은 다른 공고라 null
+export function shProgram(title) {
+  const t = String(title || '').replace(/[\s·.,]/g, '');
+  if (!/모집/.test(t) || /결과|경쟁률|당첨|발표|계약|서류|연장|잔여|한옥/.test(t)) return null;
+  if (/일반주택형/.test(t) || (/매입임대/.test(t) && /신혼|신생아/.test(t))) return '매입임대';
+  if (/장기전세(주택)?(2|Ⅱ|II)|미리내집/.test(t)) return '장기전세';
+  return null;
+}
+const plusDays = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
+// 위 공고의 본문 일정을 그 유형 카드에 넣는다. 접수가 끝났으면 신청한 사람이 볼 지난 회차(pastRound)로만 남긴다
+function applyProgram(x, c, now) {
+  const d = x.detail, next = `${x.title.replace(/\s*\([^()]*\d{4}[^()]*\)\s*$/, '').replace(/\s*입주자\s*모집\s*공고/, '')} (접수 ${+d.apply[0].slice(5, 7)}.${+d.apply[0].slice(8)}~${+d.apply[1].slice(5, 7)}.${+d.apply[1].slice(8)})`;
+  const rd = { notice: d.notice || x.date, apply: d.apply[0], applyEnd: d.apply[1], winner: d.winner || null, docsAnn: d.docsAnnounce || null, docsDue: d.docs || null };
+  if (d.apply[1] < now) {
+    if (!rd.winner || rd.winner < now || (c.pastRound && c.pastRound.apply >= rd.apply)) return false;
+    c.pastRound = { ...rd, next, sched: c.sched, schedFrom: { id: x.id } };
+    return true;
+  }
+  if (c.schedFrom && c.schedFrom.id !== x.id) return false;
+  if (c.schedFrom && Object.keys(rd).every(k => String(c[k] ?? '') === String(rd[k] ?? ''))) return false;
+  // 계약·입주는 본문에 없어 추정: 당첨 발표 2주 뒤 계약 → 두 달 뒤 입주 (data.js 에 이미 이 회차로 적어 둔 단지는 그 값)
+  if (c.apply !== rd.apply) { c.contract = plusDays(rd.winner || rd.applyEnd, 14); c.movein = plusDays(c.contract, 60); }
+  Object.assign(c, rd, { next, inNotice: null, schedFrom: { id: x.id, title: x.title, url: x.url, date: x.date } });
+  return true;
+}
+
 // SH 행복주택 정기 모집공고(본문 일정) → 같은 회차(SH1/SH2)·같은 해 일정으로 잡힌 SH 행복주택 단지의 공고·접수일을 바꾼다.
 // 이 단지가 이번 공고 공급 목록에 실제로 들어 있는지는 첨부 공고문에만 있어 앱이 알 수 없다 → 화면에 "포함 여부는 공고문 확인"
 export function applySHSched(n, list = COMPLEXES, now = new Date().toISOString().slice(0, 10)) {
   let changed = 0;
   for (const x of n?.items || []) {
     const d = x.detail;
-    if (x.src !== 'SH' || !d?.round || !d.apply) continue;
+    if (x.src !== 'SH' || !d?.apply) continue;
+    const prog = shProgram(x.title);
+    if (prog) { for (const c of list) if (c.sup === 'SH' && !c.mine && !c.liveFrom && (c.type || '').includes(prog) && applyProgram(x, c, now)) changed++; continue; }
+    if (!d.round) continue;
     for (const c of list) {
       if (c.sup !== 'SH' || !/행복주택/.test(c.type || '') || c.liveFrom || c.schedFrom) continue;
       // 같은 회차로 잡힌 단지(회차 해 = 공고일의 해), 또는 다른 회차로 잡혀 있어도 이번 공고 표에 신혼부부 행이 있고 접수가 더 이른 단지

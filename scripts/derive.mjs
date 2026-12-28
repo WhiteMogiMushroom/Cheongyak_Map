@@ -90,7 +90,7 @@ export function buildICS(items, now = today()) {
     if (d?.win) add(x, 'win', d.win, null, '발표', ['D0']);
     if (d?.winner && !d.win) add(x, 'win', d.winner, null, '당첨 발표', ['D0']);
     if (d?.contract) add(x, 'contract', d.contract, null, '계약', ['D1', 'D0']);
-    if (x.close) add(x, 'close', x.close, null, '마감', ['D3', 'D0']);
+    if (x.close && x.src !== 'SH') add(x, 'close', x.close, null, '마감', ['D3', 'D0']);
   }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//cheongyak-map//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:청약맵 공고', 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
     ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
@@ -114,7 +114,7 @@ export function buildScheduleICS(complexes, now = today()) {
     const pr = c.pastRound;
     if (pr) for (const [k, t, alarms] of KINDS.filter(([k]) => k !== 'apply' && k !== 'movein')) {
       const d = k === 'docs' ? pr.docsDue?.[0] : pr[k]; if (!d || d < now) continue;
-      rows.push({ c: { ...c, docsDue: pr.docsDue, next: pr.next, id: c.id + '-prev' }, k, t: `${t} · ${String(pr.next || '').split(' (')[0]}`, alarms, d, est: pr.fixed && !(pr.sched === 'LH_SE' && k === 'contract') ? '' : ' (추정)', past: true });
+      rows.push({ c: { ...c, docsDue: pr.docsDue, next: pr.next, id: c.id + '-prev' }, k, t: `${t} · ${String(pr.next || '').split(' (')[0]}`, alarms, d, est: (pr.fixed && !(pr.sched !== 'SH3' && k === 'contract')) || (pr.schedFrom && k !== 'contract') ? '' : ' (추정)', past: true });
     }
   }
   // 같은 날 같은 일정(예: 정기공고 한 회차에 30곳)이면 알림은 첫 단지에만 한 번 "○○ 외 N곳"으로
