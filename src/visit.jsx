@@ -20,8 +20,10 @@ const tx = async (mode, f) => { const d = await db(); return new Promise((res, r
 async function listPhotos(cid) {
   const d = await db();
   return new Promise(res => { const out = []; const r = d.transaction('photos').objectStore('photos').openCursor(IDBKeyRange.bound(cid + ':', cid + ':￿'));
-    r.onsuccess = () => { const c = r.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); }; r.onerror = () => res([]); });
+    r.onsuccess = () => { const c = r.result; if (c) { out.push([c.key, toBlob(c.value)]); c.continue(); } else res(out); }; r.onerror = () => res([]); });
 }
+// 사파리 개인정보 보호 창은 IndexedDB 에 Blob 을 못 넣어서 { type, buf } 로 저장한다. 전에 Blob 으로 저장한 사진도 그대로 읽는다
+const toBlob = v => v instanceof Blob ? v : new Blob([v.buf], { type: v.type });
 // 긴 변 1280px JPEG로 줄여서 저장
 async function shrink(file) {
   const img = await createImageBitmap(file);
@@ -70,7 +72,7 @@ export function PhotoGrid({ prefix, alt, add: addText = '사진 추가' }) {
   useEffect(() => { load(); }, [prefix]);
   useEffect(() => () => photos.forEach(([, u]) => URL.revokeObjectURL(u)), [photos]);
   const add = async e => {
-    for (const f of [...(e.target.files || [])].slice(0, 6)) { const b = await shrink(f); await tx('readwrite', s => s.put(b, `${prefix}:${Date.now()}${Math.random().toString(36).slice(2, 5)}`)); }
+    for (const f of [...(e.target.files || [])].slice(0, 6)) { const b = await shrink(f), v = { type: b.type, buf: await b.arrayBuffer() }; await tx('readwrite', s => s.put(v, `${prefix}:${Date.now()}${Math.random().toString(36).slice(2, 5)}`)); }
     e.target.value = ''; load();
   };
   const del = async k => { if (!confirm('이 사진을 지울까요?')) return; await tx('readwrite', s => s.delete(k)); load(); };

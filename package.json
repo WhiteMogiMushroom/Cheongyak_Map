@@ -5,13 +5,16 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
+    "e2e": "playwright test",
     "validate": "node scripts/validate.mjs",
     "fetch:notices": "node scripts/fetch-notices.mjs",
     "fetch:market": "node scripts/fetch-market.mjs",
     "geocode": "node scripts/geocode.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "esbuild": "0.28.2",
+    "leaflet": "1.9.4",
     "preact": "^10.29.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",

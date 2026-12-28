@@ -20,7 +20,7 @@ export function QuickChips({ q }) {
   return (
     <>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:flex-wrap lg:px-0 [scrollbar-width:none]">
-        {shown.map(f => <button key={f.id} onClick={() => q.toggle(f.id)} aria-pressed={q.active.has(f.id)} className={cx('hit shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1 transition', q.active.has(f.id) ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{f.label(f.v)}</button>)}
+        {shown.map(f => <button key={f.id} onClick={() => q.toggle(f.id)} aria-pressed={q.active.has(f.id)} className={cx('hit shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold ring-1 transition', q.active.has(f.id) ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{f.label(f.v)}</button>)}
         {q.active.size > 0 && <button onClick={q.clear} className="hit shrink-0 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-slate-500">초기화</button>}
         <button onClick={() => setEdit(true)} aria-label="빠른 필터 설정" className="hit shrink-0 rounded-full bg-white px-2.5 py-1.5 text-[14px] text-slate-500 ring-1 ring-slate-200"><Ico n="settings" /></button>
       </div>
