@@ -171,7 +171,7 @@ test('청약 기록은 백업·공유에 포함', async () => {
 });
 
 // 관리비 · 주변 · 경기 북부 · 서류
-import { moneyAt, calcOne, DEFAULTS } from '../src/calc.js';
+import { moneyAt, calcOne, DEFAULTS, tenureOf, tenureText } from '../src/calc.js';
 import { FEES } from '../src/fees.js';
 import { NEARBY, NEAR_GROUPS } from '../src/nearby.js';
 import { docsFor } from '../src/docs.js';
@@ -447,4 +447,31 @@ test('SH 공고 마감일: 본문 접수 마지막 날 → 마감 3일 전 알�
   const items = fillClose([{ src: 'SH', id: 'a', title: T9, rel: true, close: null, detail: parseSHDetail(V9, T9) }, { src: 'SH', id: 'b', title: 'x', rel: true, close: null }]);
   assert.deepEqual(items.map(x => x.close), ['2027-01-06', null]);
   assert.deepEqual(dueSoon(items, '2027-01-03').map(x => x.id), ['a']);
+});
+
+// ---- SH 청년안심주택(공공임대) 공고 ----
+import { checkElig as eligY, score as scoreY, PROFILE0 as P0Y } from '../src/elig.js';
+const TY = '2026년 3차 청년안심주택(공공임대) 입주자 모집공고';
+const VY = '<p>■ 모집공고일 : 2026.12.28.(월)</p><p>■ 인터넷 접수 : 2027.01.25.(월) 10:00 ~ 2027.01.27.(수) 17:00</p><p>■ 서류심사대상자 발표 : 2027.02.04.(목)</p><p>■ 서류제출기간 : 2027.02.10.(수) ~ 2027.02.12.(금)</p><p>■ 당첨자 발표 : 2027.05.21.(금) 예정</p>';
+test('청년안심주택 공고: 그 카드에만 잇고, 본문 일정이 앱에 적어 둔 값과 같다', () => {
+  assert.deepEqual(matchC({ src: 'SH', title: TY }, COMPLEXES).map(m => m.id), ['youthsafe']);   // 통합공공임대 카드에는 안 붙음
+  for (const t of ['2026년 2차 청년안심주택(2026. 7. 31. 공고) 당첨자 및 예비자 발표', '2025년 3차 청년안심주택(2025. 12. 30. 공고) 예비6차 당첨자 발표']) assert.equal(shProgram(t), null, t);
+  assert.ok(isSHSchedCall(TY));
+  const detail = parseSHDetail(VY, TY), n = { items: [{ src: 'SH', id: 'SH-315688', title: TY, url: 'u', date: '2026-12-28', detail }] };
+  const orig = COMPLEXES.find(c => c.id === 'youthsafe');
+  assert.equal(applySHSched(n, [structuredClone(orig)], '2026-12-29'), 0);
+  const { nextRound, schedFrom, fixed, applyEnd, ...old } = structuredClone(orig);
+  Object.assign(old, nextRound);
+  assert.equal(applySHSched(n, [old], '2026-12-29'), 1);
+  assert.deepEqual([old.apply, old.applyEnd, old.winner, old.next], [orig.apply, orig.applyEnd, orig.winner, orig.next]);
+  const L = [structuredClone(orig)]; rollAll('2027-01-28', L);
+  assert.deepEqual([L[0].apply, applyFixed(L[0]), L[0].pastRound.winner], ['2027-04-13', false, '2027-05-21']);
+});
+test('청년안심주택 자격: 행복주택이 아니라 신혼부부Ⅱ 기준', () => {
+  const c = COMPLEXES.find(x => x.id === 'youthsafe'), inc = P => eligY(c, { ...P0Y, ...P }).checks.find(x => x.k === '소득').ok;
+  assert.equal(inc({ inc1: 9800 }), true); assert.equal(inc({ inc1: 9900 }), false);                      // 외벌이 821.3만
+  assert.equal(inc({ inc1: 7300, inc2: 7400 }), true); assert.equal(inc({ inc1: 7400, inc2: 7500 }), false); // 맞벌이 1,231.9만
+  assert.equal(eligY(c, { ...P0Y, inc1: 5000 }).ok, null);   // 나이는 앱이 몰라 '확인 필요'
+  assert.equal(scoreY(c, P0Y), null);
+  assert.equal(tenureText(tenureOf(c)), '10년 (자녀 14년)');
 });
