@@ -157,7 +157,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
     <div className="min-w-0">
       <div className="flex items-center gap-1 text-[13px] text-slate-600">{k}{asm && <Est />}</div>
       <div className={cx('truncate font-bold tracking-tight', hi ? 'text-[18px] text-brand-600' : 'text-[16px]')}>{v}</div>
-      {sub && <div className="truncate text-[13px] text-slate-600">{sub}</div>}
+      {sub && <div className="text-[13px] leading-snug text-slate-600">{sub}</div>}
     </div>);
   return (
     <Card className={cx('cursor-pointer select-none transition active:scale-[.99] [-webkit-touch-callout:none]', dim && 'dim-card')} onClick={onOpen} {...lp}>
@@ -166,7 +166,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         {compare !== undefined && <label onClick={e => e.stopPropagation()} className="-my-2 -ml-2 grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" checked={compare} onChange={onCompare} className="size-5 accent-brand-600" aria-label="비교에 추가" /></label>}
         {r.rank ? <span className="w-5 shrink-0 text-center text-[17px] font-bold text-brand-600">{r.rank}</span> : <span className="shrink-0 text-[13px] font-bold text-slate-500">{c.pan === '후순위' ? '' : r.excluded ? '제외' : '패스'}</span>}
         <h3 className="min-w-0 flex-1 text-[16px] font-bold leading-snug tracking-tight break-keep line-clamp-2"><button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} className="text-left focus-visible:underline">{c.name}</button></h3>
-        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-my-2 -mr-2 grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-6" /></button>
+        <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('-my-2 -mr-2 grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-300')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-6" /></button>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <PanBadge pan={c.pan} size="sm" />
@@ -186,13 +186,14 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         {big && <PlanViewer c={c} onClose={() => setBig(false)} onInfo={() => { setBig(false); onOpen?.(); }} infoLabel="단지 상세" />}
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
           {svcOn
-            ? <Stat k="면적 (서비스)" v={<>{c.size}형 <SvcTag c={c} className="text-[0.85em]" /></>} sub={`${Math.round(py(c.size))}평 · ${rm.short}`} asm={a('size')} />
+            ? <Stat k={`면적 · ${Math.round(py(c.size))}평`} v={<>{c.size}형 <SvcTag c={c} className="text-[0.85em]" /></>} sub={rm.short} asm={a('size')} />
             : <Stat k="면적" v={`${c.size}㎡ · ${Math.round(py(c.size))}평`} sub={rm.short} asm={a('size')} />}
           <Stat hi k="총 보증금" v={r.hasPrice ? won(c.dep) : '-'} asm={r.hasPrice && pa} />
           <Stat k="입주 시기" v={ym(c.movein)} asm={!live} />
-          <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} sub={r.hasPrice ? `월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)} + 관리비 ${fmt1(r.mgmt)}` : null} asm={r.hasPrice && pa} />
+          <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} asm={r.hasPrice && pa} />
         </div>
       </div>
+      {r.hasPrice && <p className="tnum mt-2 border-t border-slate-100 pt-2 text-[13px] text-slate-600">월세 {fmt1(c.rent)} + 이자 {fmt1(r.interest)} + 관리비 {fmt1(r.mgmt)}만</p>}
     </Card>
   );
 }
@@ -226,7 +227,7 @@ export function ComplexRow({ c, r, fav, onFav, onOpen, compare, onCompare }) {
         <span className="mt-0.5 flex items-center gap-1 overflow-hidden"><VerdictChip c={c} r={r} /><OfferChip c={c} />{c.liveFrom && <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[12px] font-bold text-emerald-700">공고 확정</span>}</span>
       </span>
       <span className="shrink-0 text-right"><b className={cx('block text-[15px] font-bold text-brand-600', r.hasPrice && pa && 'asm rounded px-1')}>{r.hasPrice ? `${fmt1(r.monthly)}만` : '-'}</b><span className="block text-[12px] text-slate-500">월 주거비</span></span>
-      <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-200')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-5" /></button>
+      <button onClick={e => { e.stopPropagation(); onFav(); }} className={cx('grid size-11 shrink-0 place-items-center', fav ? 'text-amber-400' : 'text-slate-300')} aria-label={fav ? '관심 빼기' : '관심'} aria-pressed={fav}><Icon.star className="size-5" /></button>
     </div>);
 }
 
@@ -273,18 +274,38 @@ function Row({ color, dashed, icon, tag, title, sub, min }) {
   );
 }
 
+// 손잡이를 아래로 끌어 닫기: 90px 넘게 내리거나 빠르게 튕기면 닫고, 아니면 제자리로. 위로는 끌리지 않는다
+function useSheetDrag(panel, onClose) {
+  const s = useRef(null);
+  const end = close => e => {
+    const a = s.current, el = panel.current; if (!a || !el || e.pointerId !== a.id) return;
+    s.current = null;
+    const dy = Math.max(0, e.clientY - a.y);
+    if (close && dy > 12 && (dy > 90 || dy / Math.max(1, e.timeStamp - a.t) > 0.5)) return onClose();
+    el.style.transition = 'transform 200ms var(--ease-out)'; el.style.transform = '';
+  };
+  return {
+    onPointerDown: e => { if (s.current || e.button > 0) return; s.current = { id: e.pointerId, y: e.clientY, t: e.timeStamp }; e.currentTarget.setPointerCapture?.(e.pointerId); const el = panel.current; el.style.animation = 'none'; el.style.transition = 'none'; },
+    onPointerMove: e => { const a = s.current; if (a && e.pointerId === a.id) panel.current.style.transform = `translateY(${Math.max(0, e.clientY - a.y)}px)`; },
+    onPointerUp: end(true), onPointerCancel: end(false),
+  };
+}
+
 export function Sheet({ open, onClose, children, title, wide }) {
   useEffect(() => { if (!open) return; const f = e => e.key === 'Escape' && onClose(); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [open, onClose]);
   // 열리면 시트로 초점을 옮기고, 닫히면 연 버튼으로 돌려준다
   const panel = useRef(null);
   useEffect(() => { if (!open) return; const back = document.activeElement; panel.current?.focus({ preventScroll: true }); return () => back?.focus?.({ preventScroll: true }); }, [open]);
+  const drag = useSheetDrag(panel, onClose);
   if (!open) return null;
   // body 로 띄운다: 부모에 backdrop-blur·transform 이 있으면 fixed 가 그 안에 갇혀 잘리기 때문
   return createPortal(
-    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-slate-900/40 lg:items-center lg:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] flex items-end justify-center anim-fade bg-slate-900/40 lg:items-center lg:p-6" onClick={onClose}>
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={cx('anim-up sheet-scroll outline-none max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-5 pb-10 pt-3 lg:max-h-[88vh] lg:rounded-3xl lg:px-7 lg:pb-8', wide && 'lg:max-w-3xl')} onClick={e => e.stopPropagation()}>
-        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
-        <div className="mb-1 flex items-center justify-between">{title ? <h2 className="text-lg font-bold">{title}</h2> : <span />}<button onClick={onClose} className="rounded-full bg-slate-100 p-1.5 text-slate-600" aria-label="닫기"><Icon.close className="size-5" /></button></div>
+        {/* 손잡이: 잡고 아래로 끌면 닫힌다 (누르는 닫기 버튼은 따로 있다) */}
+        <div {...drag} aria-hidden="true" className="-mx-5 -mt-3 flex h-7 cursor-grab touch-none items-center justify-center lg:hidden"><span className="h-1.5 w-10 rounded-full bg-slate-300" /></div>
+        {/* 제목이 없으면(단지 상세) 닫기를 첫 줄 오른쪽에 겹쳐 빈 줄을 없앤다 */}
+        <div className={title ? 'mb-1 flex items-center justify-between gap-3' : 'relative z-20 flex h-0 justify-end'}>{title && <h2 className="min-w-0 text-lg font-bold">{title}</h2>}<button onClick={onClose} className="hit grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200" aria-label="닫기"><Icon.close className="size-5" /></button></div>
         {children}
       </div>
     </div>

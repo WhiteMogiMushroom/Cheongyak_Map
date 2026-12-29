@@ -33,6 +33,12 @@ body { @apply bg-slate-100 text-slate-900 antialiased; -webkit-tap-highlight-col
 .dest { display:flex; align-items:center; justify-content:center; width: 26px; height: 26px; border-radius: 9px; background: #111827; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 @keyframes up { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-up { animation: up .26s var(--ease-out); }
+@keyframes fade { from { opacity: 0 } }
+.anim-fade { animation: fade .2s ease-out; }
+/* 제목은 마지막 줄에 한 낱말만 남지 않게 */
+h1, h2, h3 { text-wrap: balance; }
+/* 자금 탭 바로 가기: 위에 붙은 머리글·바로 가기 줄에 가리지 않게 */
+#backup, [id^='m-'], #loan-guide { scroll-margin-top: 116px; }
 /* UI 다듬기 (web-design-guidelines · emil-design-eng) */
 :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
 /* 누르면 살짝 눌리는 느낌: 크기·위치가 바뀌는 행(목록 줄)엔 쓰지 않고 버튼만 */

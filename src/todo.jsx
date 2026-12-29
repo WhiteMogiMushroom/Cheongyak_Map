@@ -57,19 +57,19 @@ export function TodoCard({ R, fav, open, go, heroDate }) {
               <button type="button" onClick={() => ops.upd(x.e.id, { stage: 'lose', note: [x.e.note, '서류심사 대상 아님'].filter(Boolean).join(' · ') })} className="min-h-[40px] flex-1 rounded-xl bg-white text-[14px] font-bold text-slate-700 ring-1 ring-slate-200">아니에요</button>
             </div></div>;
           if (x.kind === 'docsDue') return <Row key={x.e.id} icon="check" tone="bg-red-50 text-red-600" onClick={() => setMode(true)} title={`서류 제출 ${x.d > 0 ? `마감 D-${x.d}` : '오늘 마감'} · ${x.c.name}`} sub={`${md2(x.from)}~${md2(x.date)} · 서류 준비 ${done}/${docs.length} · 눌러서 체크리스트`} />;
-          return <Row key={x.e.id} icon="clock" tone="bg-slate-100 text-slate-600" onClick={() => open(x.c.id)} title={`${x.kind === 'docsAnnWait' ? '서류 대상자 발표' : '당첨 발표'} D-${x.d} · ${x.c.name}`} sub={`${x.date} · 신청한 단지`} />;
+          return <Row key={x.e.id} icon="clock" tone="bg-brand-50 text-brand-600" onClick={() => open(x.c.id)} title={`${x.kind === 'docsAnnWait' ? '서류 대상자 발표' : '당첨 발표'} D-${x.d} · ${x.c.name}`} sub={`${x.date} · 신청한 단지`} />;
         })}
         {N && !(T.from === 'auto' && N.date === heroDate && N.d > APPLY_MODE_DAYS) && <Row icon="cal" tone={soon ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'} onClick={() => soon ? setMode(true) : open(N.list[0].id)}
           title={`${N.d > 0 ? `D-${N.d}` : N.d === 0 ? '오늘' : '접수 중'} · ${N.list[0].name}${N.list.length > 1 ? ` 외 ${N.list.length - 1}곳` : ''} 청약`}
           sub={`${N.date}${N.list.some(c => !applyFixed(c)) ? ' · 예년 기준 추정' : ' · 공고 확정'}${soon ? ' · 눌러서 접수 모드' : ''}`} />}
-        {tasks.slice(0, 2).map(x => <Row key={x.c.id} icon="notice" tone="bg-emerald-50 text-emerald-700" onClick={() => open(x.c.id)} title={`공고 확정 · ${x.c.name}`}
+        {tasks.slice(0, 2).map(x => <Row key={x.c.id} icon="notice" tone="bg-brand-50 text-brand-600" onClick={() => open(x.c.id)} title={`공고 확정 · ${x.c.name}`}
           sub={x.steps.map(s => `${s.t.replace('청약 ', '').replace('당첨자 ', '')} ${md(s.d)}${s.sub}`).join(' · ')} />)}
-        {tasks.length > 0 && <button type="button" onClick={icsAll} className="mb-1 ml-12 flex min-h-[44px] items-center gap-1 text-[14px] font-semibold text-emerald-700"><Ico n="cal" /> 확정 일정 캘린더에 넣기 (3일 전 알림)</button>}
-        {!pay.log.includes(pay.now) && <Row icon="won" tone="bg-sky-50 text-sky-700" onClick={() => pay.toggle(pay.now)} title={`${+pay.now.slice(5)}월 청약통장 납입 체크`} sub={`눌러서 납입했다고 기록 · 배점 납입 횟수 ${P.payCount || 0}회 → ${(P.payCount || 0) + 1}회`} />}
-        <Row icon="check" tone="bg-green-50 text-green-600" onClick={() => setMode(true)} title={`신청 서류 미리 준비 ${done}/${docs.length}`} sub={done === docs.length ? '다 챙겼어요' : `다음: ${docs.find(x => !prep[x.id])?.t}`}
+        {tasks.length > 0 && <button type="button" onClick={icsAll} className="mb-1 ml-12 flex min-h-[44px] items-center gap-1 text-[14px] font-semibold text-brand-600"><Ico n="cal" /> 확정 일정 캘린더에 넣기 (3일 전 알림)</button>}
+        {!pay.log.includes(pay.now) && <Row icon="won" tone="bg-brand-50 text-brand-600" onClick={() => pay.toggle(pay.now)} title={`${+pay.now.slice(5)}월 청약통장 납입 체크`} sub={`눌러서 납입했다고 기록 · 배점 납입 횟수 ${P.payCount || 0}회 → ${(P.payCount || 0) + 1}회`} />}
+        <Row icon="check" tone="bg-brand-50 text-brand-600" onClick={() => setMode(true)} title={`신청 서류 미리 준비 ${done}/${docs.length}`} sub={done === docs.length ? '다 챙겼어요' : `다음: ${docs.find(x => !prep[x.id])?.t}`}
           right={<span className="mr-1 h-1.5 w-14 overflow-hidden rounded-full bg-slate-100"><span className="block h-full bg-green-500" style={{ width: `${done / Math.max(1, docs.length) * 100}%` }} /></span>} />
-        {t1 && R[t1.id].need > 0 && <Row icon="won" tone="bg-amber-50 text-amber-600" onClick={() => go('money')} title={`매달 ${fmt(R[t1.id].need)}만 원씩 더 모으기`} sub={`${t1.name} 계약·입주 현금 ${won(R[t1.id].cashTotal)} 기준`} />}
-        {waiting.length > 0 && <Row icon="clock" tone="bg-slate-100 text-slate-600" onClick={() => go('plan')} title={`결과 기다리는 신청 ${waiting.length}건`} sub={waiting.map(x => COMPLEXES.find(c => c.id === x.cid)?.name).filter(Boolean).slice(0, 2).join(', ')} />}
+        {t1 && R[t1.id].need > 0 && <Row icon="won" tone="bg-brand-50 text-brand-600" onClick={() => go('money')} title={`매달 ${fmt(R[t1.id].need)}만 원씩 더 모으기`} sub={`${t1.name} 계약·입주 현금 ${won(R[t1.id].cashTotal)} 기준`} />}
+        {waiting.length > 0 && <Row icon="clock" tone="bg-brand-50 text-brand-600" onClick={() => go('plan')} title={`결과 기다리는 신청 ${waiting.length}건`} sub={waiting.map(x => COMPLEXES.find(c => c.id === x.cid)?.name).filter(Boolean).slice(0, 2).join(', ')} />}
         <CritChange />
       </div>
       <button onClick={() => setMode(true)} className="mt-2 w-full rounded-xl bg-brand-600 py-2.5 text-[14px] font-bold text-white">접수 모드 열기</button>
