@@ -95,6 +95,66 @@ test('두 곳을 비교하고 그림으로 저장하고 인쇄 창을 연다', a
   await expect(pop.locator('tbody tr')).toHaveCount(2);
 });
 
+test('비교 줄: 한 곳만 골라도 안내가 뜨고, 네 번째는 막고 알려 준다', async ({ page, context }, info) => {
+  await seed(context);
+  await page.goto('#list');
+  const box = page.getByRole('checkbox', { name: '비교에 추가' });
+  await box.nth(0).check();
+  await expect(page.getByText('한 곳 골랐어요')).toBeVisible();
+  for (const i of [1, 2]) await box.nth(i).check();
+  await box.nth(3).click();
+  await expect(page.getByText('비교는 3곳까지예요')).toBeVisible();
+  await expect(box.nth(3)).not.toBeChecked();
+  await shot(page, info, '비교-줄');
+  await page.getByRole('button', { name: '지우기', exact: true }).click();
+  await expect(page.getByRole('button', { name: /곳 비교하기/ })).toHaveCount(0);
+  await expect(box.nth(0)).not.toBeChecked();
+});
+
+test('홈의 가능·관심 숫자를 누르면 그만큼만 목록에 나온다', async ({ page, context }) => {
+  await seed(context, { fav: ['hyochang'] });
+  await page.goto('');
+  const names = pane(page).locator('h3 button');
+  const n = +(await page.getByRole('button', { name: /^가능 \d+곳/ }).innerText()).match(/\d+/)[0];
+  await page.getByRole('button', { name: /^가능 \d+곳/ }).click();
+  await expect(names).toHaveCount(n);
+  await expect(page).toHaveTitle('목록 · 청약맵');
+  await nav(page, '홈').click();
+  await page.getByRole('button', { name: '관심 1곳 목록 보기' }).click();
+  await expect(names).toHaveCount(1);
+});
+
+test('상세 창의 손잡이를 아래로 끌면 닫히고, 조금만 끌면 그대로다', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'iphone', 'PC 화면에는 손잡이가 없다');
+  await seed(context);
+  await openFirst(page);
+  await page.waitForTimeout(400);
+  const grab = sheet(page).locator('.cursor-grab');
+  const pull = async dy => {
+    const b = await grab.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    for (const k of [0.3, 0.6, 1]) { await page.mouse.move(x, y + dy * k); await page.waitForTimeout(60); }
+    await page.mouse.up();
+  };
+  await pull(30);
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await pull(220);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('자금: 바로 가기로 옮겨 가고 단지는 나눠서 보여 준다', async ({ page, context }) => {
+  await seed(context);
+  await page.goto('#money');
+  await page.getByRole('group', { name: '자금 탭 바로 가기' }).getByRole('button', { name: '단지별 자금' }).click();
+  await expect(page.getByRole('heading', { name: '후보별 필요 자금' })).toBeInViewport();
+  const more = page.getByRole('button', { name: /곳 더 보기/ });
+  const cards = page.locator('#m-need .cursor-pointer');
+  await expect(cards).toHaveCount(10);
+  await more.click();
+  await expect(cards).toHaveCount(30);
+});
+
 test('일정: 다가오는 접수를 열고, 달력에서 날짜를 누르면 그날 일정만 보인다', async ({ page, context }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-29T10:00:00+09:00'));
   await seed(context);
