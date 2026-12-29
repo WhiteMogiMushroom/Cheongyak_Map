@@ -22,7 +22,7 @@ export function RoundButton({ c, R, className, label }) {
   </>;
 }
 
-function RoundSheet({ c, L, R, onClose }) {
+export function RoundSheet({ c, L, R, onClose }) {
   const [pick, setPick] = useState(() => new Set([c.id]));
   const list = [...L].sort((a, b) => key(R[a.id]) - key(R[b.id]));
   const tog = id => setPick(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.size < 3 ? n.add(id) : alert('최대 3곳까지 비교할 수 있어요'); return n; });

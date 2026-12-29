@@ -95,6 +95,26 @@ test('두 곳을 비교하고 그림으로 저장하고 인쇄 창을 연다', a
   await expect(pop.locator('tbody tr')).toHaveCount(2);
 });
 
+test('일정: 다가오는 접수를 열고, 달력에서 날짜를 누르면 그날 일정만 보인다', async ({ page, context }, info) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T10:00:00+09:00'));
+  await seed(context);
+  await page.goto('#cal');
+  await expect(pane(page)).toContainText('이 달에는 일정이 없어요');
+  await page.getByRole('button', { name: /다음 일정 보기: 1\.4/ }).click();
+  await expect(page.getByRole('heading', { name: '1.4(월) 일정' })).toBeVisible();
+  // 접수 기간 가운데 날에도 나온다
+  await page.getByRole('button', { name: /^1월 12일/ }).click();
+  const row = pane(page).getByRole('button', { name: /접수 1\.11\(월\)~1\.13\(수\)/ });
+  await row.click();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+  await shot(page, info, '일정-날짜');
+  await page.getByRole('button', { name: '1월 전체 보기' }).click();
+  await expect(page.getByRole('heading', { name: '1월 일정', exact: true })).toBeVisible();
+  await noSideScroll(page);
+  await pane(page).getByRole('button', { name: /^D-13/ }).click();
+  await expect(sheet(page)).toContainText('1지망 고르기');
+});
+
 test('지도에서 핀을 누르면 단지 카드와 상세가 열린다', async ({ page, context }) => {
   await seed(context);
   await page.goto('#map');
