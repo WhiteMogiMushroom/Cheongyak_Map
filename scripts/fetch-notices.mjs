@@ -102,7 +102,7 @@ async function fetchSH() {
 const D = String.raw`(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})`;
 const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 export const isSHHappyCall = t => /행복주택/.test(t) && /입주자\s*모집\s*공고/.test(t) && !NOISE.test(t);
-// 본문에서 일정을 읽을 SH 공고: 행복주택 + 미리내집(장기전세2 · 일반주택형 매입임대Ⅱ)
+// 본문에서 일정을 읽을 SH 공고: 행복주택 + 미리내집(장기전세2 · 일반주택형 매입임대Ⅱ) + 청년안심주택 공공임대
 export const isSHSchedCall = t => isSHHappyCall(t) || (!!shProgram(t) && !NOISE.test(t));
 export function parseSHDetail(html, title = '') {
   const t = strip(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' '));
@@ -219,9 +219,8 @@ export function matchComplexes(n, complexes) {
     const ty = c.type || '';
     // SH 정기 행복주택 공고는 SH 행복주택 단지 전부의 "다음 공고" 후보
     if (n.src === 'SH' && /행복주택/.test(ty) && /행복주택/.test(n.title) && /모집/.test(n.title) && !/결과|경쟁률|당첨|발표|서류/.test(n.title)) hits.push({ id: c.id, how: 'program' });
-    else if (/장기전세|매입임대/.test(ty) && shProgram(n.title) && ty.includes(shProgram(n.title))) hits.push({ id: c.id, how: 'program' });
+    else if (/장기전세|매입임대|청년안심/.test(ty) && shProgram(n.title) && ty.includes(shProgram(n.title))) hits.push({ id: c.id, how: 'program' });
     else if (/통합공공/.test(ty) && /통합공공/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
-    else if (/공공임대|청년안심/.test(ty) && /청년안심/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
   }
   return hits;
 }

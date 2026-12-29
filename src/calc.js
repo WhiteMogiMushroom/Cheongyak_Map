@@ -111,6 +111,7 @@ export function downloadICS(list) {
 const TENURE_REF = {
   happy: ['행복주택 거주 6년→10년, 자녀 있으면 14년 (경향신문)', 'https://www.khan.co.kr/article/202410271100001'],
   maeip: ['미리내집 일반주택형: 최장 10년, 자녀 있으면 14년 (내 손안에 서울)', 'https://mediahub.seoul.go.kr/archives/2019069'],
+  youth: ['청년안심주택 공공임대 2026년 2차: 신혼부부Ⅱ 10년, 자녀 있으면 14년 (주거나침반)', 'https://jugeo.co.kr/announcements/3422f300-ec33-4985-9f96-c2fd152799a8'],
   jeonse: ['장기전세Ⅱ 미리내집: 10년, 자녀 낳으면 20년 (내 손안에 서울)', 'https://mediahub.seoul.go.kr/archives/2013348'],
 };
 export function tenureOf(c) {
@@ -119,6 +120,7 @@ export function tenureOf(c) {
   if (/행복주택/.test(t)) return { base: 10, kid: 14, note: '2년마다 재계약 · 소득·자산 기준 넘으면 재계약 불가', refs: [TENURE_REF.happy] };
   if (/장기전세/.test(t)) return { base: 10, kid: 20, note: '자녀 2명 이상이면 우선매수 청구 가능', refs: [TENURE_REF.jeonse] };
   if (/매입임대/.test(t)) return { base: 10, kid: 14, note: '2년마다 재계약', refs: [TENURE_REF.maeip] };
+  if (/청년안심/.test(t)) return { base: 10, kid: 14, note: '신혼부부Ⅱ 기준 (소득이 낮은 신혼부부Ⅰ은 최장 20년) · 2년마다 재계약', refs: [TENURE_REF.youth] };
   if (/통합공공/.test(t)) return { base: 30, kid: 30, note: '소득 기준 넘으면 임대료 할증', refs: [] };
   if (/공공임대/.test(t)) return { base: 6, kid: 10, note: '유형별로 다름 · 공고 확인', refs: [] };
   return null;

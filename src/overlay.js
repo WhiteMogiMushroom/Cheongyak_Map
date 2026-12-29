@@ -85,12 +85,13 @@ export function hasNewlywed(c, sec) {
   return false;
 }
 
-// 단지마다 따로가 아니라 차수별로 한 번에 모집하는 SH 신혼부부 공고: 어느 유형 카드의 일정인지 제목으로 가린다
+// 단지마다 따로가 아니라 차수별로 한 번에 모집하는 SH 공고(미리내집·청년안심주택): 어느 유형 카드의 일정인지 제목으로 가린다
 //  '제9차 장기전세주택2(미리내집)' → 장기전세Ⅱ · '제2차 일반주택형 미리내집'·'신혼·신생아 매입임대' → 매입임대Ⅱ
 //  일반 장기전세('제52차 장기전세주택')·청년 매입임대·잔여세대·공공한옥은 다른 공고라 null
 export function shProgram(title) {
   const t = String(title || '').replace(/[\s·.,]/g, '');
   if (!/모집/.test(t) || /결과|경쟁률|당첨|발표|계약|서류|연장|잔여|한옥/.test(t)) return null;
+  if (/청년안심/.test(t)) return '청년안심';
   if (/일반주택형/.test(t) || (/매입임대/.test(t) && /신혼|신생아/.test(t))) return '매입임대';
   if (/장기전세(주택)?(2|Ⅱ|II)|미리내집/.test(t)) return '장기전세';
   return null;

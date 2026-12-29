@@ -26,6 +26,7 @@ const R = {
   score: ['SH 행복주택 공고: 우선공급 1순위 해당 자치구·2순위 그 외 서울, 거주 3년 이상 3점·미만 1점 (2025 3차 공고문)', 'http://gbhouse.or.kr/pages/download.php?sn=375&fname=m192%2F2601%2F02%2F20260102_c1c656f4f08a5c031db182744dcf9f0f'],
   scoreNews: ['인기 단지는 거주기간이 길어야 당첨 (뉴스1·다음)', 'https://v.daum.net/v/20250613111508595'],
   scoreLH: ['청약저축 납입 24회 3점·12~23회 2점·6~11회 1점, 동점 추첨 (뉴:홈 입주자 선정방식)', 'https://xn--vg1bl39d.kr/subscriptionIntro/qualify.do'],
+  youth: ['청년안심주택 공공임대 2026년 2차 신혼부부Ⅱ: 130%(맞벌이 200%, 2인 +10%p)·총자산 3억6,200만 (주거나침반)', 'https://jugeo.co.kr/announcements/3422f300-ec33-4985-9f96-c2fd152799a8'],
   btm: ['버팀목: 합산 7,500만 또는 신청인 5,000만 이하 (기금 안내 정리)', 'https://www.make2t.kr/2026/10/2026-newlywed-beotimmok-loan-income-limit.html'],
 };
 export const ELIG_REFS = R;
@@ -69,7 +70,7 @@ const filled = P => (P.inc1 || 0) + (P.inc2 || 0) > 0;
 // 소득 상한(만원/월)과 근거
 function incomeLimit(prog, P, c) {
   const hh = 2 + (P.kids || 0), dual = P.inc1 > 0 && P.inc2 > 0;
-  if (prog === 'happy' || prog === 'youth') {
+  if (prog === 'happy') {
     // SH 2026년 3차 공고문 소득기준 표 (신혼부부 계층). 2인 가구는 표 금액에 +10%p 가 이미 들어 있다
     //  외벌이 100% · 2023.3.28 이후 출생 자녀(태아 포함) 1명 110% · 그 자녀 2명 이상 또는 1명 + 그 전 자녀 120%
     //  맞벌이 120% · 맞벌이 + 그 자녀 1명 130% · 맞벌이 + (그 자녀 2명 이상 또는 1명 + 그 전 자녀) 140%
@@ -78,8 +79,10 @@ function incomeLimit(prog, P, c) {
     const pct = dual ? (many ? 140 : nb === 1 ? 130 : 120) : (many ? 120 : nb === 1 ? 110 : 100);
     const add = hh <= 2 ? 10 : 0, kid = nb ? ` · 2023.3.28 이후 출생 ${nb}명${older ? `+그 전 ${older}명` : ''}` : '';
     const lim = base(hh) * (pct + add) / 100;
-    return { lim, why: `${Math.min(hh, 5)}인 ${dual ? '맞벌이 ' : ''}신혼 ${pct}%${add ? ' (2인 +10%p 가산)' : ''}${kid}`, refs: [R.sh3], est: prog === 'youth' || hh > 5 };
+    return { lim, why: `${Math.min(hh, 5)}인 ${dual ? '맞벌이 ' : ''}신혼 ${pct}%${add ? ' (2인 +10%p 가산)' : ''}${kid}`, refs: [R.sh3], est: hh > 5 };
   }
+  // 신혼부부Ⅱ: 2차 공고 2인 금액 130% 821.3만 · 200% 1,231.9만 = 표 100%의 140% · 210%
+  if (prog === 'youth') { const add = hh <= 2 ? 10 : 0; return { lim: base(hh) * ((dual ? 200 : 130) + add) / 100, why: `신혼부부Ⅱ ${dual ? '맞벌이 200%' : '130%'}${add ? ' (2인 +10%p 가산)' : ''}`, refs: [R.youth], est: true }; }
   if (prog === 'maeip') return { lim: base(hh) * (dual ? 2 : 1.3), why: dual ? '맞벌이 200%' : '130%', refs: [R.maeip, R.base], est: hh > 3 };
   if (prog === 'jeonse') { const big = (c.size || 0) > 60; return { lim: base(hh) * (big ? (dual ? 2 : 1.5) : (dual ? 1.8 : 1.2)), why: `${big ? '60㎡ 초과' : '60㎡ 이하'} ${dual ? (big ? '맞벌이 200%' : '맞벌이 180%') : (big ? '150%' : '120%')}`, refs: [R.jeonse, R.base], est: hh > 3 }; }
   if (prog === 'tonghap') return dual && hh <= 2 ? { lim: 924, why: '2인 맞벌이 일반공급 924만', refs: [R.tonghap] } : { lim: null, why: '외벌이·3인 이상 금액은 공고 확인', refs: [R.tonghap] };
@@ -94,7 +97,7 @@ export function happyAsset(P) {
   if (nb === 1) return [37900, 4996];
   return [34500, 4542];
 }
-const ASSET = { happy: [34500, 4542, R.asset], youth: [34500, 4542, R.asset], tonghap: [34500, 4542, R.asset], maeip: [36200, null, R.maeip], jeonse: [66200, null, R.jeonse] };
+const ASSET = { happy: [34500, 4542, R.asset], youth: [36200, null, R.youth], tonghap: [34500, 4542, R.asset], maeip: [36200, null, R.maeip], jeonse: [66200, null, R.jeonse] };
 
 // 결과: { checks:[{k, ok:true|false|null, text, refs, est}], ok:true|false|null }
 export function checkElig(c, P) {
@@ -123,7 +126,7 @@ export function checkElig(c, P) {
     checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])} (자동차 포함)${tot <= A[0] ? ` · 여유 ${won(A[0] - tot)}` : ''}`, refs: [A[2], R.assetDef] });
     if (A[1] != null) checks.push({ k: '자동차', ok: (P.car || 0) <= A[1], text: `${won(P.car || 0)} / 상한 ${won(A[1])}`, refs: [A[2]] });
   }
-  if (prog === 'youth') checks.push({ k: '참고', ok: null, text: '청년안심주택 공공임대분은 공고마다 기준이 달라 행복주택 기준으로 대신 계산했어요.', est: true });
+  if (prog === 'youth') checks.push({ k: '참고', ok: null, text: '공고일 기준 만 19~39세만 신청할 수 있어요. 소득·자산은 2026년 2차 공고 값이라 이번 공고문에서 확인하세요 (자녀가 있으면 총자산 상한이 더 높아요).', refs: [R.youth], est: true });
   const vals = checks.map(x => x.ok);
   return { prog, checks, ok: vals.includes(false) ? false : vals.includes(null) ? null : true };
 }
@@ -146,7 +149,7 @@ export function chance(c, r, extra = {}) {
   const k = c.sup === 'SH' || (c.area || '').startsWith('서울') ? compFor(c) : null;
   if (k) {
     const ratio = Math.max(0.5, k.ratio);
-    return { p: Math.min(1, 1 / ratio), ratio, why: k.why + (k.kind === 'own' ? '' : ' (이 단지 기록이 없어 근처 비슷한 단지로 대신)') + (prog !== 'happy' ? ` · ${PROG_NAME[prog]}은 행복주택 기록으로 대신` : ''), refs: [COMP_SRC['26-1'], COMP_SRC['26-2']], est: k.kind !== 'own', rows: k.rows, kind: k.kind };
+    return { p: Math.min(1, 1 / ratio), ratio, why: k.why + (k.kind === 'own' ? '' : ' (이 단지 기록이 없어 근처 비슷한 단지로 대신)') + (prog !== 'happy' ? ` · ${PROG_NAME[prog]} 기록이 없어 행복주택 기록으로 계산` : ''), refs: [COMP_SRC['26-1'], COMP_SRC['26-2']], est: k.kind !== 'own', rows: k.rows, kind: k.kind };
   }
   return { p: 1 / 32.7, ratio: 32.7, why: '이 지역 공식 기록이 없어 SH 2026 2차 신혼부부 계층 평균 32.7대 1로 대신', refs: [R.rate2], est: true };
 }
