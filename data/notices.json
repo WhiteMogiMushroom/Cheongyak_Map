@@ -1,18 +1,68 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "sources": {
   "LH": {
    "ok": true,
-   "n": 43,
-   "at": "2026-12-29"
+   "n": 44,
+   "at": "2026-12-30"
   },
   "SH": {
    "ok": true,
    "n": 10,
-   "at": "2026-12-29"
+   "at": "2026-12-30"
   }
  },
  "items": [
+  {
+   "src": "LH",
+   "id": "LH-2015122300021232",
+   "title": "문산당동1_(공임50년)예비입주자모집",
+   "kind": "공공임대",
+   "region": "경기도",
+   "status": "공고중",
+   "date": "2026-12-29",
+   "close": "2027-01-14",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021232&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=08&mi=1026",
+   "total": 26,
+   "codes": {
+    "PAN_ID": "2015122300021232",
+    "SPL_INF_TP_CD": "061",
+    "CCR_CNNT_SYS_DS_CD": "03",
+    "UPP_AIS_TP_CD": "06",
+    "AIS_TP_CD": "08"
+   },
+   "seen": "2026-12-30",
+   "match": [],
+   "rel": false
+  },
+  {
+   "src": "SH",
+   "id": "SH-315749",
+   "title": "2026년 일반주택형 미리내집(공공한옥) 잔여세대 입주자 모집공고(2026. 8. 24.) 예비 2차 당첨자 발표",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-29",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315749",
+   "seen": "2026-12-30",
+   "match": [],
+   "rel": false
+  },
+  {
+   "src": "SH",
+   "id": "SH-315678",
+   "title": "[청년형] 특화형 매입임대주택 입주자 모집 공고(운영기관 : 유니버설하우징협동조합)",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-29",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315678",
+   "seen": "2026-12-30",
+   "match": [],
+   "rel": false
+  },
   {
    "src": "LH",
    "id": "LH-2015122300021242",
@@ -23,7 +73,7 @@
    "date": "2026-12-28",
    "close": "2027-01-29",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021242&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=09&mi=1026",
-   "total": 25,
+   "total": 26,
    "codes": {
     "PAN_ID": "2015122300021242",
     "SPL_INF_TP_CD": "062",
@@ -50,13 +100,10 @@
     {
      "id": "youthsafe",
      "how": "program"
-    },
-    {
-     "id": "tonghap",
-     "how": "program"
     }
    ],
-   "rel": true
+   "rel": true,
+   "detailErr": "본문에서 접수 일정을 못 찾음"
   },
   {
    "src": "SH",
@@ -143,6 +190,38 @@
    "rel": false
   },
   {
+   "src": "SH",
+   "id": "SH-315784",
+   "title": "2026년 3차 청년안심주택(공공임대) 입주자 모집공고",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-28",
+   "close": "2027-01-27",
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315784",
+   "seen": "2026-12-30",
+   "match": [
+    {
+     "id": "youthsafe",
+     "how": "program"
+    }
+   ],
+   "rel": true,
+   "detail": {
+    "notice": "2026-12-28",
+    "docsAnnounce": "2027-02-04",
+    "winner": "2027-05-21",
+    "apply": [
+     "2027-01-25",
+     "2027-01-27"
+    ],
+    "docs": [
+     "2027-02-10",
+     "2027-02-12"
+    ]
+   }
+  },
+  {
    "src": "LH",
    "id": "LH-2015122300021201",
    "title": "[정정공고]하남풍산3단지 국민임대 예비입주자 모집",
@@ -152,7 +231,7 @@
    "date": "2026-12-24",
    "close": "2026-12-15",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021201&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=07&mi=1026",
-   "total": 25,
+   "total": 26,
    "codes": {
     "PAN_ID": "2015122300021201",
     "SPL_INF_TP_CD": "062",
@@ -1111,7 +1190,7 @@
    "date": "2026-12-18",
    "close": "2026-09-30",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021230&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=08&mi=1026",
-   "total": 25,
+   "total": 26,
    "codes": {
     "PAN_ID": "2015122300021230",
     "SPL_INF_TP_CD": "061",
@@ -1245,7 +1324,7 @@
    "date": "2026-12-16",
    "close": "2026-12-23",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021224&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=11&mi=1026",
-   "total": 25,
+   "total": 26,
    "codes": {
     "PAN_ID": "2015122300021224",
     "SPL_INF_TP_CD": "062",
@@ -1327,7 +1406,7 @@
    "title": "양산시 사송A1 및 사송A2 예비입주자 모집공고(2026.12.15.공고)",
    "kind": "행복주택(신혼희망)",
    "region": "경상남도",
-   "status": "접수중",
+   "status": "접수마감",
    "date": "2026-12-15",
    "close": "2026-12-29",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021220&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026",
@@ -1349,7 +1428,7 @@
    "title": "광주선운2 신혼희망타운 A-1블록 행복주택(주거약자용) 입주자격완화 예비입주자 모집",
    "kind": "행복주택(신혼희망)",
    "region": "전남광주통합특별시",
-   "status": "접수중",
+   "status": "접수마감",
    "date": "2026-12-15",
    "close": "2026-12-29",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021200&ccrCnntSysDsCd=03&uppAisTpCd=39&aisTpCd=42&mi=1026",
@@ -1467,7 +1546,7 @@
    "date": "2026-12-10",
    "close": "2026-12-23",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021191&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "codes": {
     "PAN_ID": "2015122300021191",
     "SPL_INF_TP_CD": "063",
@@ -1540,7 +1619,7 @@
    "date": "2026-12-07",
    "close": "2026-12-23",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021172&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -1618,7 +1697,7 @@
    "date": "2026-12-04",
    "close": "2026-12-15",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021161&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=07&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -1915,7 +1994,7 @@
    "date": "2026-11-26",
    "close": "2026-12-02",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021149&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -1938,7 +2017,7 @@
    "date": "2026-11-26",
    "close": "2026-12-04",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021146&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -1983,7 +2062,7 @@
    "date": "2026-11-24",
    "close": "2026-12-04",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021124&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=07&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2029,7 +2108,7 @@
    "date": "2026-11-23",
    "close": "2026-12-04",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021130&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2145,7 +2224,7 @@
    "date": "2026-11-19",
    "close": "2026-12-02",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021119&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2168,7 +2247,7 @@
    "date": "2026-11-18",
    "close": "2026-12-02",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021108&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2190,7 +2269,7 @@
    "date": "2026-11-17",
    "close": "2026-12-03",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061209&ccrCnntSysDsCd=02&uppAisTpCd=06&aisTpCd=40&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2212,7 +2291,7 @@
    "date": "2026-11-16",
    "close": "2026-11-26",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061212&ccrCnntSysDsCd=02&uppAisTpCd=06&aisTpCd=08&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2234,7 +2313,7 @@
    "date": "2026-11-16",
    "close": "2026-11-26",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061210&ccrCnntSysDsCd=02&uppAisTpCd=06&aisTpCd=08&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2256,7 +2335,7 @@
    "date": "2026-11-16",
    "close": "2026-12-08",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021058&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=40&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2278,7 +2357,7 @@
    "date": "2026-11-16",
    "close": "2026-11-25",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021068&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=09&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2322,7 +2401,7 @@
    "date": "2026-11-11",
    "close": "2026-11-25",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021050&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=09&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2344,7 +2423,7 @@
    "date": "2026-11-06",
    "close": "2026-11-16",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061206&ccrCnntSysDsCd=02&uppAisTpCd=06&aisTpCd=08&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2389,7 +2468,7 @@
    "date": "2026-11-05",
    "close": "2026-11-16",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=0000061201&ccrCnntSysDsCd=02&uppAisTpCd=06&aisTpCd=08&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2411,7 +2490,7 @@
    "date": "2026-11-05",
    "close": "2026-11-27",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020973&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=07&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2433,7 +2512,7 @@
    "date": "2026-11-05",
    "close": "2026-11-17",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020996&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=07&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2455,7 +2534,7 @@
    "date": "2026-11-05",
    "close": "2026-11-17",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021004&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=10&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
@@ -2521,7 +2600,7 @@
    "date": "2026-11-02",
    "close": "2026-11-18",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300020896&ccrCnntSysDsCd=03&uppAisTpCd=06&aisTpCd=09&mi=1026",
-   "total": 25,
+   "total": 26,
    "seen": "2026-12-07",
    "match": [],
    "rel": false,
