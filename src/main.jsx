@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { COMPLEXES } from './data.js';
 import { DEFAULTS, calcAll } from './calc.js';
-import { Home, List, Calendar, Money, Detail, Compare } from './pages.jsx';
+import { Home, List, Money, Detail, Compare } from './pages.jsx';
+import { Calendar } from './cal.jsx';
 import { MapView } from './map.jsx';
 import { Icon, Sheet, cx } from './ui.jsx';
 import { RouteCtx, useRouteState } from './commute.jsx';
@@ -94,7 +95,7 @@ function App({ shared0 }) {
         <div className={tab === 'map' ? '' : 'hidden'}>{seen.has('map') && <MapView R={R} selId={selId} setSelId={setSelId} detailProps={detailProps} active={tab === 'map'} />}</div>
         <div className={tab === 'list' ? '' : 'hidden'}>{seen.has('list') && <List R={R} fav={fav} cardProps={cardProps} cmp={cmp} toggleCmp={toggleCmp} />}</div>
         <div className={tab === 'plan' ? 'lg:max-w-3xl' : 'hidden'}>{seen.has('plan') && <PlanPage R={R} open={setOpenId} />}</div>
-        <div className={tab === 'cal' ? 'lg:max-w-4xl' : 'hidden'}>{seen.has('cal') && <Calendar fav={fav} open={setOpenId} />}</div>
+        <div className={tab === 'cal' ? 'lg:max-w-4xl' : 'hidden'}>{seen.has('cal') && <Calendar R={R} fav={fav} open={setOpenId} />}</div>
         <div className={tab === 'money' ? 'lg:max-w-3xl' : 'hidden'}>{seen.has('money') && <Money R={R} S={S} setS={setS} open={setOpenId} />}</div>
       </main>
       {/* 비교 줄: 한 곳만 골라도 다음에 할 일을 알려 준다 */}

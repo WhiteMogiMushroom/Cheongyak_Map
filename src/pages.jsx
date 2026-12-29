@@ -30,7 +30,7 @@ import { TodoCard } from './todo.jsx';
 import { QuickChips, useQuick, qfPass } from './quick.jsx';
 import { AptCard, builtText, builtYear, parkText, parkPer } from './aptui.jsx';
 import { APT } from './apt.js';
-import { IncomeNote, FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, STALE_DAYS, CandidateList, CalendarSubscribe, useLive } from './live.jsx';
+import { IncomeNote, FeedWarn, NewNotices, NoticeBox, MarketBox, StaleNote, STALE_DAYS, CandidateList } from './live.jsx';
 import { BackupCard } from './backup.jsx';
 import { MOVE_ITEMS, moveSum, today } from './calc.js';
 import { checkList, ASM_LABEL, MONEY_ASM, homeLayout, homeMove, homeToggle, pushRecent } from './todof.js';
@@ -462,65 +462,6 @@ export function Compare({ ids, R, memo = {} }) {
       </table>
       </div>
       <p className="mt-3 text-[14px] text-slate-600"><Ico n="best" className="text-emerald-700" /> = 이 줄에서 가장 좋은 값 · 노란 칸 = 추정</p>
-    </div>
-  );
-}
-
-// ---------- 일정 ----------
-export function Calendar({ fav, open }) {
-  const now = new Date();
-  const [[y, m], setYM] = useState([now.getFullYear(), now.getMonth()]);
-  const { ver } = useLive();
-  const ev = useMemo(() => COMPLEXES.filter(c => c.pan !== '✕').flatMap(c => [['apply', '청약'], ['contract', '계약'], ['movein', '입주']].map(([k, t]) => ({ c, d: c[k], k, t }))), [ver]);
-  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
-  const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
-  const ds = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const ymk = `${y}-${String(m + 1).padStart(2, '0')}`;
-  const monthEv = ev.filter(e => e.d.startsWith(ymk)).sort((a, b) => a.d.localeCompare(b.d));
-  const DOT = { apply: 'bg-blue-500', contract: 'bg-amber-500', movein: 'bg-green-500' };
-  const live = COMPLEXES.filter(c => c.pan !== '✕' && c.pan !== '참고').sort((a, b) => a.apply.localeCompare(b.apply));
-  const t0 = new Date(now.getFullYear(), now.getMonth(), 1), t1 = new Date(2030, 6, 1);
-  const x = s => Math.max(0, Math.min(100, (new Date(s) - t0) / (t1 - t0) * 100));
-  const shift = n => setYM(([yy, mm]) => { const d = new Date(yy, mm + n, 1); return [d.getFullYear(), d.getMonth()]; });
-  return (
-    <div>
-      <CalendarSubscribe />
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <button onClick={() => shift(-1)} className="rounded-full p-2 hover:bg-slate-100" aria-label="이전 달"><Icon.chev className="size-5 rotate-180" /></button>
-          <b className="text-[17px]">{y}년 {m + 1}월</b>
-          <button onClick={() => shift(1)} className="rounded-full p-2 hover:bg-slate-100" aria-label="다음 달"><Icon.chev className="size-5" /></button>
-        </div>
-        <div className="grid grid-cols-7 gap-1 text-center">
-          {'일월화수목금토'.split('').map((d, i) => <div key={d} className={cx('pb-1 text-[12px] font-semibold', i === 0 ? 'text-red-400' : 'text-slate-500')}>{d}</div>)}
-          {days.map(d => { const es = ev.filter(e => e.d === ds(d)); const today = d.toDateString() === now.toDateString();
-            return <div key={ds(d)} className={cx('flex h-12 flex-col items-center rounded-xl pt-1.5 text-[14px]', d.getMonth() !== m && 'text-slate-500 font-normal', today && 'bg-brand-600 font-bold text-white')}>
-              {d.getDate()}<div className="mt-1 flex gap-0.5">{[...new Set(es.map(e => e.k))].map(k => <span key={k} className={cx('size-1.5 rounded-full', DOT[k])} />)}</div></div>; })}
-        </div>
-        <div className="mt-3 flex justify-center gap-4 text-[13px] text-slate-600">{[['apply', '청약'], ['contract', '계약'], ['movein', '입주']].map(([k, t]) => <span key={k} className="flex items-center gap-1"><span className={cx('size-2 rounded-full', DOT[k])} />{t}</span>)}<span>· 날짜는 추정</span></div>
-      </Card>
-      <Section title={`${m + 1}월 일정`}>
-        {monthEv.length ? <div className="space-y-2">{monthEv.map((e, i) => <Card key={i} className="flex cursor-pointer items-center gap-3 !py-3" onClick={() => open(e.c.id)}>
-          <span className={cx('size-2.5 rounded-full', DOT[e.k])} /><b className="w-12 text-sm">{e.d.slice(5).replace('-', '.')}</b><Chip>{e.t}</Chip><span className="min-w-0 flex-1 truncate text-sm">{e.c.name}</span><PanBadge pan={e.c.pan} size="sm" /></Card>)}</div>
-          : <p className="px-1 text-sm text-slate-600">이 달에는 일정이 없어요.</p>}
-      </Section>
-      <Section title="단지별 일정 비교">
-        <Card className="!px-3">
-          <div className="relative mb-1 ml-24 h-4 text-[12px] text-slate-500">{[2027, 2028, 2029, 2030].map(yy => <span key={yy} className="absolute -translate-x-1/2" style={{ left: `${x(yy + '-01-01')}%` }}>{yy}</span>)}</div>
-          {live.map(c => <button key={c.id} onClick={() => open(c.id)} className="flex h-7 w-full items-center">
-            <span className="w-24 shrink-0 truncate pr-2 text-left text-[13px] text-slate-600">{c.name}</span>
-            <span className="relative h-3 flex-1 rounded-full bg-slate-50">
-              <span className="absolute top-0 h-3 rounded-l-full bg-blue-200" style={{ left: `${x(c.apply)}%`, width: `${x(c.contract) - x(c.apply)}%` }} />
-              <span className="absolute top-0 h-3 rounded-r-full bg-amber-200" style={{ left: `${x(c.contract)}%`, width: `${Math.max(.8, x(c.movein) - x(c.contract))}%` }} />
-              <span className="absolute -top-0.5 h-4 w-[3px] rounded bg-green-500" style={{ left: `${x(c.movein)}%` }} />
-            </span></button>)}
-          <div className="mt-2 flex gap-3 text-[12px] text-slate-600"><span className="flex items-center gap-1"><span className="h-2 w-4 rounded bg-blue-200" />청약→계약</span><span className="flex items-center gap-1"><span className="h-2 w-4 rounded bg-amber-200" />계약→입주</span><span className="flex items-center gap-1"><span className="h-3 w-[3px] rounded bg-green-500" />입주</span></div>
-        </Card>
-      </Section>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button onClick={() => downloadICS(live)} className="rounded-xl bg-brand-600 py-3 text-sm font-bold text-white">전체 일정 캘린더에 추가</button>
-        <button onClick={() => { const f = live.filter(c => fav.has(c.id)); f.length ? downloadICS(f) : alert('★ 관심 단지가 없어요'); }} className="rounded-xl bg-white py-3 text-sm font-bold ring-1 ring-slate-200">★ 관심 단지만</button>
-      </div>
     </div>
   );
 }
