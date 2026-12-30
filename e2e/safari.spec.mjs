@@ -149,10 +149,29 @@ test('자금: 바로 가기로 옮겨 가고 단지는 나눠서 보여 준다',
   await page.getByRole('group', { name: '자금 탭 바로 가기' }).getByRole('button', { name: '단지별 자금' }).click();
   await expect(page.getByRole('heading', { name: '후보별 필요 자금' })).toBeInViewport();
   const more = page.getByRole('button', { name: /곳 더 보기/ });
-  const cards = page.locator('#m-need .cursor-pointer');
+  const cards = page.locator('#m-need li button');
   await expect(cards).toHaveCount(10);
   await more.click();
   await expect(cards).toHaveCount(30);
+  await noSideScroll(page);
+});
+
+test('자금: 접힌 칸은 바로 가기로 펼쳐지고, 연봉을 넣어 둔 내 정보는 접혀 있다', async ({ page, context }, info) => {
+  await seed(context, { profile: { inc1: 4000, inc2: 3000 } });
+  await page.goto('#money');
+  const me = page.locator('#m-me button').first();
+  await expect(me).toHaveAttribute('aria-expanded', 'false');
+  await expect(me).toContainText('7,000만');
+  await shot(page, info, '자금');
+  const bar = page.getByRole('group', { name: '자금 탭 바로 가기' });
+  await bar.getByRole('button', { name: '내 정보' }).click();
+  await expect(page.getByText('본인 연봉 (세전)')).toBeInViewport();
+  await page.getByRole('button', { name: '대출 조건 안내로 이동' }).click();
+  await expect(page.getByRole('heading', { name: /신혼 버팀목 소득 기준/ })).toBeInViewport();
+  await noSideScroll(page);
+  // 직접 접으면 다음에 열어도 그대로
+  await page.locator('#loan-guide button').first().click();
+  await expect(page.locator('#loan-guide button').first()).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('일정: 다가오는 접수를 열고, 달력에서 날짜를 누르면 그날 일정만 보인다', async ({ page, context }, info) => {
@@ -193,6 +212,7 @@ test('공유 링크로 다른 기기에 옮긴다', async ({ page, context, brow
   await seed(context, { fav: ['hyochang'], memo: { hyochang: '언덕 있음' } });
   await context.addInitScript(() => { navigator.share = async d => { window.__shared = d; }; });
   await page.goto('#money');
+  await page.getByRole('group', { name: '자금 탭 바로 가기' }).getByRole('button', { name: '백업·공유' }).click();
   await page.getByRole('button', { name: '공유 링크' }).click();
   await expect.poll(() => page.evaluate(() => window.__shared?.url)).toContain('#import=z');
   const url = await page.evaluate(() => window.__shared.url);
@@ -210,6 +230,7 @@ test('공유 링크로 다른 기기에 옮긴다', async ({ page, context, brow
 test('QR 코드를 만들고 백업 파일을 받아 되돌린다', async ({ page, context }) => {
   await seed(context, { memo: { a: '처음' } });
   await page.goto('#money');
+  await page.getByRole('group', { name: '자금 탭 바로 가기' }).getByRole('button', { name: '백업·공유' }).click();
   await page.getByRole('button', { name: 'QR 코드', exact: true }).click();
   await expect(sheet(page).locator('svg path').last()).toBeVisible();
   await expect(sheet(page)).toBeFocused();   // 열리면 창으로 초점이 옮겨진다

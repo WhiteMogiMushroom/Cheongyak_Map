@@ -1,5 +1,5 @@
 // 상세 화면 보조: 핵심 숫자 줄 · 접는 칸 · 금리 바꿔보기 · 후기 바로가기
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fmt1 } from './calc.js';
 import { RATE_PRESETS, RATE_SRC } from './config.js';
 import { useSettings } from './prefs.js';
@@ -28,17 +28,22 @@ export function KeyNumbers({ c, r, onTab }) {
 }
 
 // 접는 칸: 열림 상태를 기억 (localStorage 'cy_fold')
-export function Fold({ id, title, sum, children, def = true }) {
+// 다른 곳에서 펼치기: openFold(id). 이때 연 것은 기억하지 않는다. box = 흰 상자 모양 머리줄 (자금 탭)
+export const openFold = id => dispatchEvent(new CustomEvent('cy-fold', { detail: id }));
+// 접힌 칸이면 펼치고 그 자리로 옮겨 간다 (화면 요소 id = 접는 칸 id)
+export const jumpTo = id => { openFold(id); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))); };
+export function Fold({ id, title, sum, children, def = true, box }) {
   const [st, set] = useState(() => ls.get('fold', {}));
   const open = st[id] ?? def;
+  useEffect(() => { const f = e => { if (e.detail === id) set(s => ({ ...s, [id]: true })); }; addEventListener('cy-fold', f); return () => removeEventListener('cy-fold', f); }, [id]);
   const toggle = () => { const n = { ...ls.get('fold', {}), [id]: !open }; set(n); ls.set('fold', n); };
   return (
     <section className="mt-3">
-      <button type="button" onClick={toggle} aria-expanded={open} className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-1 py-1.5 text-left">
-        <b className="text-[15px]">{title}</b>{!open && sum && <span className="min-w-0 flex-1 truncate text-[13px] text-slate-500">{sum}</span>}
+      <button type="button" onClick={toggle} aria-expanded={open} className={cx('flex w-full items-center gap-2 text-left', box ? 'min-h-[52px] rounded-2xl bg-white px-4 py-2 ring-1 ring-slate-200/70' : 'min-h-[44px] rounded-xl px-1 py-1.5')}>
+        <b className="shrink-0 text-[15px]">{title}</b>{!open && sum && <span className="min-w-0 flex-1 truncate text-[13px] text-slate-500">{sum}</span>}
         <Ico n={open ? 'chevUp' : 'chevDown'} className="ml-auto text-slate-400" />
       </button>
-      {open && <div className="[&>*:first-child]:mt-1">{children}</div>}
+      {open && <div className={box ? '[&>*:first-child]:mt-2' : '[&>*:first-child]:mt-1'}>{children}</div>}
     </section>);
 }
 

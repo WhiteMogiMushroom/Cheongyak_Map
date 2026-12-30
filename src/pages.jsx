@@ -7,11 +7,11 @@ import { COMPLEXES, SOURCES, SCHED } from './data.js';
 import { PAN, PAN_ORDER, DEFAULTS, routeTotal, daysUntil, won, fmt, fmt1, ym, noticeOf, downloadICS, tenureOf, tenureText, areaOf, areaText, supplyText, roomsOf, svcText, svcNote, realArea, perM2, estList } from './calc.js';
 import { CommuteSection, PlacesCard, useRoute } from './commute.jsx';
 import { Ref, ProfileCard, DiagnosisCard, ScoreCard, KidScenario, IncomeScenario, VerdictChip, OneLine, MarginCard, useMe } from './me.jsx';
-import { verdict } from './elig.js';
+import { verdict, filled } from './elig.js';
 import { RecordCard } from './record.jsx';
 import { NearbyCard } from './nearbyui.jsx';
 import { CompCard, compText, latestComp } from './compui.jsx';
-import { KeyNumbers, Fold, RateBox, ReviewLinks } from './detailx.jsx';
+import { KeyNumbers, Fold, jumpTo, RateBox, ReviewLinks } from './detailx.jsx';
 import { ls } from './route.js';
 import { searchMatch, vsNow, vsText, curMonthly, visitAvg, visitText } from './flow.js';
 import { useSettings } from './prefs.js';
@@ -467,17 +467,19 @@ export function Compare({ ids, R, memo = {} }) {
 }
 
 // ---------- 자금 ----------
-// 긴 화면 바로 가기: 누르면 그 묶음으로 옮겨 간다
+// 긴 화면 바로 가기: 접혀 있으면 펼치고 그 묶음으로 옮겨 간다
 function JumpBar({ items }) {
-  const jump = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <div role="group" aria-label="자금 탭 바로 가기" data-noswipe className="no-scrollbar sticky top-[57px] z-20 -mx-4 mb-2 flex gap-1.5 overflow-x-auto bg-slate-100/95 px-4 py-2 backdrop-blur lg:top-0 lg:-mx-1 lg:flex-wrap lg:px-1">
-      {items.map(([id, t]) => <button key={id} type="button" onClick={() => jump(id)} className="hit shrink-0 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">{t}</button>)}
+      {items.map(([id, t]) => <button key={id} type="button" onClick={() => jumpTo(id)} className="hit shrink-0 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">{t}</button>)}
     </div>);
 }
 const NEED_STEP = 10;
 export function Money({ R, S, setS, open }) {
   const [n, setN] = useState(NEED_STEP);
+  const { P } = useMe(), { places } = useRoute();
+  const [meOpen] = useState(() => !filled(P));   // 처음엔 펼쳐 두고, 연봉을 넣은 뒤 다시 열면 접혀 있다 (넣는 중엔 접지 않게 한 번만 계산)
+  const nowM = curMonthly(S.cur || {}), base = places.find(p => p.main);
   const live = COMPLEXES.filter(c => !R[c.id].excluded && R[c.id].hasPrice).sort((a, b) => (a.pan === '후순위') - (b.pan === '후순위') || R[a.id].need - R[b.id].need);
   const Num = ({ k, label, step, unit }) => (
     <label className="flex items-center justify-between gap-3 py-2"><span className="text-[14px]">{label}</span>
@@ -487,19 +489,10 @@ export function Money({ R, S, setS, open }) {
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="flex flex-wrap items-center gap-x-3 gap-y-2"><TextScale /><ThemePick /></span><span className="flex gap-3"><button type="button" onClick={() => dispatchEvent(new Event('cy-tour'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">화면 안내</button><button type="button" onClick={() => dispatchEvent(new Event('cy-onboard'))} className="hit whitespace-nowrap text-[13px] font-semibold text-brand-600">처음 설정 다시</button></span></div>
-      <JumpBar items={[['m-me', '내 정보'], ['m-score', '순위·배점'], ['backup', '백업·공유'], ['m-cond', '내 조건'], ['m-save', '저축 기록'], ['m-place', '직장'], ['m-need', '단지별 자금']]} />
+      <JumpBar items={[['m-need', '단지별 자금'], ['m-me', '내 정보'], ['m-cond', '내 조건'], ['m-score', '순위·배점'], ['m-save', '저축 기록'], ['m-place', '직장'], ['loan-guide', '대출 조건'], ['backup', '백업·공유']]} />
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
-      <div className="lg:[&>*:first-child]:mt-0">
-      <div id="m-me"><ProfileCard /></div>
-      <MarginCard />
-      <NowHomeCard />
-      <div id="m-score"><ScoreCard /></div>
-      <KidScenario R={R} />
-      <IncomeScenario />
-      <BackupCard />
-      <OfflineCard />
-      </div>
-      <div className="lg:[&>*:first-child]:mt-0">
+      <div>
+      <div id="m-me"><Fold box id="m-me" title="내 정보" def={meOpen} sum={`연봉 합 ${won((P.inc1 || 0) + (P.inc2 || 0))} · ${P.status === 'married' ? '혼인신고 함' : '예비 신혼'}`}><ProfileCard /><MarginCard /></Fold></div>
       <Card className="mt-3" id="m-cond">
         <h2 className="text-[15px] font-bold">내 조건 <span className="text-[13px] font-normal text-slate-600">· 이 기기에만 저장</span></h2>
         <Num k="saved" label="지금 모아둔 돈" step={100} unit="만원" />
@@ -509,10 +502,10 @@ export function Money({ R, S, setS, open }) {
           <div className="flex justify-between text-[12px] text-slate-500"><span>50만</span><span>500만</span></div>
         </div>
         <div className="py-2">
-          <div className="flex items-center justify-between text-[14px]"><span className="flex items-center gap-1.5">보증금 대출 비율<button type="button" aria-label="대출 조건 안내로 이동" onClick={() => document.getElementById('loan-guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="grid size-5 place-items-center rounded-full bg-slate-200 text-[13px] font-bold text-slate-600 hover:bg-brand-100 hover:text-brand-600">?</button></span><b className="text-brand-600">{Math.round(S.loan * 100)}%</b></div>
+          <div className="flex items-center justify-between text-[14px]"><span className="flex items-center gap-1.5">보증금 대출 비율<button type="button" aria-label="대출 조건 안내로 이동" onClick={() => jumpTo('loan-guide')} className="grid size-5 place-items-center rounded-full bg-slate-200 text-[13px] font-bold text-slate-600 hover:bg-brand-100 hover:text-brand-600">?</button></span><b className="text-brand-600">{Math.round(S.loan * 100)}%</b></div>
           <input type="range" min={0} max={0.8} step={0.05} value={S.loan} onChange={e => setS({ ...S, loan: +e.target.value })} className="mt-2 w-full accent-brand-600" aria-label="보증금 대출 비율" />
           <div className="flex justify-between text-[12px] text-slate-500"><span>0% (대출 안 함)</span><span>80% (버팀목 최대)</span></div>
-          <p className="mt-1 text-[13px] text-slate-600">비율을 낮추면 필요 현금은 늘고 월 이자는 줄어요. 단지별 금액은 아래 목록과 단지 상세의 "대출 비율별 필요한 현금"에서 볼 수 있어요.</p>
+          <p className="mt-1 text-[13px] text-slate-600">비율을 낮추면 필요 현금은 늘고 월 이자는 줄어요.</p>
         </div>
         <div className="py-2">
           <div className="flex items-center justify-between text-[14px]"><span>대출 금리 (연)</span><b className="text-brand-600">{S.rate}%</b></div>
@@ -529,38 +522,43 @@ export function Money({ R, S, setS, open }) {
         </div>
         <details className="mt-1 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[14px] font-semibold text-slate-600">대출·기준 가정 바꾸기</summary>
-          
           <Num k="shDep" label="SH 계약금 비율" step={0.05} unit="" /><Num k="lhDep" label="LH 계약금 비율" step={0.01} unit="" /><Num k="loanLimit" label="버팀목 한도" step={1000} unit="만원" />
           <Num k="okLim" label="월 주거비 적정 상한" step={5} unit="만원" /><Num k="maxLim" label="월 주거비 허용 상한" step={5} unit="만원" />
           <button onClick={() => setS({ ...DEFAULTS })} className="hit mt-1 rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-slate-200">기본값으로</button>
         </details>
-        <div className="mt-3"><p className="text-[13px] leading-relaxed text-slate-600">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (입주 때 금액엔 위 가구·이사 비용 포함). 상한을 넘으면 <b className="text-red-600">패스</b>.</p>
-          <Ref refs={[['SH 계약금 20%·잔금 80%', SOURCES[1].u], ['LH 계약금 5%', SOURCES[0].u], ['버팀목 80%·한도', SOURCES[2].u]]} /></div>
+        <details className="mt-2 rounded-xl bg-slate-50 px-3 py-2"><summary className="cursor-pointer text-[14px] font-semibold text-slate-600">월 추가 저축은 이렇게 계산해요</summary><p className="mt-2 text-[13px] leading-relaxed text-slate-600">계약금은 당첨 직후 계약 때 <b>현금</b>으로 내요(SH 20%, LH 5%). 버팀목 대출(보증금 80%·한도 중 작은 값)은 입주 때 잔금에만 나와요. 월 추가 저축 = 계약금을 계약 달까지, 계약금+입주 때 대출 외 금액을 입주 달까지 모으는 데 필요한 월 금액 중 큰 값 (입주 때 금액엔 위 가구·이사 비용 포함). 상한을 넘으면 <b className="text-red-600">패스</b>.</p>
+          <Ref refs={[['SH 계약금 20%·잔금 80%', SOURCES[1].u], ['LH 계약금 5%', SOURCES[0].u], ['버팀목 80%·한도', SOURCES[2].u]]} /></details>
       </Card>
-      <div id="m-save"><SaveLog R={R} S={S} setS={setS} list={live} /></div>
-      <div id="m-place"><PlacesCard /></div>
       </div>
-      </div>
-      <div id="m-need"><Section title="후보별 필요 자금" right={<AsmLegend />}>
-        <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">{live.slice(0, n).map(c => { const r = R[c.id], a = c.assumed?.price;
-          const M = ({ k, v, sub, hi }) => <div className={cx('rounded-xl px-3 py-2.5', hi ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-slate-50', a && 'asm')}><div className={cx('text-[12px]', hi ? 'font-bold text-brand-600' : 'text-slate-600')}>{k}</div><div className="mt-0.5 text-[15px] font-bold tracking-tight">{v}</div>{sub && <div className="text-[12px] text-slate-600">{sub}</div>}</div>;
-          return <Card key={c.id} className="cursor-pointer" onClick={() => open(c.id)}>
-            <div className="flex items-center gap-2"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 flex-1 truncate text-[15px]">{c.name}</b><span className="text-[14px] text-slate-600">{c.size}㎡ · {Math.round(c.size / 3.3058)}평</span></div>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
-              <M k="① 계약금" v={won(r.contractCash)} sub={ym(c.contract)} hi />
-              <M k={`② 입주 때`} v={r.moveinCash > 0 ? won(r.moveinCash) : '0원'} sub={ym(c.movein)} />
-              <M k="월 주거비" v={`${fmt1(r.monthly)}만`} sub={`이자 ${fmt1(r.interest)} · 관리비 ${fmt1(r.mgmt)} 포함`} />
-            </div>
-            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-[14px]">
-              <span className="text-slate-600">월 추가 저축 <b className={cx('rounded px-1 text-[15px] text-slate-900', a && 'asm')}>{fmt(r.need)}만</b></span>
-              {r.feasible ? <Chip tone="green">가능</Chip> : <span className="flex gap-1"><Chip tone="red">패스</Chip><Chip tone="amber">{won(r.savedNeeded)} 모으면 가능</Chip></span>}
-            </div>
-          </Card>; })}</div>
+      <div id="m-need" className="lg:[&>section]:mt-3"><Section title="후보별 필요 자금" right={<AsmLegend />}>
+        <p className="-mt-1 mb-2 px-1 text-[14px] text-slate-600">{live.length}곳 중 <b className="text-green-700">{live.filter(c => R[c.id].feasible).length}곳</b>은 지금 조건으로 가능해요. 큰 숫자는 매달 더 모을 돈이에요.</p>
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200/70">{live.slice(0, n).map(c => <NeedRow key={c.id} c={c} r={R[c.id]} open={open} />)}</ul>
         {live.length > n && <button type="button" onClick={() => setN(n + NEED_STEP * 2)} className="mt-3 min-h-[48px] w-full rounded-2xl bg-white text-[15px] font-semibold text-brand-600 ring-1 ring-slate-200 hover:bg-slate-50">{Math.min(NEED_STEP * 2, live.length - n)}곳 더 보기 <span className="font-normal text-slate-500">· 전체 {live.length}곳</span></button>}
       </Section></div>
-      <LoanGuide />
+      </div>
+      <div className="mt-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
+        <div id="m-score"><Fold box id="m-score" title="순위·배점" def={false} sum={`통장 ${P.payCount || 0}회 · 아이·소득이 바뀌면`}><ScoreCard /><KidScenario R={R} /><IncomeScenario /></Fold></div>
+        <div id="m-save"><Fold box id="m-save" title="저축 기록 · 지금 집" def={false} sum={nowM != null ? `지금 매달 ${fmt1(nowM)}만` : '목표까지 얼마나 남았는지'}><SaveLog R={R} S={S} setS={setS} list={live} /><NowHomeCard /></Fold></div>
+        <div id="m-place"><Fold box id="m-place" title="내 직장" def={false} sum={base ? `기준 ${base.name}` : '아직 없음'}><PlacesCard /></Fold></div>
+        <div id="loan-guide"><Fold box id="loan-guide" title="대출 조건 안내" def={false} sum="합산 7,500만 또는 1명 5,000만 이하"><LoanGuide /></Fold></div>
+        <div id="backup"><Fold box id="backup" title="백업·공유" def={false} sum="폰 바꾸기 · 배우자 · 오프라인"><BackupCard /><OfflineCard /></Fold></div>
+      </div>
     </div>
   );
+}
+// 단지별 자금 한 줄: 오른쪽 큰 숫자 = 월 추가 저축. 계약·입주 달은 상세에서
+function NeedRow({ c, r, open }) {
+  const a = c.assumed?.price && 'asm rounded px-1';
+  return (
+    <li><button type="button" onClick={() => open(c.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50">
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5"><PanBadge pan={c.pan} size="sm" /><b className="min-w-0 truncate text-[15px]">{c.name}</b></span>
+        <span className="mt-1 block text-[13px] leading-relaxed text-slate-600">{c.size}㎡ · 월 주거비 <b className={cx('text-slate-800', a)}>{fmt1(r.monthly)}만</b></span>
+        <span className="block text-[13px] leading-relaxed text-slate-600">계약금 <b className={cx('text-slate-800', a)}>{won(r.contractCash)}</b> · 입주 때 <b className={cx('text-slate-800', a)}>{r.moveinCash > 0 ? won(r.moveinCash) : '0원'}</b></span>
+        {!r.feasible && <span className="block text-[13px] text-amber-700">{won(r.savedNeeded)} 모으면 가능</span>}
+      </span>
+      <span className="shrink-0 text-right"><b className={cx('block text-[17px] tracking-tight', a)}>{fmt(r.need)}만</b><span className="mt-1 inline-block">{r.feasible ? <Chip tone="green">가능</Chip> : <Chip tone="red">패스</Chip>}</span></span>
+    </button></li>);
 }
 
 const LS = {
@@ -583,16 +581,10 @@ function LoanGuide() {
       <span className={cx('mt-1.5 size-2 shrink-0 rounded-full', dot)} />
       <div className="min-w-0"><div className="text-[15px] font-bold text-slate-800">{k}</div><div className="mt-0.5 text-[14px] leading-relaxed text-slate-600">{children}</div>{refs && <Ref refs={refs} />}</div>
     </li>);
-  const top = () => scrollTo({ top: 0, behavior: 'smooth' });
   return (
-    <section id="loan-guide" className="mt-8 scroll-mt-20">
-      <div className="mb-3 flex items-end justify-between px-1">
-        <div><div className="text-[13px] font-semibold text-brand-600">신혼 버팀목 전세대출</div><h2 className="text-[17px] font-bold tracking-tight">대출 조건 안내</h2></div>
-        <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-slate-600 ring-1 ring-slate-200">2026.12 확인</span>
-      </div>
-
+    <div>
       <Card className="!p-4">
-        <div className="text-[14px] font-bold text-slate-700">소득 기준 · 둘 중 하나만 맞으면 OK</div>
+        <div className="flex items-start justify-between gap-2"><h2 className="text-[14px] font-bold text-slate-700">신혼 버팀목 소득 기준 · 둘 중 하나만 맞으면 OK</h2><span className="shrink-0 text-[12px] text-slate-500">2026.12 확인</span></div>
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div className="rounded-2xl bg-brand-50 p-3 text-center ring-1 ring-brand-100"><div className="text-[12px] font-semibold text-brand-600">① 부부 합산</div><div className="mt-1 text-[19px] font-bold tracking-tight text-slate-900">7,500만</div><div className="text-[12px] text-slate-600">이하 (세전)</div></div>
           <span className="rounded-full bg-slate-100 px-2 py-1 text-[12px] font-bold text-slate-600">또는</span>
@@ -616,7 +608,7 @@ function LoanGuide() {
         <ul className="divide-y divide-slate-100">
           <Item dot="bg-brand-500" k="기본 조건" refs={[LS.kbNew, LS.asset, LS.gg, LS.m3]}>혼인 7년 이내(또는 3개월 내 결혼 예정) 무주택 세대주, 순자산 3.45억 이하. 보증금의 80%까지 빌리고, 잔금·전입 후 3개월 안에 신청해요.</Item>
           <Item dot="bg-slate-400" k="합산 1억 완화설" refs={[LS.ex1, LS.ex2]}>예정이라는 글과 철회됐다는 글이 섞여 있어요. 확정 전까지는 위 두 기준으로 계획하는 게 안전해요.</Item>
-          <Item dot="bg-amber-500" k="둘 다 안 되면" refs={[LS.dsr]}>시중은행 전세대출로 가야 해요. 금리는 은행·신용에 따라 다르고 스트레스 DSR이 적용돼요. 위 금리 슬라이더를 4~4.5%로 올려 월 주거비를 확인해 보세요.</Item>
+          <Item dot="bg-amber-500" k="둘 다 안 되면" refs={[LS.dsr]}>시중은행 전세대출로 가야 해요. 금리는 은행·신용에 따라 다르고 스트레스 DSR이 적용돼요. 내 조건의 금리 슬라이더를 4~4.5%로 올려 월 주거비를 확인해 보세요.</Item>
           <Item dot="bg-pink-500" k="아이가 생기면" refs={[LS.kbBaby]}>신생아 특례 버팀목은 부부 합산 1.3억 이하(맞벌이는 2억까지)라 기준이 훨씬 넉넉해요.</Item>
           <Item dot="bg-red-500" k="쓸 수 없는 것" refs={[LS.seoul]}>서울시 신혼부부 이자지원은 LH·SH 공공주택이 빠져 있어서 행복주택에는 못 써요.</Item>
         </ul>
@@ -637,11 +629,7 @@ function LoanGuide() {
         <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[14px] marker:text-slate-500">{Object.values(LS).map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener" className="text-brand-600 underline-offset-2 hover:underline">{t}</a></li>)}</ol>
         <p className="mt-2 text-[12px] text-slate-500">정부 공식 고시는 기금e든든(enhuf.molit.go.kr)에서 최종 확인하세요.</p>
       </div>
-
-      <button type="button" onClick={top} className="mx-auto mb-2 mt-6 flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-[14px] font-semibold text-white shadow-md">
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>맨 위로
-      </button>
-    </section>
+    </div>
   );
 }
 

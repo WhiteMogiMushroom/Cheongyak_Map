@@ -65,7 +65,7 @@ export function progOf(c) {
 }
 export const PROG_NAME = { happy: '행복주택 신혼', jeonse: '미리내집 장기전세Ⅱ', maeip: '매입임대Ⅱ(미리내집 일반주택형)', tonghap: '통합공공임대', youth: '청년안심주택 공공임대', sale: '공공분양' };
 
-const filled = P => (P.inc1 || 0) + (P.inc2 || 0) > 0;
+export const filled = P => (P.inc1 || 0) + (P.inc2 || 0) > 0;
 
 // 소득 상한(만원/월)과 근거
 function incomeLimit(prog, P, c) {
