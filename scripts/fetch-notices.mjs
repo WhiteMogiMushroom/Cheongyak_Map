@@ -244,6 +244,10 @@ export function merge(prev, fresh, now, complexes) {
     const title = v.title.replace(/^(NEW|N)\s+/i, '').replace(/\s+(NEW|N)$/i, '');
     map.set(k, { ...v, title, match: matchComplexes({ ...v, title }, complexes), rel: relevant({ ...v, title }) });
   }
+  // SH가 모집공고를 지우고 다시 올리면(번호만 바뀜) 예전 글은 빈 페이지가 된다 → 같은 제목·날짜는 번호가 큰 글만
+  const last = new Map(), no = v => +v.id.slice(3), same = v => `${v.title}|${v.date}`;
+  for (const v of map.values()) if (v.src === 'SH' && isCall(v.title) && !(no(last.get(same(v)) || v) > no(v))) last.set(same(v), v);
+  for (const [k, v] of map) if (v.src === 'SH' && last.has(same(v)) && last.get(same(v)) !== v) map.delete(k);
   linkFixes([...map.values()]);
   const cut = new Date(Date.parse(now) - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
   const items = [...map.values()].filter(x => (x.date || x.seen) >= cut)
