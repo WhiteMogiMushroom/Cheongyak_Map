@@ -457,7 +457,7 @@ test('청년안심주택 공고: 그 카드에만 잇고, 본문 일정이 앱�
   assert.deepEqual(matchC({ src: 'SH', title: TY }, COMPLEXES).map(m => m.id), ['youthsafe']);   // 통합공공임대 카드에는 안 붙음
   for (const t of ['2026년 2차 청년안심주택(2026. 7. 31. 공고) 당첨자 및 예비자 발표', '2025년 3차 청년안심주택(2025. 12. 30. 공고) 예비6차 당첨자 발표']) assert.equal(shProgram(t), null, t);
   assert.ok(isSHSchedCall(TY));
-  const detail = parseSHDetail(VY, TY), n = { items: [{ src: 'SH', id: 'SH-315688', title: TY, url: 'u', date: '2026-12-28', detail }] };
+  const detail = parseSHDetail(VY, TY), n = { items: [{ src: 'SH', id: 'SH-315784', title: TY, url: 'u', date: '2026-12-28', detail }] };
   const orig = COMPLEXES.find(c => c.id === 'youthsafe');
   assert.equal(applySHSched(n, [structuredClone(orig)], '2026-12-29'), 0);
   const { nextRound, schedFrom, fixed, applyEnd, ...old } = structuredClone(orig);
@@ -474,4 +474,14 @@ test('청년안심주택 자격: 행복주택이 아니라 신혼부부Ⅱ 기�
   assert.equal(eligY(c, { ...P0Y, inc1: 5000 }).ok, null);   // 나이는 앱이 몰라 '확인 필요'
   assert.equal(scoreY(c, P0Y), null);
   assert.equal(tenureText(tenureOf(c)), '10년 (자녀 14년)');
+});
+test('SH 다시 올린 공고: 같은 제목·날짜면 새 글만 남기고, 바뀐 날짜도 카드에 반영', async () => {
+  const { merge } = await import('../scripts/fetch-notices.mjs');
+  const it = (id, title = TY, date = '2026-12-28') => ({ src: 'SH', id, title, date, url: id });
+  const W = '행복주택 예비당첨자 게시';   // 결과 글은 같은 날 여러 번 올라올 수 있어 그대로 둔다
+  const { items } = merge({ items: [it('SH-315688'), it('SH-1', W)] }, [it('SH-315784'), it('SH-2', W), it('SH-3', TY, '2027-04-01')], '2026-12-30', COMPLEXES);
+  assert.deepEqual(items.map(x => x.id).sort(), ['SH-1', 'SH-2', 'SH-3', 'SH-315784']);
+  const c = structuredClone(COMPLEXES.find(c => c.id === 'youthsafe')), detail = parseSHDetail(VY.replace('01.27.(수)', '01.28.(목)'), TY);
+  assert.equal(applySHSched({ items: [{ ...it('SH-9'), detail }] }, [c], '2026-12-30'), 1);
+  assert.equal(c.applyEnd, '2027-01-28');
 });

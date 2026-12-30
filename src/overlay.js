@@ -106,7 +106,7 @@ function applyProgram(x, c, now) {
     c.pastRound = { ...rd, next, sched: c.sched, schedFrom: { id: x.id } };
     return true;
   }
-  if (c.schedFrom && c.schedFrom.id !== x.id) return false;
+  if (c.schedFrom && c.schedFrom.id !== x.id && c.schedFrom.title !== x.title) return false;   // 제목이 같으면 SH가 다시 올린 같은 공고
   if (c.schedFrom && Object.keys(rd).every(k => String(c[k] ?? '') === String(rd[k] ?? ''))) return false;
   // 계약·입주는 본문에 없어 추정: 당첨 발표 2주 뒤 계약 → 두 달 뒤 입주 (data.js 에 이미 이 회차로 적어 둔 단지는 그 값)
   if (c.apply !== rd.apply) { c.contract = plusDays(rd.winner || rd.applyEnd, 14); c.movein = plusDays(c.contract, 60); }
