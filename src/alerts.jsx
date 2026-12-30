@@ -8,6 +8,7 @@ import { collectAlerts, targetsOf, noticeTasks, backupDue } from './todof.js';
 import { waitNews } from './waitflow.js';
 import { useMe, usePayLog } from './me.jsx';
 import { useLive } from './live.jsx';
+import { jumpTo } from './detailx.jsx';
 import { Sheet, cx, Ico, Icon, EmptyState } from './ui.jsx';
 
 const NAMES = Object.fromEntries(COMPLEXES.map(c => [c.id, c.name]));
@@ -53,7 +54,7 @@ export function AlertsButton({ R, fav, open, go, className }) {
   const close = () => { setOn(false); const s = new Set([...seen, ...items.map(x => x.key)]); setSeen(s); ls.set('alertseen', [...s].slice(-200)); };
   const act = x => {
     if (x.kind === 'pay') { pay.toggle(pay.now); return; }
-    if (x.kind === 'backup') { close(); go?.('money'); setTimeout(() => document.getElementById('backup')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); return; }
+    if (x.kind === 'backup') { close(); go?.('money'); setTimeout(() => jumpTo('backup'), 250); return; }
     if (x.url && x.kind !== 'wait') { window.open(x.url, '_blank', 'noopener'); return; }
     if (x.id) { close(); open(x.id); }
   };
