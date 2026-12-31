@@ -418,7 +418,9 @@ test('미리내집 공고: 제목으로 유형을 가리고 맞는 카드에만 
   assert.equal(shProgram(T9), '장기전세'); assert.equal(shProgram(TB2), '매입임대');
   for (const t of ['제52차 장기전세주택 입주자 모집공고(2026.12.21. 공고)', '제7차 장기전세주택2(2026.4.24.공고) 예비 2차 입주대상자 발표', '2026년 1차 청년 매입임대주택 입주자 모집공고', '2026년 일반주택형 미리내집(공공한옥) 잔여세대 입주자 모집공고(2026. 8. 24.)', '2026년 3차 행복주택 입주자 모집공고(2026.12.23. 공고)']) assert.equal(shProgram(t), null, t);
   const ids = title => matchC({ src: 'SH', title }, COMPLEXES).map(m => m.id);
-  assert.deepEqual(ids(T9), ['mirinae']); assert.deepEqual(ids(TB2), ['maeip2']);
+  assert.deepEqual(ids(T9), ['mapofirst', 'mapofirst44', 'lachels']);   // 동작시그니처는 제9차 공급표에 없음
+  assert.ok(ids(T9.replace('제9차', '제10차')).includes('mirinae'));
+  assert.deepEqual(ids(TB2), ['maeip2']);
   assert.ok(isSHSchedCall(T9) && isSHSchedCall(TB2));
 });
 test('미리내집 공고 본문 일정: 표기가 달라도, 끝 날짜에 해가 빠져도 읽는다', () => {
@@ -437,7 +439,7 @@ test('미리내집 일정 반영: 접수 전엔 카드 일정으로, 끝나면 �
   const late = card(); applySHSched(n, [late], '2027-01-07');
   assert.equal(late.apply, '2027-05-06'); assert.deepEqual(late.pastRound.docsDue, ['2027-02-22', '2027-02-24']);
   // 앱에 적어 둔 값과 본문 값이 같고, 접수가 끝나면 다음 추정 회차로
-  const L = structuredClone(COMPLEXES.filter(x => ['mirinae', 'maeip2'].includes(x.id)));
+  const L = structuredClone(COMPLEXES.filter(x => ['mapofirst', 'maeip2'].includes(x.id)));
   assert.deepEqual(L.map(x => [x.apply, x.applyEnd]), [['2027-01-04', '2027-01-06'], ['2027-01-20', '2027-01-22']]);
   rollAll('2027-01-23', L);
   assert.deepEqual(L.map(x => [x.apply, applyFixed(x), x.pastRound.winner]), [['2027-05-06', false, '2027-05-31'], ['2027-08-31', false, '2027-06-08']]);

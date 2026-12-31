@@ -1,4 +1,4 @@
-import { won as fmtWon } from './calc.js';
+import { won as fmtWon, BTM_DEP_MAX, BTM_DEP_SRC } from './calc.js';
 import { latestComp } from './comphist.js';
 import { compFor, COMP_SRC } from './comp.js';
 // 자격·가능성 판정. 내 정보(P)는 localStorage에만 저장되고 저장소에는 없음.
@@ -16,6 +16,7 @@ const R = {
   maeip: ['매입임대Ⅱ 130%(맞벌이 200%)·자산 3억6,200만 (서울시)', 'https://mediahub.seoul.go.kr/archives/2019069'],
   jeonse: ['미리내집 60㎡ 이하 120%(맞벌이 180%)·자산 6억6,200만 (서울시)', 'https://news.seoul.go.kr/citybuild/archives/525640'],
   jeonseSeoul: ['미리내집: 서울 거주·5년 무주택 (공고 체크리스트)', 'https://homedubu.com/9572/'],
+  mr9: ['제9차 미리내집 소득·자산·배점·제8차 경쟁률 (공고 정리 글)', 'https://mhb-blog.com/mirinaejip-9th-guide-2027/'],
   tonghap: ['통합공공임대 일반공급 798만 → 924만 (브런치 정리)', 'https://brunch.co.kr/@kjcpower/335'],
   marry: ['신혼: 혼인 7년 이내·6세 이하 자녀·예비신혼 (마이홈)', 'https://www.myhome.go.kr/hws/portal/cont/selectHappyHouseView.do'],
   rate2: ['SH 2026 2차 신혼부부 계층 32.7대 1 (데일리팝)', 'http://www.dailypop.kr/news/articleView.html?idxno=103523'],
@@ -97,7 +98,16 @@ export function happyAsset(P) {
   if (nb === 1) return [37900, 4996];
   return [34500, 4542];
 }
-const ASSET = { happy: [34500, 4542, R.asset], youth: [36200, null, R.youth], tonghap: [34500, 4542, R.asset], maeip: [36200, null, R.maeip], jeonse: [66200, null, R.jeonse] };
+// 미리내집: 60㎡ 이하 6억 6,200만(서울시). 자동차와 출생 자녀 가산은 제9차 공고 정리 글 기준
+export function jeonseAsset(P) {
+  const { nb, older } = kidsOf(P);
+  if (nb >= 2 || (nb === 1 && older >= 1)) return [79400, 5451];
+  if (nb === 1) return [72800, 4996];
+  return [66200, 4542];
+}
+// 제도별 [총자산, 자동차, 근거] 상한 (자녀 가산 반영)
+const assetOf = (prog, P) => { const A = ASSET[prog]; return A && (prog === 'happy' ? [...happyAsset(P), A[2]] : prog === 'jeonse' ? [...jeonseAsset(P), A[2]] : A); };
+const ASSET = { happy: [34500, 4542, R.asset], youth: [36200, null, R.youth], tonghap: [34500, 4542, R.asset], maeip: [36200, null, R.maeip], jeonse: [66200, 4542, R.jeonse] };
 
 // 결과: { checks:[{k, ok:true|false|null, text, refs, est}], ok:true|false|null }
 export function checkElig(c, P) {
@@ -119,12 +129,12 @@ export function checkElig(c, P) {
   else if (L?.lim == null) checks.push({ k: '소득', ok: null, text: `월 ${won(mon)} · 기준: ${L?.why}`, refs: L?.refs });
   else { const ok = mon <= L.lim; checks.push({ k: '소득', ok, text: `월 ${won(mon)} / 상한 ${won(L.lim)} (${L.why})${ok ? ` · 여유 ${won(L.lim - mon)}` : ` · ${won(mon - L.lim)} 초과`}`, refs: L.refs, est: L.est }); }
   // 자산·차량
-  const A0 = ASSET[prog], A = A0 && (prog === 'happy' ? [...happyAsset(P), A0[2]] : A0);
+  const A = assetOf(prog, P);
   if (A) {
     // 총자산 = 부동산 + 자동차 + 금융자산 + 기타자산 − 부채 → 자동차도 총자산에 들어감 (자동차 상한은 따로 한 번 더)
     const tot = (P.assets || 0) + (P.car || 0);
     checks.push({ k: '총자산', ok: tot <= A[0], text: `${won(tot)} / 상한 ${won(A[0])} (자동차 포함)${tot <= A[0] ? ` · 여유 ${won(A[0] - tot)}` : ''}`, refs: [A[2], R.assetDef] });
-    if (A[1] != null) checks.push({ k: '자동차', ok: (P.car || 0) <= A[1], text: `${won(P.car || 0)} / 상한 ${won(A[1])}`, refs: [A[2]] });
+    if (A[1] != null) checks.push({ k: '자동차', ok: (P.car || 0) <= A[1], text: `${won(P.car || 0)} / 상한 ${won(A[1])}`, refs: [prog === 'jeonse' ? R.mr9 : A[2]], est: prog === 'jeonse' });
   }
   if (prog === 'youth') checks.push({ k: '참고', ok: null, text: '공고일 기준 만 19~39세만 신청할 수 있어요. 소득·자산은 2026년 2차 공고 값이라 이번 공고문에서 확인하세요 (자녀가 있으면 총자산 상한이 더 높아요).', refs: [R.youth], est: true });
   const vals = checks.map(x => x.ok);
@@ -132,7 +142,8 @@ export function checkElig(c, P) {
 }
 
 // 버팀목 신혼 (보증금 대출을 쓸 때)
-export function checkLoan(P) {
+export function checkLoan(P, c) {
+  if (c?.dep > BTM_DEP_MAX) return { ok: false, text: `보증금 ${fmtWon(c.dep)} → 버팀목은 수도권 4억 이하만 돼요. 시중은행 전세대출로 알아봐야 해요 (금리 ↑)`, refs: [BTM_DEP_SRC] };
   if (!filled(P)) return { ok: null, text: '연봉을 넣으면 버팀목 가능 여부를 봐요', refs: [R.btm] };
   const sum = (P.inc1 || 0) + (P.inc2 || 0), low = Math.min(...[P.inc1, P.inc2].filter(v => v > 0));
   if (sum <= 7500) return { ok: true, text: `합산 ${sum.toLocaleString('ko-KR')}만 ≤ 7,500만`, refs: [R.btm] };
@@ -146,6 +157,7 @@ export function chance(c, r, extra = {}) {
   if (extra.ratio > 0) return { p: Math.min(1, 1 / extra.ratio), ratio: extra.ratio, why: `직접 넣은 경쟁률 ${extra.ratio}대 1`, refs: [], mine: true };
   if (prog === 'sale') return { p: null, why: '분양은 계산하지 않아요' };
   if (prog === 'maeip') { const ratio = 10.3; return { p: 1 / ratio, ratio, why: 'SH 미리내집(매입임대Ⅱ) 2025 2-1차 7대 1 · 2-2차 13.6대 1의 중간값', refs: [COMP_SRC.mr25], est: true }; }
+  if (prog === 'jeonse') { const ratio = 46.1; return { p: 1 / ratio, ratio, why: '제8차 미리내집 평균 46.1대 1 (496세대 · 단지마다 0.4~478대 1로 차이가 커요)', refs: [R.mr9], est: true }; }
   const k = c.sup === 'SH' || (c.area || '').startsWith('서울') ? compFor(c) : null;
   if (k) {
     const ratio = Math.max(0.5, k.ratio);
@@ -171,8 +183,16 @@ export function verdict(c, r, P, extra) {
 // LH 행복주택: 같은 시·도 거주 3년 이상 3 / 1~3년 2 / 1년 미만 1 + 납입 횟수. 공고마다 다를 수 있어 추정으로 표시.
 export const SEOUL_GU = ['종로', '중구', '용산', '성동', '광진', '동대문', '중랑', '성북', '강북', '도봉', '노원', '은평', '서대문', '마포', '양천', '강서', '구로', '금천', '영등포', '동작', '관악', '서초', '강남', '송파', '강동'];
 export const payPts = n => n >= 24 ? 3 : n >= 12 ? 2 : n >= 6 ? 1 : 0;
+// 미리내집: 서울 연속 거주 5점 + 청약통장 납입 5점, 동점이면 추첨 (제9차 공고 정리 글)
+export const mrLivePts = y => y >= 10 ? 5 : y >= 7 ? 4 : y >= 5 ? 3 : y >= 3 ? 2 : 1;
+export const mrPayPts = n => n >= 120 ? 5 : n >= 84 ? 4 : n >= 60 ? 3 : n >= 36 ? 2 : 1;
 export function score(c, P) {
   const prog = progOf(c);
+  if (prog === 'jeonse') {
+    if (!P.seoul) return null;   // 서울 거주자만 신청
+    const live = mrLivePts(P.liveYears || 0), pay = mrPayPts(P.payCount || 0);
+    return { rank: null, live, pay, total: live + pay, max: 10, why: `서울 거주 ${live}점 + 통장 납입 ${pay}점 · 부부 합산 가능`, refs: [R.mr9], est: true };
+  }
   if (prog !== 'happy') return null;
   const gu = (c.area || '').replace(/^서울\s*/, '').trim();
   const pay = payPts(P.payCount || 0), y = P.liveYears || 0;
@@ -229,7 +249,7 @@ export function oneLine(c, r, P, extra) {
   const l = latestComp(c);
   if (l) parts.push({ t: `최근 경쟁률 ${l.ratio >= 100 ? Math.round(l.ratio) : l.ratio}:1${l.mine ? '' : ` (${l.tier})`}`, tone: 'info' });
   // 이 단지 기록이 없으면 판정에 쓴 대신값(근처 단지·SH 평균)임을 밝힌다. 위 "최근 경쟁률" 칸은 '자료 없음'
-  else if (v.ch?.ratio) parts.push({ t: v.ch.mine ? `직접 넣은 경쟁률 ${v.ch.ratio}:1` : `기록 없음 · 비슷한 단지 ${Math.round(v.ch.ratio * 10) / 10}:1로 계산`, tone: 'info', est: !v.ch.mine });
+  else if (v.ch?.ratio) parts.push({ t: v.ch.mine ? `직접 넣은 경쟁률 ${v.ch.ratio}:1` : v.e.prog === 'jeonse' ? `제8차 평균 ${v.ch.ratio}:1로 계산` : `기록 없음 · 비슷한 단지 ${Math.round(v.ch.ratio * 10) / 10}:1로 계산`, tone: 'info', est: !v.ch.mine });
   const tone = v.key === 'no' || v.key === 'money' ? 'bad' : v.key === '높음' ? 'ok' : v.key === '보통' ? 'info' : 'warn';
   return { parts, result: { t: v.t + (v.pending ? '?' : ''), tone }, est: parts.some(p => p.est) };
 }
@@ -240,7 +260,7 @@ export function margins(P) {
   if (!filled(P)) return null;
   const mon = ((P.inc1 || 0) + (P.inc2 || 0)) / 12, tot = (P.assets || 0) + (P.car || 0);
   return ['happy', 'jeonse', 'maeip', 'tonghap'].map(prog => {
-    const L = incomeLimit(prog, P, { size: 59 }), A0 = ASSET[prog], A = A0 && (prog === 'happy' ? [...happyAsset(P), A0[2]] : A0);
+    const L = incomeLimit(prog, P, { size: 59 }), A = assetOf(prog, P);
     return {
       prog, name: PROG_NAME[prog],
       inc: L?.lim != null ? { now: mon, lim: L.lim, left: L.lim - mon, why: L.why, est: L.est } : null,

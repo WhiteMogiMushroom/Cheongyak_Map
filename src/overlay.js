@@ -96,6 +96,8 @@ export function shProgram(title) {
   if (/장기전세(주택)?(2|Ⅱ|II)|미리내집/.test(t)) return '장기전세';
   return null;
 }
+// 공고문·공급표로 이번 회차에 없는 게 확인된 단지 (data.js notIn: ['제9차'] 처럼 회차 이름)
+export const notInRound = (c, title) => (c.notIn || []).some(k => String(title || '').replace(/\s/g, '').startsWith(k));
 const plusDays = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
 // 위 공고의 본문 일정을 그 유형 카드에 넣는다. 접수가 끝났으면 신청한 사람이 볼 지난 회차(pastRound)로만 남긴다
 function applyProgram(x, c, now) {
@@ -122,7 +124,7 @@ export function applySHSched(n, list = COMPLEXES, now = new Date().toISOString()
     const d = x.detail;
     if (x.src !== 'SH' || !d?.apply) continue;
     const prog = shProgram(x.title);
-    if (prog) { for (const c of list) if (c.sup === 'SH' && !c.mine && !c.liveFrom && (c.type || '').includes(prog) && applyProgram(x, c, now)) changed++; continue; }
+    if (prog) { for (const c of list) if (c.sup === 'SH' && !c.mine && !c.liveFrom && (c.type || '').includes(prog) && !notInRound(c, x.title) && applyProgram(x, c, now)) changed++; continue; }
     if (!d.round) continue;
     for (const c of list) {
       if (c.sup !== 'SH' || !/행복주택/.test(c.type || '') || c.liveFrom || c.schedFrom) continue;

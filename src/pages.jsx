@@ -20,6 +20,8 @@ import { ReportButton } from './report.jsx';
 import { TextScale, ThemePick } from './scale.jsx';
 import { VisitCard, useVisits, PhotoGrid } from './visit.jsx';
 import { RoundButton } from './round.jsx';
+import { MirinaeButton } from './mirinaeui.jsx';
+import { MR9_SRC } from './defer.js';
 import { applyFixed } from './overlay.js';
 import { ShareButton, QrButton } from './sharex.jsx';
 import { compareCanvas, shareCanvas } from './cmpimg.js';
@@ -67,6 +69,7 @@ export function Detail({ c, r, R, fav, onFav, memo, setMemo, onMap, inMap }) {
       <OneLine c={c} r={r} />
       <ChangeNote id={c.id} />
       {R && !c.mine && <RoundButton c={c} R={R} />}
+      <MirinaeButton c={c} />
       <label className="mt-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 text-[14px] font-semibold text-slate-700">
         <span>핵심만 보기 <span className="font-normal text-slate-500">· 숫자와 판정만</span></span>
         <input type="checkbox" role="switch" checked={brief} onChange={e => setBrief(e.target.checked)} className="peer sr-only" />
@@ -174,7 +177,7 @@ function NowDiff({ monthly }) {
 // 매달 나가는 돈: 월세 + 대출 이자 + 관리비
 export function MonthlyBox({ c, r }) {
   const pa = c.assumed?.price, fa = c.mgmtAsm, f = c.fee || {};
-  const parts = [['월세', c.rent, 'bg-brand-500', pa], ['대출 이자', r.interest, 'bg-amber-400', pa], ['관리비', r.mgmt, 'bg-teal-400', fa]];
+  const parts = [['월세', c.rent, 'bg-brand-500', pa], ['대출 이자', r.interest + r.deferInt, 'bg-amber-400', pa], ['관리비', r.mgmt, 'bg-teal-400', fa]];
   const tot = parts.reduce((a, p) => a + (p[1] || 0), 0) || 1;
   return (
     <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
@@ -185,7 +188,8 @@ export function MonthlyBox({ c, r }) {
       </div>
       {perM2(c, r) && <div className="mt-2 flex items-baseline justify-between rounded-xl bg-white px-3 py-2 text-[14px] ring-1 ring-slate-200/70"><span className="text-slate-600">실사용 {fmt1(realArea(c))}㎡ 기준 <b className="text-slate-800">㎡당</b></span><b className="text-[15px]">{fmt(perM2(c, r))}원/월</b></div>}
       <NowDiff monthly={r.monthly} />
-      <p className="mt-2 text-[13px] text-slate-600">대출 {won(r.loanAmt)} × 금리 {r.rate}% ÷ 12. 버팀목은 이자만 내고 원금은 만기(최장 10년)에 갚아요.</p>
+      <p className="mt-2 text-[13px] text-slate-600">대출 {won(r.loanAmt)} × 금리 {r.rate}% ÷ 12. {r.policy ? '버팀목은 이자만 내고 원금은 만기(최장 10년)에 갚아요.' : '보증금이 4억을 넘어 버팀목이 안 되니 은행 전세대출 금리로 계산했어요. 실제 금리와 한도는 은행에서 확인하세요.'}</p>
+      {r.deferAmt > 0 && <p className="mt-1 text-[13px] text-slate-600">미룬 보증금 {won(r.deferAmt)} × 연 {c.defer.rate}% ÷ 12 = 월 {fmt1(r.deferInt)}만. 보증금 30%는 퇴거할 때까지 미룰 수 있어요(2026년 이자율, 해마다 바뀜). <a href={MR9_SRC[1]} target="_blank" rel="noopener" className="underline">근거</a></p>}
       <p className="mt-1 text-[13px] text-slate-600">관리비 = ㎡당 {fmt(f.per)}원 × 전용 {fmt1(c.exArea || c.size)}㎡{f.asm
         ? <> · <b>추정</b>: K-apt에 이 단지 자료가 없어 {c.fee?.basis || '다른 후보 단지들의 중간값'}을 썼어요.</>
         : <> · K-apt {f.kname} {f.year}년 월평균 (공용 {fmt(f.common)} + 개별사용료 {fmt(f.indiv)}원/㎡). 단지 전체 평균이라 겨울엔 더, 여름엔 덜 나와요.</>}
@@ -207,11 +211,12 @@ export function MoneyFlow({ c, r }) {
       <div className="mb-2 flex items-center justify-between"><b className="text-[14px]">돈 내는 순서</b><span className="text-[13px] text-slate-600">보증금 {won(c.dep)}</span></div>
       <ul>
         <Step dot="bg-amber-500" when={`${ym(c.contract)} · 당첨 확정 후 계약`} title={`계약금 ${won(r.contractCash)} (현금)`}>
-          <L k={`보증금의 ${Math.round(r.depRatio * 100)}% · ${c.sup === 'LH' ? 'LH 공고 기준' : 'SH 공고 기준'}`} v={won(r.contractCash)} asm={pa || da} />
+          <L k={`보증금의 ${Math.round(r.depRatio * 100)}% · ${c.sup === 'LH' ? 'LH 공고 기준' : c.defer ? '공고 정리 글 기준' : 'SH 공고 기준'}`} v={won(r.contractCash)} asm={pa || da} />
           <div className="text-[13px] text-slate-600">대출은 아직 안 나와요. 계약금은 모은 돈으로 내야 해요.</div>
         </Step>
         <Step dot="bg-green-500" when={`${ym(c.movein)} · 입주 (계약 후 약 ${gap}개월)`} title={`잔금 ${won(r.balance)}`}>
-          <L k={`버팀목 대출 (보증금 ${Math.round(r.loanRatio * 100)}%·한도 중 작은 값)`} v={`− ${won(r.loanAmt)}`} asm={pa} />
+          {r.deferAmt > 0 && <div className="text-[13px] text-slate-600">보증금 30%({won(r.deferAmt)})는 퇴거 때까지 미룬 걸로 계산했어요. 안 미루면 입주 때 그만큼 더 필요해요.</div>}
+          <L k={`${r.policy ? '버팀목' : '은행 전세'} 대출 (보증금 ${Math.round(r.loanRatio * 100)}%·한도 중 작은 값)`} v={`− ${won(r.loanAmt)}`} asm={pa} />
           <L k={`  └ 매달 이자 (금리 ${r.rate}%)`} v={`월 ${fmt1(r.interest)}만`} asm={pa} />
           <L k="잔금 중 대출 외 (내 돈)" v={won(r.balanceCash)} asm={pa} />
           <L k="가구·이사 비용 (자금 탭 설정)" v={`+ ${won(r.furn)}`} />
@@ -425,8 +430,8 @@ export function Compare({ ids, R, memo = {} }) {
     ...(curMonthly(S.cur) != null ? [['지금 집 대비', c => R[c.id].hasPrice ? vsText(vsNow(R[c.id].monthly, S.cur)) : '-', c => c.assumed?.price || c.mgmtAsm, c => R[c.id].hasPrice ? R[c.id].monthly : null]] : []),
   ];
   const more = [
-    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['기준', c => R[c.id].critText], ['이번 공급', c => c.offer ? (c.offer.now ? `${c.offer.n}호 (입주 ${c.offer.now} · 예비 ${c.offer.wait})` : `예비만 ${c.offer.wait}명`) : '-'], ['공급', c => supplyText(c), c => areaOf(c).supAsm],
-    ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만'], ['└ 대출 이자', c => fmt1(R[c.id].interest) + '만'], ['└ 관리비', c => fmt1(R[c.id].mgmt) + '만', c => c.mgmtAsm],
+    ['판정', c => c.pan], ['종합순위', c => R[c.id].rank ?? '패스'], ['기준', c => R[c.id].critText], ['이번 공급', c => c.offer ? (c.offer.now ? `${c.offer.n}호 (입주 ${c.offer.now}${c.offer.wait ? ` · 예비 ${c.offer.wait}` : ''})` : `예비만 ${c.offer.wait}명`) : '-'], ['공급', c => supplyText(c), c => areaOf(c).supAsm],
+    ['월세', c => c.rent == null ? '-' : fmt1(c.rent) + '만'], ['└ 이자', c => fmt1(R[c.id].interest + R[c.id].deferInt) + '만'], ['└ 관리비', c => fmt1(R[c.id].mgmt) + '만', c => c.mgmtAsm],
     ['필요 현금 합계', c => won(R[c.id].cashTotal)], ['계약금 (계약 때)', c => won(R[c.id].contractCash)], ['대출 (입주 때)', c => won(R[c.id].loanAmt)], ['잔액 (입주 때 현금)', c => won(R[c.id].moveinCash)],
     ['월 추가 저축', c => fmt(R[c.id].need) + '만'], ['현실성', c => R[c.id].hasPrice ? (R[c.id].feasible ? '가능' : '패스') : '-'],
     ['최장 거주', c => tenureText(tenureOf(c)), c => !!tenureOf(c)], ['청약', c => c.apply, c => !fixed(c)], ['계약', c => ym(c.contract), c => !live(c)], ['가격 출처', c => c.priceSrc],

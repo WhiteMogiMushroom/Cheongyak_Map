@@ -284,3 +284,18 @@ test('아이폰에서 입력칸을 눌러도 화면이 확대되지 않는다', 
     .filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => `${e.tagName} ${e.type} ${e.ariaLabel || e.placeholder}`));
   expect(small).toEqual([]);
 });
+
+test('미리내집 전체 단지 목록: 자치구로 거르고 내 돈 순으로 본다', async ({ page, context }, info) => {
+  await context.clock.setFixedTime(new Date('2027-01-04T03:00:00Z'));
+  await seed(context);
+  await page.goto('#list');
+  await page.getByLabel('단지 검색').fill('마포더퍼스트 59');
+  await pane(page).locator('h3 button').first().click();
+  await sheet(page).getByRole('button', { name: /제9차 미리내집 87개 단지/ }).click();
+  await expect(sheet(page)).toContainText('87개 단지 · 823세대');
+  await sheet(page).getByLabel('자치구').selectOption('마포구');
+  await expect(sheet(page)).toContainText('3개 단지 · 89세대');
+  await expect(sheet(page).getByRole('listitem').first()).toContainText('44㎡');
+  await noSideScroll(page);
+  await shot(page, info, '미리내집-전체');
+});

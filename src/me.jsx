@@ -269,7 +269,7 @@ export function MarginCard() {
 export function DiagnosisCard({ c, r }) {
   const { P, extra, setExtra, plan, setPlan } = useMe();
   const ex = extra[c.id] || {};
-  const v = verdict(c, r, P, ex), loan = checkLoan(P);
+  const v = verdict(c, r, P, ex), loan = checkLoan(P, c);
   const inPlan = plan.some(x => x.cid === c.id);
   const p = v.ch.p, L = chanceLabel(p);
   const Mark = ({ ok }) => <span className={cx('grid size-5 shrink-0 place-items-center rounded-full text-[12px] font-bold', ok === true ? 'bg-green-500 text-white' : ok === false ? 'bg-red-500 text-white' : 'bg-slate-200 text-slate-600')}>{ok === true ? '✓' : ok === false ? '✕' : '?'}</span>;
@@ -292,7 +292,7 @@ export function DiagnosisCard({ c, r }) {
           {v.ch.refs && <Ref refs={v.ch.refs} />}
           {v.ch.rows?.length > 0 && <details className="mt-1.5"><summary className="cursor-pointer text-[13px] font-semibold text-slate-600">근거 경쟁률 {v.ch.rows.length}건 보기</summary>
             <table className="mt-1 w-full text-[13px]"><tbody>{v.ch.rows.slice(0, 12).map((x, i) => <tr key={i} className="border-t border-slate-200"><td className="py-0.5 pr-1 text-slate-500">{x.round.replace('-', '년 ')}차</td><td className="py-0.5 pr-1">{x.name}</td><td className="py-0.5 pr-1 text-right text-slate-600">{x.size}㎡{x.wait ? ' 예비' : ''}</td><td className="py-0.5 text-right font-semibold">{x.ratio}:1</td></tr>)}</tbody></table></details>}
-          <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[13px] leading-relaxed text-amber-900"><Ico n="dice" /> 행복주택은 우선공급은 순위·가점, 떨어지면 일반공급 <b>추첨</b>으로 넘어가서 결국 운이 커요. 이 숫자는 "지난번에 몇 명이 몰렸나"를 보여주는 참고값일 뿐이니, 자격만 되면 일단 넣어보는 게 답이에요. 경쟁률엔 예비입주자 모집도 섞여 있어서 "당첨 또는 예비번호" 확률에 가까워요.</p>
+          <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[13px] leading-relaxed text-amber-900"><Ico n="dice" /> {v.e.prog === 'jeonse' ? '미리내집은 배점 높은 순이고 동점이면 추첨이에요.' : <>행복주택은 우선공급은 순위·가점, 떨어지면 일반공급 <b>추첨</b>으로 넘어가서 결국 운이 커요.</>} 이 숫자는 "지난번에 몇 명이 몰렸나"를 보여주는 참고값일 뿐이니, 자격만 되면 일단 넣어보는 게 답이에요. 경쟁률엔 예비입주자 모집도 섞여 있어서 "당첨 또는 예비번호" 확률에 가까워요.</p>
         </div>
         <details className="mt-3 rounded-xl bg-slate-50 px-3 py-2">
           <summary className="cursor-pointer text-[14px] font-semibold text-slate-600">공고를 보고 정보 더 넣기 {ex.ratio || ex.units || ex.waitNo ? '· 입력됨' : ''}</summary>

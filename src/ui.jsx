@@ -107,10 +107,11 @@ export function KeyInfo({ c, r, big }) {
         <div className="mt-1">
           <Row k="① 계약금" sub={`계약 때 · 현금 ${Math.round(r.depRatio * 100)}%`} v={won(r.contractCash)} />
           <Row k="② 최대 대출 가능" sub={`입주 때 · 보증금의 ${Math.round(r.loanRatio * 100)}% · 한도 ${won(r.loanLimit ?? r.loanAmt)}`} v={won(r.loanAmt)} />
+          {r.deferAmt > 0 && <Row k="나중에 내는 보증금" sub={`30%는 퇴거 때까지 미룸 · 이자 월 ${fmt1(r.deferInt)}만`} v={won(r.deferAmt)} />}
           <Row k="③ 잔액 (내 현금)" sub={r.furn > 0 ? `입주 때 · 가구·이사 ${won(r.furn)} 별도` : '입주 때 · 잔금 중 대출 외'} v={r.balanceCash > 0 ? won(r.balanceCash) : '0원'} strong />
         </div>
       </div>
-      <Box k="월 주거비 (이자·관리비 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest)} + 관리비 ${fmt1(r.mgmt)}만${c.mgmtAsm ? '(추정)' : ''}`} asm={pa} />
+      <Box k="월 주거비 (이자·관리비 포함)" v={`${fmt1(r.monthly)}만`} sub={`월세 ${fmt1(c.rent)} + 이자 ${fmt1(r.interest + r.deferInt)} + 관리비 ${fmt1(r.mgmt)}만${c.mgmtAsm ? '(추정)' : ''}`} asm={pa} />
       {when}
     </div>
   );
@@ -193,7 +194,7 @@ export function ComplexCard({ c, r, fav, onFav, onOpen, compare, onCompare }) {
           <Stat hi k="월 주거비" v={r.hasPrice ? `${fmt1(r.monthly)}만` : '-'} asm={r.hasPrice && pa} />
         </div>
       </div>
-      {r.hasPrice && <p className="tnum mt-2 border-t border-slate-100 pt-2 text-[13px] text-slate-600">월세 {fmt1(c.rent)} + 이자 {fmt1(r.interest)} + 관리비 {fmt1(r.mgmt)}만</p>}
+      {r.hasPrice && <p className="tnum mt-2 border-t border-slate-100 pt-2 text-[13px] text-slate-600">월세 {fmt1(c.rent)} + 이자 {fmt1(r.interest + r.deferInt)} + 관리비 {fmt1(r.mgmt)}만</p>}
     </Card>
   );
 }
@@ -236,12 +237,12 @@ export function OfferChip({ c }) {
   const o = c.offer; if (!o) return null;
   return o.now === 0
     ? <span className="shrink-0 rounded-full bg-amber-50 px-1.5 py-0.5 text-[12px] font-bold text-amber-800" title={`바로 입주할 집 없음 · 예비입주자 ${o.wait}명`}>예비만 {o.wait}명</span>
-    : <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[12px] font-bold text-slate-700" title={`바로 입주 ${o.now} · 예비 ${o.wait}`}>이번 {o.n}호</span>;
+    : <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[12px] font-bold text-slate-700" title={`바로 입주 ${o.now}${o.wait ? ` · 예비 ${o.wait}` : ''}`}>이번 {o.n}호</span>;
 }
 export function OfferNote({ c }) {
   const o = c.offer; if (!o) return null;
   return <p className={cx('mt-1.5 text-[13px]', o.now === 0 ? 'text-amber-800' : 'text-slate-600')}>
-    이번 공고 신혼부부 {o.n}호: {o.now === 0 ? `바로 입주할 집은 없고 예비입주자 ${o.wait}명을 뽑아요 (빈집이 생기면 순번대로).` : `바로 입주 ${o.now}호 · 예비입주자 ${o.wait}명.`}
+    이번 공고 신혼부부 {o.n}호: {o.now === 0 ? `바로 입주할 집은 없고 예비입주자 ${o.wait}명을 뽑아요 (빈집이 생기면 순번대로).` : `바로 입주 ${o.now}호${o.wait ? ` · 예비입주자 ${o.wait}명` : ''}.`}
     {(() => { const w = o.wait > 0 && waitRate(c.id), m = w && monthsFor(o.wait, w); return m ? <> 지난 예비자 공급 속도(한 달 약 {Math.round(w.perMonth * 10) / 10}번)면 예비 {o.wait}번까지 약 {m}개월이에요 <Est /></> : null; })()}
   </p>;
 }
