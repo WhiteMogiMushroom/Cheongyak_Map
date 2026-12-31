@@ -1,18 +1,32 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "sources": {
   "LH": {
    "ok": true,
    "n": 44,
-   "at": "2026-12-31"
+   "at": "2027-01-01"
   },
   "SH": {
    "ok": true,
    "n": 10,
-   "at": "2026-12-31"
+   "at": "2027-01-01"
   }
  },
  "items": [
+  {
+   "src": "SH",
+   "id": "SH-315668",
+   "title": "장기안심주택 2027년 4월 재계약 대상자 입주자격 심사결과",
+   "kind": "",
+   "region": "서울특별시",
+   "status": "",
+   "date": "2026-12-31",
+   "close": null,
+   "url": "https://www.i-sh.co.kr/app/lay2/program/S48T1581C563/www/brd/m_247/view.do?multi_itm_seq=2&seq=315668",
+   "seen": "2027-01-01",
+   "match": [],
+   "rel": false
+  },
   {
    "src": "LH",
    "id": "LH-2015122300021249",
@@ -1073,7 +1087,7 @@
     "win": null,
     "contract": null
    },
-   "enrichedAt": "2026-12-25",
+   "enrichedAt": "2027-01-01",
    "supply": [
     {
      "name": "서울공릉 행복주택",
