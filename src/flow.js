@@ -31,7 +31,7 @@ export function winSteps(c, r) {
     { d: c.contract, k: 'contract', t: '임대차 계약', sub: '계약금 내고 계약서 쓰기 (신분증·도장·계약금)', money: r?.contractCash, est },
     { d: addDays(c.movein, -75), k: 'notice', t: '지금 사는 집에 이사 알리기', sub: '전월세라면 계약 끝나기 2개월 전까지 집주인에게 알려야 해요', law: '주택임대차보호법 제6조', est: true },
     // 버팀목은 임대차 계약서가 있어야 신청 가능 → 계약 다음 날과 잔금 60일 전 중 늦은 날
-    { d: [addDays(c.contract, 1), addDays(c.movein, -60)].sort()[1], k: 'loan', t: '버팀목 대출 신청', sub: '계약서가 있어야 신청돼요. 계약 뒤 바로, 늦어도 잔금 1개월 전까지 은행에', money: r?.loanAmt, est: true },
+    { d: [addDays(c.contract, 1), addDays(c.movein, -60)].sort()[1], k: 'loan', t: r?.policy === false ? '은행 전세대출 신청' : '버팀목 대출 신청', sub: '계약서가 있어야 신청돼요. 계약 뒤 바로, 늦어도 잔금 1개월 전까지 은행에', money: r?.loanAmt, est: true },
     { d: addDays(c.movein, -30), k: 'move', t: '이사업체·입주 청소 예약', sub: '손 없는 날·주말은 일찍 차요', est: true },
     { d: addDays(c.movein, -7), k: 'check', t: '사전 점검·관리사무소 연락', sub: '하자 사진 찍기, 관리비 예치금·주차 등록 확인', est: true },
     { d: c.movein, k: 'movein', t: '입주 · 잔금', sub: '잔금 = 대출 + 내 현금', money: r?.balance, cash: r?.balanceCash, est },

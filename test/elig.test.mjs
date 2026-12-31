@@ -51,7 +51,7 @@ test('배점: SH 자치구 1순위·거주 3년', () => {
   const s2 = score(C('hyochang'), P({ gu: '마포', liveYears: 2, payCount: 12 }));
   assert.equal(s2.rank, 2); assert.equal(s2.total, 3);
   assert.equal(score(C('hyochang'), P({ seoul: false })).rank, 3);
-  assert.equal(score(C('mirinae'), P({})), null);    // 장기전세는 배점 대상 아님
+  assert.equal(score(C('maeip2'), P({})), null);     // 매입임대는 배점 계산 안 함
 });
 test('아이가 생기면: 소득 상한이 오르는 단지가 생김', () => {
   const p = P({ inc1: 8000 });            // 외벌이 월 666.7만: 2인 110% 초과, 3인 100% 이하

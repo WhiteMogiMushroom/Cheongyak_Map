@@ -50,8 +50,9 @@ export function Fold({ id, title, sum, children, def = true, box }) {
 // 금리 바꿔보기: 전역 금리(자금 탭과 같은 값)를 바꾸면 순위·월 주거비가 모두 다시 계산된다
 export function RateBox({ c, r }) {
   const { S, setS } = useSettings();
-  const at = rate => c.rent + r.loanAmt * rate / 100 / 12 + (r.mgmt || 0);
-  const rows = [-1, 0, 1, 2].map(d => Math.round((S.rate + d) * 10) / 10).filter(x => x > 0);
+  // 보증금 4억 초과는 버팀목이 안 돼 은행 금리(4.5%)보다 낮게 계산하지 않는다 → 표도 실제로 쓰는 금리(r.rate) 기준
+  const now = r.rate, at = rate => c.rent + r.loanAmt * rate / 100 / 12 + r.deferInt + (r.mgmt || 0);
+  const rows = [-1, 0, 1, 2].map(d => Math.round((now + d) * 10) / 10).filter(x => x > 0);
   const set = v => setS({ ...S, rate: Math.round(v * 10) / 10 });
   return (
     <div className="mt-3 rounded-2xl bg-slate-50 p-3.5">
@@ -59,8 +60,9 @@ export function RateBox({ c, r }) {
       <div className="mt-2 flex flex-wrap gap-1.5">{RATE_PRESETS.map(([v, t]) =>
         <button key={v} onClick={() => set(v)} className={cx('rounded-full px-2.5 py-1 text-[13px] font-semibold ring-1', S.rate === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-600 ring-slate-200')}>{v}% <span className="font-normal opacity-80">{t}</span></button>)}</div>
       <div className="mt-2 flex items-center gap-2"><input type="range" min={1} max={6} step={0.1} value={S.rate} onChange={e => set(+e.target.value)} className="flex-1 accent-brand-600" aria-label="대출 금리" /><b className="w-12 text-right text-brand-600">{S.rate}%</b></div>
+      {now !== S.rate && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900">보증금이 4억을 넘어 버팀목이 안 되는 단지예요. {S.rate}% 대신 은행 전세대출 {now}%로 계산해요.</p>}
       <table className="mt-2 w-full text-[14px]"><tbody>{rows.map(x =>
-        <tr key={x} className={cx('border-t border-slate-200', x === S.rate && 'font-bold text-brand-700')}><td className="py-1">금리 {x}%</td><td className="text-right">이자 {fmt1(r.loanAmt * x / 1200)}만</td><td className="text-right">월 {fmt1(at(x))}만</td><td className="w-16 text-right text-slate-500">{x === S.rate ? '지금' : `${at(x) > at(S.rate) ? '+' : ''}${fmt1(at(x) - at(S.rate))}`}</td></tr>)}</tbody></table>
+        <tr key={x} className={cx('border-t border-slate-200', x === now && 'font-bold text-brand-700')}><td className="py-1">금리 {x}%</td><td className="text-right">이자 {fmt1(r.loanAmt * x / 1200)}만</td><td className="text-right">월 {fmt1(at(x))}만</td><td className="w-16 text-right text-slate-500">{x === now ? '지금' : `${at(x) > at(now) ? '+' : ''}${fmt1(at(x) - at(now))}`}</td></tr>)}</tbody></table>
       <p className="mt-1.5 text-[13px] text-slate-500">여기서 바꾼 금리는 자금 탭과 같은 값이라 모든 단지의 순위·월 주거비가 같이 바뀌어요.</p>
       <p className="mt-1 text-[12px] text-slate-500">금리 기준: <a href={RATE_SRC[1]} target="_blank" rel="noopener" className="underline">{RATE_SRC[0]}</a>. 자녀가 있으면 0.3~0.7%p 더 낮아져요.</p>
     </div>);

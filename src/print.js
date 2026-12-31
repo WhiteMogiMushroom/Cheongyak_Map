@@ -19,7 +19,7 @@ export function printHtml(list, R, opt = {}) {
 <td><b>${r.hasPrice ? fmt1(r.monthly) + '만' + star(pa || c.mgmtAsm) : '-'}</b></td>
 <td>${r.hasPrice ? won(r.cashTotal) + star(pa) : '-'}</td>
 <td>${r.mainName ? esc(r.mainName.replace(/역$/, '')) + ' ' + (r.mainTime ?? '-') + '분' + star(r.mainSrc === 'est') : '-'}</td>
-${off ? `<td>${c.offer ? (c.offer.now ? `${c.offer.n}호<br><small>입주 ${c.offer.now} · 예비 ${c.offer.wait}</small>` : `예비만 ${c.offer.wait}명`) : '-'}</td>` : ''}
+${off ? `<td>${c.offer ? (c.offer.now ? `${c.offer.n}호<br><small>입주 ${c.offer.now}${c.offer.wait ? ` · 예비 ${c.offer.wait}` : ''}</small>` : `예비만 ${c.offer.wait}명`) : '-'}</td>` : ''}
 <td>${esc(c.apply)}${star(!live && !c.schedFrom && !c.fixed)}<br><small>입주 ${ym(c.movein)}</small></td>
 <td>${esc(compText(c))}</td>
 </tr>`;

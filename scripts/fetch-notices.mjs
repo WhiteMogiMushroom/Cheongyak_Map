@@ -5,7 +5,7 @@
 // 키·알림 설정은 모두 GitHub Secrets. 하나라도 실패하면 그 출처는 직전 결과를 그대로 둔다.
 // 테스트: FIXTURE_DIR=test/fixtures node scripts/fetch-notices.mjs --dry
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
-import { shSection, shUnits, shIncome, shProgram } from '../src/overlay.js';
+import { shSection, shUnits, shIncome, shProgram, notInRound } from '../src/overlay.js';
 import { waitMeta, parseWaitText, waitRows, waitAliases } from '../src/waitparse.js';
 import { dataDir, readJSON, writeJSON, ymd, today, loadComplexes, get } from './lib.mjs';
 import { fetchSupply, fetchDetail, fetchPlans, CODE_KEYS } from './lh-detail.mjs';
@@ -219,7 +219,7 @@ export function matchComplexes(n, complexes) {
     const ty = c.type || '';
     // SH 정기 행복주택 공고는 SH 행복주택 단지 전부의 "다음 공고" 후보
     if (n.src === 'SH' && /행복주택/.test(ty) && /행복주택/.test(n.title) && /모집/.test(n.title) && !/결과|경쟁률|당첨|발표|서류/.test(n.title)) hits.push({ id: c.id, how: 'program' });
-    else if (/장기전세|매입임대|청년안심/.test(ty) && shProgram(n.title) && ty.includes(shProgram(n.title))) hits.push({ id: c.id, how: 'program' });
+    else if (/장기전세|매입임대|청년안심/.test(ty) && shProgram(n.title) && ty.includes(shProgram(n.title)) && !notInRound(c, n.title)) hits.push({ id: c.id, how: 'program' });
     else if (/통합공공/.test(ty) && /통합공공/.test(n.title) && /모집/.test(n.title)) hits.push({ id: c.id, how: 'program' });
   }
   return hits;

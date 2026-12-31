@@ -8,6 +8,7 @@ import { VerdictChip } from './me.jsx';
 import { Sheet, cx } from './ui.jsx';
 import { useMe } from './me.jsx';
 import { rankFirst } from './firstpick.js';
+import { MirinaeButton } from './mirinaeui.jsx';
 
 const key = r => r.tier * 1e7 + (r.rank ?? 1e6 + (r.savedNeeded ?? 0));
 export function RoundButton({ c, R, className, label }) {
@@ -30,7 +31,8 @@ export function RoundSheet({ c, L, R, onClose }) {
   return (
     <Sheet open onClose={onClose} title={`같은 공고 · ${c.sup} ${PROG_NAME[progOf(c)] || ''}`}>
       <FirstPick L={L} R={R} />
-      <p className="text-[13px] text-slate-600">접수 {c.apply}{applyFixed(c) ? ' (공고 기준)' : ' · 예년 일정으로 추정한 날짜라, 실제 공고에 어느 단지가 들어갈지는 공고문에서 확인해야 해요'}. 순위순이에요. 최대 3곳 골라 나란히 비교해요.</p>
+      <MirinaeButton c={c} />
+      <p className="mt-2 text-[13px] text-slate-600">접수 {c.apply}{applyFixed(c) ? ' (공고 기준)' : ' · 예년 일정으로 추정한 날짜라, 실제 공고에 어느 단지가 들어갈지는 공고문에서 확인해야 해요'}. 순위순이에요. 최대 3곳 골라 나란히 비교해요.</p>
       <ul className="mt-2 divide-y divide-slate-100">{list.map(x => { const r = R[x.id], on = pick.has(x.id);
         return <li key={x.id}><label className="flex min-h-[56px] cursor-pointer items-center gap-2.5 py-1.5">
           <input type="checkbox" checked={on} onChange={() => tog(x.id)} className="size-5 shrink-0 accent-brand-600" />

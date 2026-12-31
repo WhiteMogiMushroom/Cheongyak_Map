@@ -12,6 +12,11 @@ export const PAN = {
 };
 export const DEFAULTS = { saved: 0, cap: 200, loan: 0.8, loanLimit: 25000, rate: 2.5, shDep: 0.2, lhDep: 0.05, okLim: 80, maxLim: 100, furn: 0 };
 
+// 신혼부부 버팀목은 수도권 보증금 4억원까지. 넘으면 시중은행 전세대출이라 금리를 은행 기준보다 낮게 잡지 않는다
+export const BTM_DEP_MAX = 40000;
+export const BANK_RATE = 4.5;
+export const BTM_DEP_SRC = ['버팀목은 수도권 보증금 4억원 이하만 · 제9차 미리내집의 93%가 초과 (MTN)', 'https://news.mtn.co.kr/article/2026122116270970165'];
+
 export const routeTotal = legs => legs ? legs.reduce((a, l) => a + (l[0] === 'W' ? l[1] : l[0] === 'S' ? l[4] + 3 : l[5] + 3), 0) : null;
 export function monthsUntil(ds, now = new Date()) { const d = new Date(ds); return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()); }
 export function daysUntil(ds) { const d = new Date(ds + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
@@ -23,16 +28,19 @@ export function crit(size) { let c = null; for (const x of CRITERIA) if (size >=
 export function moneyAt(c, S, ratio) {
   const depRatio = c.depRatio ?? (c.sup === 'LH' ? S.lhDep : S.shDep);
   const contractCash = c.dep * depRatio;
-  const balance = c.dep - contractCash;                                // 잔금
+  const deferAmt = c.defer ? c.dep * c.defer.ratio : 0;                // 퇴거 때까지 미루는 보증금 (미리내집)
+  const balance = c.dep - contractCash - deferAmt;                     // 잔금
+  const policy = c.dep <= BTM_DEP_MAX, rate = policy ? S.rate : Math.max(S.rate, BANK_RATE);
   const loanAmt = Math.min(c.dep * ratio, S.loanLimit, balance);       // 대출 (비율·한도·잔금 중 작은 값)
   const balanceCash = Math.max(0, balance - loanAmt);                  // 잔금 중 내 돈
   const furn = S.furn || 0;                                            // 입주 때 가구·이사 비용 (사용자 입력)
   const moveinCash = balanceCash + furn;                               // 입주 때 현금 = 잔금 중 대출 외 금액 + 가구·이사 비용
   const ownDeposit = contractCash + balanceCash;                       // 보증금 중 내 돈
   const cashTotal = contractCash + moveinCash;                         // 필요한 현금 합계 = 계약금 + 입주 때 현금
-  const interest = loanAmt * (S.rate / 100) / 12;                      // 대출 월 이자 (만기일시상환)
+  const interest = loanAmt * (rate / 100) / 12;                        // 대출 월 이자 (만기일시상환)
+  const deferInt = c.defer ? deferAmt * (c.defer.rate / 100) / 12 : 0; // 미룬 보증금의 월 이자
   const mgmt = c.mgmt || 0;                                            // 관리비 (K-apt 단지 평균 원/㎡ × 전용면적)
-  return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, mgmt, monthly: c.rent + interest + mgmt };
+  return { depRatio, contractCash, balance, loanAmt, balanceCash, furn, moveinCash, ownDeposit, cashTotal, interest, mgmt, deferAmt, deferInt, policy, rate, monthly: c.rent + interest + deferInt + mgmt };
 }
 
 // 단지 → 목적지 시간: ODsay 결과(api) > 수동 경로(manual) > 직선거리 추정(est)
@@ -64,7 +72,7 @@ export function calcOne(c, S, ctx) {
   r.hasPrice = c.dep != null;
   if (r.hasPrice) {
     Object.assign(r, moneyAt(c, S, S.loan));
-    r.loanRatio = S.loan; r.rate = S.rate; r.loanLimit = S.loanLimit;
+    r.loanRatio = S.loan; r.loanLimit = S.loanLimit;
     r.priceJudge = r.monthly <= S.okLim ? '적정' : r.monthly <= S.maxLim ? '허용' : '초과';
     r.mC = monthsUntil(c.contract); r.mM = monthsUntil(c.movein);
     r.need = Math.max(Math.max(0, r.contractCash - S.saved) / r.mC, Math.max(0, r.cashTotal - S.saved) / r.mM);
